@@ -53,7 +53,7 @@ public class InlayTableBlock extends AbstractInlayTableBlock {
     @Override
     protected void retrieve(AbstractProcessingTableBlockEntity table, Level level, BlockPos pos, Player player) {
         for (int slot = 0; slot < InlayTableBlockEntity.SLOT_COUNT; slot++) {
-            ItemStack slotStack = table.getItemHandler().getStackInSlot(slot);
+            ItemStack slotStack = table.getStackInSlot(slot);
             if (slotStack.isEmpty()) continue;
             player.getInventory().placeItemBackInInventory(slotStack.copy());
             table.setStackInSlot(slot, ItemStack.EMPTY);
@@ -68,7 +68,7 @@ public class InlayTableBlock extends AbstractInlayTableBlock {
     @Override
     protected void place(
             AbstractProcessingTableBlockEntity table, Level level, BlockPos pos, Player player, ItemStack stack) {
-        int target = table.getItemHandler().getStackInSlot(InlayTableBlockEntity.SLOT_BASE).isEmpty()
+        int target = table.getStackInSlot(InlayTableBlockEntity.SLOT_BASE).isEmpty()
                 ? InlayTableBlockEntity.SLOT_BASE
                 : InlayTableBlockEntity.SLOT_MATERIAL;
 
@@ -78,11 +78,11 @@ public class InlayTableBlock extends AbstractInlayTableBlock {
             int other = target == InlayTableBlockEntity.SLOT_BASE
                     ? InlayTableBlockEntity.SLOT_MATERIAL
                     : InlayTableBlockEntity.SLOT_BASE;
-            if (!table.getItemHandler().getStackInSlot(other).isEmpty() || !table.canPlace(other, stack)) return;
+            if (!table.getStackInSlot(other).isEmpty() || !table.canPlace(other, stack)) return;
             target = other;
         }
 
-        ItemStack existing = table.getItemHandler().getStackInSlot(target);
+        ItemStack existing = table.getStackInSlot(target);
         ItemStack stored = stack.copy();
         table.setStackInSlot(target, stored);
         if (!player.getAbilities().instabuild) stack.shrink(stored.getCount());

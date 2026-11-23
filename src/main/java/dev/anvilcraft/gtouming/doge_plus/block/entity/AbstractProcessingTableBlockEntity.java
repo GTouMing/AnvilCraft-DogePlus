@@ -134,6 +134,26 @@ public abstract class AbstractProcessingTableBlockEntity extends BlockEntity
         return input;
     }
 
+    /** 读取槽位物品（26.1 的 handler 不再提供 getStackInSlot）。 */
+    public ItemStack getStackInSlot(int slot) {
+        return isValidSlot(slot) ? input.stacks.get(slot) : ItemStack.EMPTY;
+    }
+
+    /** 槽位现行上限，供方块层判定可放入量。 */
+    public int getSlotLimit(int slot) {
+        return isValidSlot(slot) ? slotLimit(slot) : 0;
+    }
+
+    /** 插入，返回剩余量；26.1 的 handler 不再提供 insertItem。 */
+    public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+        return ItemUtil.insertItemReturnRemaining(input, slot, stack, simulate, null);
+    }
+
+    /** 槽位总数。 */
+    public int getSlots() {
+        return input.size();
+    }
+
     @Override
     public ItemStack getRecipeFilter() {
         return recipeFilter;

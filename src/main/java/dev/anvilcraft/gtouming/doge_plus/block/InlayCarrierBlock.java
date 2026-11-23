@@ -489,7 +489,7 @@ public class InlayCarrierBlock extends Block implements EntityBlock {
     /**
      * 手持磁盘右键：存储 / 套用该坐标的镶嵌材料与各面编程（见 {@code IDiskCloneable}）。
      *
-     * <p>载体自身没有其它右键行为，非磁盘物品一律 {@code PASS_TO_DEFAULT_BLOCK_INTERACTION}
+     * <p>载体自身没有其它右键行为，非磁盘物品一律 {@code TRY_WITH_EMPTY_HAND}
      * 交回物品处理（放方块等）。只在服务端真正执行存储 / 套用，客户端返回成功不做预测。</p>
      */
     @Override
@@ -501,18 +501,13 @@ public class InlayCarrierBlock extends Block implements EntityBlock {
             Player player,
             InteractionHand hand,
             BlockHitResult hit) {
-        if (!stack.is(ModItems.DISK.get())) return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!stack.is(ModItems.DISK.get())) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof InlayCarrierBlockEntity entity)) {
-            return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
-        // 磁盘的存 / 取 / 清行为都由 IDiskCloneable#useDisk 统一实现，这里只做结果映射。
-        return switch (entity.useDisk(level, player, hand, stack, hit)) {
-            case SUCCESS -> InteractionResult.SUCCESS;
-            case CONSUME -> InteractionResult.CONSUME;
-            case FAIL -> InteractionResult.FAIL;
-            default -> InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        };
+        // 磁盘的存 / 取 / 清行为都由 IDiskCloneable#useDisk 统一实现，直接返回其结果。
+        return entity.useDisk(level, player, hand, stack, hit);
     }
 
     @Nullable
@@ -1032,7 +1027,7 @@ public class InlayCarrierBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
+    protected VoxelShape getOcclusionShape(BlockState state) {
         // 法兰是装饰件，不参与遮挡；否则两个 port 面会把彼此的法兰正面剔掉。
         return this.cachedShape(state);
     }
@@ -1183,8 +1178,8 @@ public class InlayCarrierBlock extends Block implements EntityBlock {
             if (distance < bestDistance) {
                 // 取法线更背向射线的那个面，即玩家更正对着的一面。
                 bestDistance = distance;
-                best = ray.dot(Vec3.atLowerCornerOf(edge.a().getNormal()))
-                        <= ray.dot(Vec3.atLowerCornerOf(edge.b().getNormal())) ? edge.a() : edge.b();
+                best = ray.dot(edge.a().getUnitVec3())
+                        <= ray.dot(edge.b().getUnitVec3()) ? edge.a() : edge.b();
             }
         }
 

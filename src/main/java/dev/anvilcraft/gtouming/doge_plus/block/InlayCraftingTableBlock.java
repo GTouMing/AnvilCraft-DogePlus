@@ -54,7 +54,7 @@ public class InlayCraftingTableBlock extends AbstractInlayTableBlock {
     protected void retrieve(AbstractProcessingTableBlockEntity table, Level level, BlockPos pos, Player player) {
         boolean any = false;
         for (int slot = 0; slot < InlayCraftingTableBlockEntity.SLOT_COUNT; slot++) {
-            ItemStack slotStack = table.getItemHandler().getStackInSlot(slot);
+            ItemStack slotStack = table.getStackInSlot(slot);
             if (slotStack.isEmpty()) continue;
             player.getInventory().placeItemBackInInventory(slotStack.copy());
             table.setStackInSlot(slot, ItemStack.EMPTY);
@@ -71,10 +71,10 @@ public class InlayCraftingTableBlock extends AbstractInlayTableBlock {
             AbstractProcessingTableBlockEntity table, Level level, BlockPos pos, Player player, ItemStack stack) {
         for (int slot = 0; slot < InlayCraftingTableBlockEntity.SLOT_COUNT; slot++) {
             if (!table.canPlace(slot, stack)) continue;
-            ItemStack existing = table.getItemHandler().getStackInSlot(slot);
+            ItemStack existing = table.getStackInSlot(slot);
             if (!existing.isEmpty() && !ItemStack.isSameItemSameComponents(existing, stack)) continue;
 
-            ItemStack remaining = table.getItemHandler().insertItem(slot, stack, false);
+            ItemStack remaining = table.insertItem(slot, stack, false);
             int moved = stack.getCount() - remaining.getCount();
             if (moved <= 0) continue;
             if (!player.getAbilities().instabuild) stack.shrink(moved);
@@ -84,8 +84,8 @@ public class InlayCraftingTableBlock extends AbstractInlayTableBlock {
 
         for (int slot = 0; slot < InlayCraftingTableBlockEntity.SLOT_COUNT; slot++) {
             if (!table.canPlace(slot, stack)) continue;
-            ItemStack existing = table.getItemHandler().getStackInSlot(slot);
-            int limit = table.getItemHandler().getSlotLimit(slot);
+            ItemStack existing = table.getStackInSlot(slot);
+            int limit = table.getSlotLimit(slot);
             if (limit <= 0) continue;
             ItemStack stored = stack.copyWithCount(Math.min(stack.getCount(), limit));
             table.setStackInSlot(slot, stored);

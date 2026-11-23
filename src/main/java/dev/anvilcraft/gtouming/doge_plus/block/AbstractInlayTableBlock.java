@@ -3,6 +3,7 @@ package dev.anvilcraft.gtouming.doge_plus.block;
 import dev.anvilcraft.gtouming.doge_plus.block.entity.AbstractProcessingTableBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -48,16 +49,16 @@ public abstract class AbstractInlayTableBlock extends Block implements EntityBlo
             Player player,
             InteractionHand hand,
             BlockHitResult hit) {
-        if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (hand != InteractionHand.MAIN_HAND) return InteractionResult.TRY_WITH_EMPTY_HAND;
 
         BlockEntity be = level.getBlockEntity(pos);
         if (!(be instanceof AbstractProcessingTableBlockEntity table)) {
-            return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
 
         boolean top = hit.getDirection() == Direction.UP;
         // 放入仅限顶面（输入区）
-        if (!stack.isEmpty() && !top) return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!stack.isEmpty() && !top) return InteractionResult.TRY_WITH_EMPTY_HAND;
 
         if (level.isClientSide()) return InteractionResult.SUCCESS;
 
@@ -66,7 +67,7 @@ public abstract class AbstractInlayTableBlock extends Block implements EntityBlo
         } else {
             place(table, level, pos, player, stack);
         }
-        return InteractionResult.sidedSuccess(false);
+        return InteractionResult.SUCCESS_SERVER;
     }
 
     /** 空手右键：取出槽位物品。 */
@@ -78,26 +79,24 @@ public abstract class AbstractInlayTableBlock extends Block implements EntityBlo
             AbstractProcessingTableBlockEntity table, Level level, BlockPos pos, Player player, ItemStack stack);
 
     @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
         // 方块被移除（换成了其它方块/空气）时，返还所有槽位物品
-        if (!state.is(newState.getBlock())) {
-            BlockEntity be = level.getBlockEntity(pos);
-            if (be instanceof AbstractProcessingTableBlockEntity table) {
-                for (int slot = 0; slot < table.getItemHandler().getSlots(); slot++) {
-                    ItemStack stack = table.getItemHandler().getStackInSlot(slot);
-                    if (stack.isEmpty()) continue;
-                    ItemEntity item = new ItemEntity(
-                            level,
-                            pos.getX() + 0.5,
-                            pos.getY() + 0.5,
-                            pos.getZ() + 0.5,
-                            stack);
-                    item.setDefaultPickUpDelay();
-                    level.addFreshEntity(item);
-                }
+        BlockEntity be = level.getBlockEntity(pos);
+        if (be instanceof AbstractProcessingTableBlockEntity table) {
+            for (int slot = 0; slot < table.getSlots(); slot++) {
+                ItemStack stack = table.getStackInSlot(slot);
+                if (stack.isEmpty()) continue;
+                ItemEntity item = new ItemEntity(
+                        level,
+                        pos.getX() + 0.5,
+                        pos.getY() + 0.5,
+                        pos.getZ() + 0.5,
+                        stack);
+                item.setDefaultPickUpDelay();
+                level.addFreshEntity(item);
             }
         }
-        super.onRemove(state, level, pos, newState, moved);
+        super.affectNeighborsAfterRemoval(state, level, pos, moved);
     }
 
     @Override
