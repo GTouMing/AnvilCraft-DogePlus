@@ -3,12 +3,17 @@ package dev.anvilcraft.gtouming.doge_plus.datagen.recipe;
 import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import dev.anvilcraft.gtouming.doge_plus.init.ModBlocks;
 import dev.anvilcraft.gtouming.doge_plus.init.ModItems;
-import dev.anvilcraft.lib.v2.registrum.providers.RegistrumRecipeProvider;
+import dev.anvilcraft.lib.v2.registrum.providers.generators.RegistrumRecipeProvider;
+import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
@@ -32,49 +37,49 @@ public class ModRecipeHandler {
     // ==================== 有序合成 ====================
 
     private static void shapedRecipes(RegistrumRecipeProvider provider) {
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.DOGE_ANVIL.get())
+        ShapedRecipeBuilder.shaped(provider.getItems(), RecipeCategory.MISC, ModBlocks.DOGE_ANVIL.get())
                 .pattern("DDD")
                 .pattern(" I ")
                 .pattern("III")
                 .define('D', ModBlocks.DOGE_STEEL_BLOCK.get())
                 .define('I', ModItems.DOGE_STEEL_INGOT.get())
-                .unlockedBy("has_doge_steel_block", RegistrumRecipeProvider.has(ModBlocks.DOGE_STEEL_BLOCK.get()))
-                .save(provider, AnvilCraftDogePlus.of("crafting_shaped/doge_anvil"));
+                .unlockedBy("has_doge_steel_block", has(provider.getItems(), ModBlocks.DOGE_STEEL_BLOCK.get()))
+                .save(provider, "crafting_shaped/doge_anvil");
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.DOGE_MAGNET.get())
+        ShapedRecipeBuilder.shaped(provider.getItems(), RecipeCategory.TOOLS, ModItems.DOGE_MAGNET.get())
                 .pattern(" E ")
                 .pattern("DRD")
                 .pattern(" E ")
                 .define('E', Items.ENDER_PEARL)
                 .define('D', ModItems.DOGE_STEEL_INGOT.get())
                 .define('R', Items.REDSTONE)
-                .unlockedBy("has_doge_steel_ingot", RegistrumRecipeProvider.has(ModItems.DOGE_STEEL_INGOT.get()))
-                .save(provider, AnvilCraftDogePlus.of("crafting_shaped/doge_magnet"));
+                .unlockedBy("has_doge_steel_ingot", has(provider.getItems(), ModItems.DOGE_STEEL_INGOT.get()))
+                .save(provider, "crafting_shaped/doge_magnet");
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.DOGE_STEEL_BLOCK.get())
+        ShapedRecipeBuilder.shaped(provider.getItems(), RecipeCategory.MISC, ModBlocks.DOGE_STEEL_BLOCK.get())
                 .pattern("DDD")
                 .pattern("DDD")
                 .pattern("DDD")
                 .define('D', ModItems.DOGE_STEEL_INGOT.get())
-                .unlockedBy("has_doge_steel_ingot", RegistrumRecipeProvider.has(ModItems.DOGE_STEEL_INGOT.get()))
-                .save(provider, AnvilCraftDogePlus.of("crafting_shaped/doge_steel_block"));
+                .unlockedBy("has_doge_steel_ingot", has(provider.getItems(), ModItems.DOGE_STEEL_INGOT.get()))
+                .save(provider, "crafting_shaped/doge_steel_block");
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.INLAY_TABLE.get())
+        ShapedRecipeBuilder.shaped(provider.getItems(), RecipeCategory.MISC, ModBlocks.INLAY_TABLE.get())
                 .pattern("III")
                 .pattern("I I")
                 .pattern("I I")
                 .define('I', ModItems.DOGE_STEEL_INGOT.get())
-                .unlockedBy("has_doge_steel_ingot", RegistrumRecipeProvider.has(ModItems.DOGE_STEEL_INGOT.get()))
-                .save(provider, AnvilCraftDogePlus.of("crafting_shaped/inlay_table"));
+                .unlockedBy("has_doge_steel_ingot", has(provider.getItems(), ModItems.DOGE_STEEL_INGOT.get()))
+                .save(provider, "crafting_shaped/inlay_table");
 
         // ===== 镶嵌载体：5 Doge 钢锭 =====
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.INLAY_CARRIER.get(), 4)
+        ShapedRecipeBuilder.shaped(provider.getItems(), RecipeCategory.MISC, ModBlocks.INLAY_CARRIER.get(), 4)
                 .pattern(" I ")
                 .pattern("III")
                 .pattern(" I ")
                 .define('I', ModItems.DOGE_STEEL_INGOT.get())
-                .unlockedBy("has_doge_steel_ingot", RegistrumRecipeProvider.has(ModItems.DOGE_STEEL_INGOT.get()))
-                .save(provider, AnvilCraftDogePlus.of("crafting_shaped/inlay_carrier"));
+                .unlockedBy("has_doge_steel_ingot", has(provider.getItems(), ModItems.DOGE_STEEL_INGOT.get()))
+                .save(provider, "crafting_shaped/inlay_carrier");
     }
 
     // ==================== 无序合成 ====================
@@ -98,15 +103,24 @@ public class ModRecipeHandler {
             String name,
             List<ItemLike> inputs,
             ItemLike result, int count) {
-        var builder = ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, result, count);
+        var builder = ShapelessRecipeBuilder.shapeless(provider.getItems(), RecipeCategory.MISC, result, count);
         for (ItemLike input : inputs) {
             builder.requires(input);
         }
-        builder.unlockedBy("has_" + name, RegistrumRecipeProvider.has(inputs.getFirst()))
-                .save(provider, AnvilCraftDogePlus.of("crafting_shapeless/" + name));
+        builder.unlockedBy("has_" + name, has(provider.getItems(), inputs.getFirst()))
+                .save(provider, "crafting_shapeless/" + name);
     }
 
     // ==================== 辅助 ====================
+
+    /** 26.1 起解锁条件的判据改由调用方用 HolderGetter 构造。 */
+    private static Criterion<InventoryChangeTrigger.TriggerInstance> has(HolderGetter<Item> lookup, ItemLike itemLike) {
+        return RegistrumRecipeProvider.inventoryTrigger(ItemPredicate.Builder.item().of(lookup, itemLike));
+    }
+
+    private static Criterion<InventoryChangeTrigger.TriggerInstance> has(HolderGetter<Item> lookup, TagKey<Item> tag) {
+        return RegistrumRecipeProvider.inventoryTrigger(ItemPredicate.Builder.item().of(lookup, tag));
+    }
 
     private static ItemLike anvilcraftItem(String path) {
         Item item = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("anvilcraft", path));

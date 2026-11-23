@@ -47,6 +47,7 @@ public class AnvilCraftDogePlus {
         // datagen：注册各类数据生成回调（非 datagen 环境下为空操作）
         ModDataGen.init();
         modEventBus.addListener(ModDataGen.ModGatherDataEvents::gatherData);
+        modEventBus.addListener(ModDataGen.ModGatherDataEvents::gatherServerData);
 
         modEventBus.addListener(AnvilCraftDogePlus::registerPayload);
         modEventBus.addListener(ModCurios.ICURIOS::onClientSetup);
