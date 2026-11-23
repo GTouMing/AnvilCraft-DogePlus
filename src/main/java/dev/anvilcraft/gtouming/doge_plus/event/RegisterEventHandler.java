@@ -1,6 +1,7 @@
 package dev.anvilcraft.gtouming.doge_plus.event;
 
 import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
+import dev.anvilcraft.gtouming.doge_plus.entity.DogeNodeEntity;
 import dev.anvilcraft.gtouming.doge_plus.init.ModBlockEntities;
 import dev.anvilcraft.gtouming.doge_plus.init.ModEntities;
 import net.minecraft.core.Direction;
@@ -18,9 +19,9 @@ public class RegisterEventHandler {
     public static void onRegisterCapability(RegisterCapabilitiesEvent event) {
         // DogeNode 实体物品处理能力
         event.registerEntity(
-                Capabilities.ItemHandler.ENTITY_AUTOMATION,
+                Capabilities.Item.ENTITY_AUTOMATION,
                 ModEntities.DOGE_NODE.get(),
-                (a, b) -> a.getItemHandler()
+                (DogeNodeEntity node, Direction side) -> node.getItemHandler()
         );
 
         // ===== 所有溜槽变体 =====
@@ -31,7 +32,7 @@ public class RegisterEventHandler {
                 ModBlockEntities.MAGNETIC_CHUTE_DISPENSER.get()
         ).forEach(beType ->
                 event.registerBlockEntity(
-                        Capabilities.ItemHandler.BLOCK,
+                        Capabilities.Item.BLOCK,
                         beType,
                         (be, side) -> be.getItemHandler()
                 )
@@ -42,12 +43,12 @@ public class RegisterEventHandler {
         // 台下的溜槽输入端朝上、查询能力时给的正是 DOWN 侧，拿到 null 后才会回退去吸地上的产物；
         // 若底面也返回 handler，溜槽只会走「从材料槽抽取」的分支，永远吸不到产物。
         event.registerBlockEntity(
-                Capabilities.ItemHandler.BLOCK,
+                Capabilities.Item.BLOCK,
                 ModBlockEntities.INLAY_TABLE.get(),
                 (be, side) -> side == Direction.DOWN ? null : be.getItemHandler()
         );
         event.registerBlockEntity(
-                Capabilities.ItemHandler.BLOCK,
+                Capabilities.Item.BLOCK,
                 ModBlockEntities.INLAY_CRAFTING_TABLE.get(),
                 (be, side) -> side == Direction.DOWN ? null : be.getItemHandler()
         );

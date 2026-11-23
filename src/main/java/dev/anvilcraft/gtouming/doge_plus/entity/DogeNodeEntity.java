@@ -110,7 +110,6 @@ public class DogeNodeEntity extends Entity {
 
     // ==================== ResourceHandler 实现 ====================
 
-    @Getter
     private final ResourceHandler<ItemResource> itemHandler = new ResourceHandler<>() {
         @Override
         public int size() {
@@ -199,6 +198,11 @@ public class DogeNodeEntity extends Entity {
             return extracted;
         }
     };
+
+    /** 节点对外暴露的物品容器能力（只进不出，见上面的 ResourceHandler 实现）。 */
+    public ResourceHandler<ItemResource> getItemHandler() {
+        return itemHandler;
+    }
 
     // ==================== 构造 ====================
 

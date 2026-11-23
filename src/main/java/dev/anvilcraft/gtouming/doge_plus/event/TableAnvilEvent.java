@@ -26,7 +26,7 @@ public class TableAnvilEvent {
         BlockPos tablePos = event.getPos().below();
         BlockEntity be = level.getBlockEntity(tablePos);
         if (be instanceof AnvilStrikeProcessor processor) {
-            processor.onAnvilStrike(level, tablePos, event.getFallDistance());
+            processor.onAnvilStrike(level, tablePos, (float) event.getFallDistance());
         }
     }
 }
