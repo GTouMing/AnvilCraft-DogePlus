@@ -1,10 +1,7 @@
 package dev.anvilcraft.gtouming.doge_plus.client.renderer.blockentity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import dev.anvilcraft.gtouming.doge_plus.api.block.IMultiPartBlock;
 import dev.anvilcraft.gtouming.doge_plus.block.entity.InlayCraftingTableBlockEntity;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -68,27 +65,21 @@ public class InlayCraftingTableRenderer extends AbstractTableRenderer<InlayCraft
     }
 
     @Override
-    public void render(
-            InlayCraftingTableBlockEntity blockEntity,
-            float partialTick,
-            PoseStack poseStack,
-            MultiBufferSource bufferSource,
-            int packedLight,
-            int packedOverlay) {
+    protected void collectSlots(InlayCraftingTableBlockEntity blockEntity, State state) {
         int activeMaterials = Math.min(
                 blockEntity.materialSlotCount(), InlayCraftingTableBlockEntity.MATERIAL_SLOTS);
         List<Integer> filledMaterialSlots = new ArrayList<>();
         for (int slot = InlayCraftingTableBlockEntity.SLOT_MATERIAL_START;
              slot < InlayCraftingTableBlockEntity.SLOT_MATERIAL_START + activeMaterials;
              slot++) {
-            if (!blockEntity.getItemHandler().getStackInSlot(slot).isEmpty()) {
+            if (!blockEntity.getStackInSlot(slot).isEmpty()) {
                 filledMaterialSlots.add(slot);
             }
         }
         int filledMaterialCount = filledMaterialSlots.size();
 
         for (int slot = 0; slot < InlayCraftingTableBlockEntity.SLOT_COUNT; slot++) {
-            ItemStack stack = blockEntity.getItemHandler().getStackInSlot(slot);
+            ItemStack stack = blockEntity.getStackInSlot(slot);
             if (stack.isEmpty()) continue;
 
             boolean isBase = slot == InlayCraftingTableBlockEntity.SLOT_BASE;
@@ -109,8 +100,7 @@ public class InlayCraftingTableRenderer extends AbstractTableRenderer<InlayCraft
             float multi = 1F;
             if (stack.getItem() instanceof BlockItem item) {
                 isBlock = true;
-                if (item.getBlock() instanceof IMultiPartBlock)
-                    multi = 1/3F;
+                if (item.getBlock() instanceof IMultiPartBlock) multi = 1 / 3F;
             }
 
             float region = isBlock
@@ -121,14 +111,8 @@ public class InlayCraftingTableRenderer extends AbstractTableRenderer<InlayCraft
                     ? (isBase ? 0.375F : 0.25F) * multi
                     : (isBase ? 0.75F : 0.25F);
 
-            poseStack.pushPose();
-            poseStack.translate(x, region, z);
-            poseStack.scale(scale, scale, scale);
-            if (!isBlock) poseStack.mulPose(Axis.XN.rotation((float) (Math.PI / 2)));
-            renderItem(stack, packedLight, packedOverlay, poseStack, bufferSource, blockEntity.getLevel(), (int) (blockEntity.getBlockPos().asLong() + slot));
-            poseStack.popPose();
+            state.slots.add(resolve(blockEntity, slot, stack,
+                    new SlotPose(x, region, z, scale, !isBlock)));
         }
-
-        renderFilter(poseStack, bufferSource, blockEntity, packedLight, packedOverlay);
     }
 }

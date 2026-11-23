@@ -1,10 +1,7 @@
 package dev.anvilcraft.gtouming.doge_plus.client.renderer.blockentity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import dev.anvilcraft.gtouming.doge_plus.api.block.IMultiPartBlock;
 import dev.anvilcraft.gtouming.doge_plus.block.entity.InlayTableBlockEntity;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -41,35 +38,18 @@ public class InlayTableRenderer extends AbstractTableRenderer<InlayTableBlockEnt
     }
 
     @Override
-    public void render(
-            InlayTableBlockEntity blockEntity,
-            float partialTick,
-            PoseStack poseStack,
-            MultiBufferSource bufferSource,
-            int packedLight,
-            int packedOverlay) {
-        for (int slot = 0; slot < InlayTableBlockEntity.SLOT_COUNT; slot++) {
-            ItemStack stack = blockEntity.getItemHandler().getStackInSlot(slot);
-            if (stack.isEmpty()) continue;
-            boolean isBlock = false;
-            float multi = 1F;
-            if (stack.getItem() instanceof BlockItem item) {
-                isBlock = true;
-                if (item.getBlock() instanceof IMultiPartBlock)
-                    multi = 1/3F;
-            }
-
-            float region = isBlock ? BLOCK_Y[slot] : ITEM_Y[slot];
-            float scale = isBlock ? BLOCK_SCALE[slot] * multi :  ITEM_SCALE[slot];
-
-            poseStack.pushPose();
-            poseStack.translate(0.5F, region, 0.5F);
-            poseStack.scale(scale, scale, scale);
-            if (!isBlock && slot == 0) poseStack.mulPose(Axis.XN.rotation((float) (Math.PI / 2)));
-            renderItem(stack, packedLight, packedOverlay, poseStack, bufferSource, blockEntity.getLevel(), (int) blockEntity.getBlockPos().asLong());
-            poseStack.popPose();
+    protected SlotPose poseForSlot(int slot, ItemStack stack) {
+        if (slot >= InlayTableBlockEntity.SLOT_COUNT) return null;
+        boolean isBlock = false;
+        float multi = 1F;
+        if (stack.getItem() instanceof BlockItem item) {
+            isBlock = true;
+            if (item.getBlock() instanceof IMultiPartBlock) multi = 1 / 3F;
         }
-
-        renderFilter(poseStack, bufferSource, blockEntity, packedLight, packedOverlay);
+        float region = isBlock ? BLOCK_Y[slot] : ITEM_Y[slot];
+        float scale = isBlock ? BLOCK_SCALE[slot] * multi : ITEM_SCALE[slot];
+        // 非方块物品在第一槽平躺。
+        boolean layFlat = !isBlock && slot == 0;
+        return new SlotPose(0.5F, region, 0.5F, scale, layFlat);
     }
 }
