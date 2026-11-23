@@ -256,7 +256,7 @@ public final class LogicGateNetworkManager {
     public static void chunkUnloaded(ServerLevel level, ChunkPos chunkPos) {
         LevelNetworks state = LEVELS.get(level);
         if (state != null) {
-            state.chunkUnloaded(chunkPos.toLong());
+            state.chunkUnloaded(chunkPos.pack());
         }
     }
 

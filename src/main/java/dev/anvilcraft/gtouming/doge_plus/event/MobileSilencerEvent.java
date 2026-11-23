@@ -21,7 +21,7 @@ public class MobileSilencerEvent {
         Entity entity = event.getEntity();
         event.setCanceled(DogePlusSoundHelper.INSTANCE.shouldMute(
                 event.getLevel(),
-                event.getSound().value().getLocation(),
+                event.getSound().value().location(),
                 entity.position()
         ));
     }
@@ -32,7 +32,7 @@ public class MobileSilencerEvent {
         Vec3 position = event.getPosition();
         event.setCanceled(DogePlusSoundHelper.INSTANCE.shouldMute(
                 event.getLevel(),
-                event.getSound().value().getLocation(),
+                event.getSound().value().location(),
                 position
         ));
     }

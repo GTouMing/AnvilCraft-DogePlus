@@ -1162,7 +1162,7 @@ public class InlayCarrierBlock extends Block implements EntityBlock {
             if (!state.getValue(property(direction)).isInlaid()) continue;
             BlockHitResult hit = this.wireShape(state, direction).clip(from, to, pos);
             if (hit == null) continue;
-            double distance = hit.getLocation().distanceToSqr(from);
+            double distance = hit.location().distanceToSqr(from);
             if (distance < bestDistance) {
                 bestDistance = distance;
                 best = direction;
@@ -1174,7 +1174,7 @@ public class InlayCarrierBlock extends Block implements EntityBlock {
             if (!this.showsEdge(state, edge)) continue;
             BlockHitResult hit = edge.shape().clip(from, to, pos);
             if (hit == null) continue;
-            double distance = hit.getLocation().distanceToSqr(from);
+            double distance = hit.location().distanceToSqr(from);
             if (distance < bestDistance) {
                 // 取法线更背向射线的那个面，即玩家更正对着的一面。
                 bestDistance = distance;
@@ -1185,7 +1185,7 @@ public class InlayCarrierBlock extends Block implements EntityBlock {
 
         // 中心区域无论中心体是否绘制都按方块面判定（对侧镶嵌时中心体隐藏，该区域被通道贯通）。
         BlockHitResult centerHit = this.coreShape(state, false).clip(from, to, pos);
-        if (centerHit != null && centerHit.getLocation().distanceToSqr(from) < bestDistance) {
+        if (centerHit != null && centerHit.location().distanceToSqr(from) < bestDistance) {
             best = null;
         }
         return best;

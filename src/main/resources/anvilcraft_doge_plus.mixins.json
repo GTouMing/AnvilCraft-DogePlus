@@ -25,7 +25,6 @@
   ],
   "client": [
     "FallingBlockRendererMixin",
-    "ModelBakeryAccessor",
     "ModelBlockSelectionMixin",
     "ItemEntityRendererMixin",
     "SoundEngineMixin"

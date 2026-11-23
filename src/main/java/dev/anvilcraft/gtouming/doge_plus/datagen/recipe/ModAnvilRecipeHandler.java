@@ -3,7 +3,7 @@ package dev.anvilcraft.gtouming.doge_plus.datagen.recipe;
 import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import dev.anvilcraft.gtouming.doge_plus.init.ModBlocks;
 import dev.anvilcraft.gtouming.doge_plus.init.ModItems;
-import dev.anvilcraft.lib.v2.registrum.providers.RegistrumRecipeProvider;
+import dev.anvilcraft.lib.v2.registrum.providers.generators.RegistrumRecipeProvider;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.SuperHeatingRecipe;
 import net.minecraft.world.item.Items;
 
@@ -29,12 +29,12 @@ public class ModAnvilRecipeHandler {
                 .requires(Items.IRON_INGOT)
                 .requires(Items.BONE_MEAL)
                 .result(ModItems.DOGE_STEEL_INGOT.get())
-                .save(provider, AnvilCraftDogePlus.of("super_heating/doge_steel_ingot"));
+                .save(provider, "super_heating/doge_steel_ingot");
 
         SuperHeatingRecipe.builder()
                 .requires(Items.IRON_BLOCK)
                 .requires(Items.BONE_BLOCK)
                 .result(ModBlocks.DOGE_STEEL_BLOCK.get())
-                .save(provider, AnvilCraftDogePlus.of("super_heating/doge_steel_block"));
+                .save(provider, "super_heating/doge_steel_block");
     }
 }
