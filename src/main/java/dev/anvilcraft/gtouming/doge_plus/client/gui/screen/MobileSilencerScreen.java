@@ -9,6 +9,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -86,7 +89,7 @@ public class MobileSilencerScreen extends Screen {
 
         SoundManager manager = Minecraft.getInstance().getSoundManager();
         BuiltInRegistries.SOUND_EVENT.stream()
-                .map(it -> Pair.of(it.getLocation(), manager.getSoundEvent(it.getLocation())))
+                .map(it -> Pair.of(it.location(), manager.getSoundEvent(it.location())))
                 .filter(it -> it.second() != null)
                 .filter(it -> it.second().getSubtitle() != null)
                 .forEach(it -> allSounds.add(Pair.of(it.first(), it.second().getSubtitle())));
@@ -206,11 +209,11 @@ public class MobileSilencerScreen extends Screen {
     // ===== 输入 =====
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (this.minecraft != null && this.minecraft.options.keyInventory.matches(keyCode, scanCode)) {
-            return this.getFocused() != null && this.getFocused().keyPressed(keyCode, scanCode, modifiers);
+    public boolean keyPressed(KeyEvent event) {
+        if (this.minecraft != null && this.minecraft.options.keyInventory.matches(event)) {
+            return this.getFocused() != null && this.getFocused().keyPressed(event);
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     @Override
@@ -226,19 +229,19 @@ public class MobileSilencerScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         isDraggingLeft = false;
         isDraggingRight = false;
-        if (mouseInLeftSlider(mouseX, mouseY) && filteredSounds.size() > 8) isDraggingLeft = true;
-        if (mouseInRightSlider(mouseX, mouseY) && mutedSounds.size() > 8) isDraggingRight = true;
-        return super.mouseClicked(mouseX, mouseY, button);
+        if (mouseInLeftSlider(event.x(), event.y()) && filteredSounds.size() > 8) isDraggingLeft = true;
+        if (mouseInRightSlider(event.x(), event.y()) && mutedSounds.size() > 8) isDraggingRight = true;
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (isDraggingLeft) return dragSlider(mouseY, filteredSounds.size(), true);
-        if (isDraggingRight) return dragSlider(mouseY, mutedSounds.size(), false);
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        if (isDraggingLeft) return dragSlider(event.y(), filteredSounds.size(), true);
+        if (isDraggingRight) return dragSlider(event.y(), mutedSounds.size(), false);
+        return super.mouseDragged(event, dragX, dragY);
     }
 
     private boolean dragSlider(double mouseY, int total, boolean isLeft) {
@@ -264,8 +267,12 @@ public class MobileSilencerScreen extends Screen {
     @Override
     public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
-        guiGraphics.blit(dev.dubhe.anvilcraft.constant.SharedTextures.bg("machine", "active_silencer"), leftPos, topPos, 0, 0, IMAGE_WIDTH, IMAGE_HEIGHT);
-        guiGraphics.drawString(this.font, this.title, leftPos + (IMAGE_WIDTH - this.font.width(this.title)) / 2, dev.dubhe.anvilcraft.constant.Constant.SCREEN_TITLE_Y, 4210752, false);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED,
+                dev.dubhe.anvilcraft.constant.SharedTextures.bg("machine", "active_silencer"),
+                leftPos, topPos, 0, 0, IMAGE_WIDTH, IMAGE_HEIGHT, 256, 256);
+        guiGraphics.text(this.font, this.title,
+                leftPos + (IMAGE_WIDTH - this.font.width(this.title)) / 2,
+                dev.dubhe.anvilcraft.constant.Constant.SCREEN_TITLE_Y, 4210752, false);
     }
 
     private void renderScroller(GuiGraphicsExtractor guiGraphics, int posX, int posY, int totalCount, int scrollOff) {
@@ -274,9 +281,13 @@ public class MobileSilencerScreen extends Screen {
             int maxY = posY + SCROLL_BAR_HEIGHT - SCROLLER_HEIGHT;
             int scrollY = (int) (posY + (scrollOff / (float) totalCount) * SCROLL_BAR_HEIGHT);
             scrollY = Mth.clamp(scrollY, posY, maxY);
-            guiGraphics.blit(dev.dubhe.anvilcraft.constant.SharedTextures.SMALL_SLIDER, posX, scrollY, 0, 0, 5, 9, 10, 9);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED,
+                    dev.dubhe.anvilcraft.constant.SharedTextures.SMALL_MACHINE_SLIDER,
+                    posX, scrollY, 0, 0, 5, 9, 10, 9);
         } else {
-            guiGraphics.blit(dev.dubhe.anvilcraft.constant.SharedTextures.SMALL_SLIDER, posX, posY, 0, 0, 5, 9, 10, 9);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED,
+                    dev.dubhe.anvilcraft.constant.SharedTextures.SMALL_MACHINE_SLIDER,
+                    posX, posY, 0, 0, 5, 9, 10, 9);
         }
     }
 
