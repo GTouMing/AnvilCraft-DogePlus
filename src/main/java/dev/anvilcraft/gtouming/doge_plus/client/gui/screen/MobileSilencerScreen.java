@@ -16,7 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -110,7 +110,7 @@ public class MobileSilencerScreen extends Screen {
             sounds.add(pair.left());
         }
         MobileSilencer.setMutedSounds(stack, sounds);
-        PacketDistributor.sendToServer(new SilencerUpdatePacket(sounds));
+        ClientPacketDistributor.sendToServer(new SilencerUpdatePacket(sounds));
         super.onClose();
     }
 

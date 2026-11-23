@@ -59,7 +59,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
@@ -183,7 +183,7 @@ public class ClientEventHandler {
         if (event.getAction() == GLFW.GLFW_RELEASE) {
             // 载体快捷编辑：松手时按 Ctrl 是否按下来决定默认方向是否取反。
             if (quickEditPos != null && quickEditFace != null) {
-                PacketDistributor.sendToServer(new QuickEditCarrierPacket(
+                ClientPacketDistributor.sendToServer(new QuickEditCarrierPacket(
                         quickEditPos, quickEditFace, Screen.hasControlDown()));
                 quickEditPos = null;
                 quickEditFace = null;
@@ -193,7 +193,7 @@ public class ClientEventHandler {
             // 镶嵌台 / 镶合台：点按松手 → 用副手物品设定配方过滤（副手空 = 清除）。
             if (recipeFilterPos != null) {
                 ItemStack offhand = player.getOffhandItem();
-                PacketDistributor.sendToServer(new SetRecipeFilterPacket(
+                ClientPacketDistributor.sendToServer(new SetRecipeFilterPacket(
                         recipeFilterPos, offhand.isEmpty() ? ItemStack.EMPTY : offhand.copyWithCount(1)));
                 recipeFilterPos = null;
                 resetCarrierWheel();
@@ -208,12 +208,12 @@ public class ClientEventHandler {
                 ItemStack offhand = player.getOffhandItem();
                 ItemStack held = offhand.isEmpty() ? ItemStack.EMPTY : offhand.copyWithCount(1);
                 if (mode == FaceMode.REMOTE) {
-                    PacketDistributor.sendToServer(
+                    ClientPacketDistributor.sendToServer(
                             new SetRemoteChannelItemPacket(carrierWheelPos, carrierWheelFace, held));
                 } else if (client.level.getBlockState(carrierWheelPos).getBlock()
                         instanceof InlayCarrierBlock carrierBlock
                         && carrierBlock.supportsTransferSettings(mode)) {
-                    PacketDistributor.sendToServer(
+                    ClientPacketDistributor.sendToServer(
                             new SetLogisticsFilterPacket(carrierWheelPos, carrierWheelFace, held));
                 }
             }
@@ -266,7 +266,7 @@ public class ClientEventHandler {
         List<FaceMode> options = carrier.wheelModes();
         WheelMenuModel model = CarrierWheelModel.build(
                 options,
-                mode -> PacketDistributor.sendToServer(new SetCarrierFacePacket(pos, face, mode)));
+                mode -> ClientPacketDistributor.sendToServer(new SetCarrierFacePacket(pos, face, mode)));
         WHEEL_CONTROLLER.onHoldKeyPressed(model);
     }
 
@@ -325,7 +325,7 @@ public class ClientEventHandler {
                 && scrollCarrier.supportsTransferSettings(scrollMode)) {
             int step = (int) Math.signum(event.getScrollDeltaY()) * (Screen.hasShiftDown() ? 10 : 1);
             if (step == 0) return;
-            PacketDistributor.sendToServer(new AdjustLogisticsThroughputPacket(pos, face, step));
+            ClientPacketDistributor.sendToServer(new AdjustLogisticsThroughputPacket(pos, face, step));
             event.setCanceled(true);
             return;
         }
@@ -334,7 +334,7 @@ public class ClientEventHandler {
         if (inlays.getFace(face) == FaceMode.REMOTE) {
             int channelStep = (int) Math.signum(event.getScrollDeltaY()) * (Screen.hasShiftDown() ? 5 : 1);
             if (channelStep == 0) return;
-            PacketDistributor.sendToServer(new AdjustRemoteChannelPacket(pos, face, channelStep));
+            ClientPacketDistributor.sendToServer(new AdjustRemoteChannelPacket(pos, face, channelStep));
             event.setCanceled(true);
             return;
         }
@@ -343,7 +343,7 @@ public class ClientEventHandler {
 
         int delta = (int) Math.signum(event.getScrollDeltaY()) * (Screen.hasShiftDown() ? 5 : 1);
         if (delta == 0) return;
-        PacketDistributor.sendToServer(new AdjustGateValuePacket(pos, face, delta));
+        ClientPacketDistributor.sendToServer(new AdjustGateValuePacket(pos, face, delta));
         event.setCanceled(true);
     }
 

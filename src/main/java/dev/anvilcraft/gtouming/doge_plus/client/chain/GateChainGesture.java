@@ -25,7 +25,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -156,7 +156,7 @@ public final class GateChainGesture {
             List<BlockPos> chain = preview(minecraft, 1.0F);
             if (!chain.isEmpty()) {
                 if (mode == Mode.REMOVE) {
-                    PacketDistributor.sendToServer(new RemoveGateChainPacket(List.copyOf(chain)));
+                    ClientPacketDistributor.sendToServer(new RemoveGateChainPacket(List.copyOf(chain)));
                 } else if (originFace != null) {
                     // 最终点击面 = 松开瞬间准星命中的那个面；未命中（看向天空等）则为空。
                     // 与起始面同款：命中载体时按模型部件判定「看着哪个通道」，而不是直接用方块面，
@@ -169,7 +169,7 @@ public final class GateChainGesture {
                             && hit.getType() == HitResult.Type.BLOCK) {
                         finalFace = pickedFace(player, level, hit, hit.getBlockPos());
                     }
-                    PacketDistributor.sendToServer(new BuildGateChainPacket(
+                    ClientPacketDistributor.sendToServer(new BuildGateChainPacket(
                             originPos, originFace, List.copyOf(chain), gateType, finalFace));
                 }
             }

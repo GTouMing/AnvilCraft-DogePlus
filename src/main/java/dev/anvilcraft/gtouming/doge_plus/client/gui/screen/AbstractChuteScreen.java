@@ -12,16 +12,16 @@ import dev.dubhe.anvilcraft.network.SlotDisableChangePacket;
 import dev.dubhe.anvilcraft.network.SlotFilterChangePacket;
 import dev.dubhe.anvilcraft.network.SlotFilterMaxStackSizeChangePacket;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import java.util.List;
 import java.util.function.BiFunction;
@@ -34,9 +34,7 @@ public abstract class AbstractChuteScreen<T extends BaseChuteMenu<?>> extends Ba
     private EnableFilterButton enableFilterButton;
 
     public AbstractChuteScreen(T menu, Inventory playerInventory, Component title) {
-        super(menu, playerInventory, title);
-        this.imageWidth = 176;
-        this.imageHeight = 166;
+        super(menu, playerInventory, title, 176, 166);
     }
 
     protected abstract boolean shouldSkipDirection(Direction direction);
@@ -61,16 +59,17 @@ public abstract class AbstractChuteScreen<T extends BaseChuteMenu<?>> extends Ba
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor guiGraphics, float partialTick, int mouseX, int mouseY) {
+    protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
-        guiGraphics.blit(CONTAINER_LOCATION, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_LOCATION, i, j, 0, 0,
+                this.imageWidth, this.imageHeight, 256, 256);
     }
 
+    /** 26.1 的 IFilterScreen 不再有 extractSlot 钩子，槽位绘制沿用父类实现。 */
     @Override
-    public void extractSlot(GuiGraphicsExtractor guiGraphics, Slot slot) {
-        super.extractSlot(guiGraphics, slot);
-        IFilterScreen.super.extractSlot(guiGraphics, slot);
+    public void extractSlot(GuiGraphicsExtractor guiGraphics, Slot slot, int mouseX, int mouseY) {
+        super.extractSlot(guiGraphics, slot, mouseX, mouseY);
     }
 
     @Override
@@ -95,12 +94,18 @@ public abstract class AbstractChuteScreen<T extends BaseChuteMenu<?>> extends Ba
         if (!((SlotItemHandlerWithFilter) this.hoveredSlot).isFilter()) return;
         if (!this.isFilterEnabled()) return;
         if (!this.isSlotDisabled(this.hoveredSlot.getContainerSlot())) return;
-        guiGraphics.renderTooltip(this.font, Component.translatable("screen.anvilcraft.slot.disable.tooltip"), x, y);
+        guiGraphics.setTooltipForNextFrame(
+                Component.translatable("screen.anvilcraft.slot.disable.tooltip"), x, y);
     }
 
     @Override
     public T getFilterMenu() {
         return getMenu();
+    }
+
+    /** 26.1 移除了 Screen.hasShiftDown，改查按键绑定状态。 */
+    protected static boolean isShiftDown() {
+        return net.minecraft.client.Minecraft.getInstance().options.keyShift.isDown();
     }
 
     @Override
@@ -109,25 +114,25 @@ public abstract class AbstractChuteScreen<T extends BaseChuteMenu<?>> extends Ba
     }
 
     @Override
-    protected void slotClicked(Slot slot, int slotId, int mouseButton, ClickAction type) {
+    protected void slotClicked(Slot slot, int slotId, int mouseButton, ContainerInput input) {
         if (slot instanceof SlotItemHandlerWithFilter && slot.getItem().isEmpty()) {
             ItemStack carriedItem = getMenu().getCarried().copy();
             int realSlotId = slot.getContainerSlot();
             if (!carriedItem.isEmpty() && getMenu().isFilterEnabled()) {
                 final ItemStack filter = getMenu().getFilter(realSlotId);
                 if (getMenu().isSlotDisabled(realSlotId)) {
-                    PacketDistributor.sendToServer(new SlotDisableChangePacket(realSlotId, false));
+                    ClientPacketDistributor.sendToServer(new SlotDisableChangePacket(realSlotId, false));
                     getMenu().setSlotDisabled(realSlotId, false);
                 }
                 if (carriedItem.is(ModItems.FILTER) && (filter.isEmpty() || !FilterContent.filter(filter, carriedItem, false))) return;
-                PacketDistributor.sendToServer(new SlotFilterChangePacket(realSlotId, carriedItem));
+                ClientPacketDistributor.sendToServer(new SlotFilterChangePacket(realSlotId, carriedItem));
                 getMenu().setFilter(realSlotId, carriedItem);
                 slot.set(carriedItem);
-            } else if (Screen.hasShiftDown()) {
-                PacketDistributor.sendToServer(new SlotDisableChangePacket(realSlotId, carriedItem.isEmpty() && !getMenu().isSlotDisabled(realSlotId)));
+            } else if (isShiftDown()) {
+                ClientPacketDistributor.sendToServer(new SlotDisableChangePacket(realSlotId, carriedItem.isEmpty() && !getMenu().isSlotDisabled(realSlotId)));
             }
         }
-        super.slotClicked(slot, slotId, mouseButton, type);
+        super.slotClicked(slot, slotId, mouseButton, input);
     }
 
     @Override
@@ -146,12 +151,12 @@ public abstract class AbstractChuteScreen<T extends BaseChuteMenu<?>> extends Ba
         if (slot instanceof SlotItemHandlerWithFilter filterSlot && filterSlot.isFilter() && scrollY != 0) {
             int slotIndex = slot.getContainerSlot();
             int currentLimit = this.getSlotLimit(slotIndex);
-            int scrollSpeed = Screen.hasShiftDown() ? 5 : 1;
+            int scrollSpeed = isShiftDown() ? 5 : 1;
             int newLimit = currentLimit + (scrollY > 0 ? scrollSpeed : -scrollSpeed);
             newLimit = Mth.clamp(newLimit, 1, 64);
             if (newLimit != currentLimit) {
                 this.setSlotLimit(slotIndex, newLimit);
-                PacketDistributor.sendToServer(new SlotFilterMaxStackSizeChangePacket(slotIndex, newLimit));
+                ClientPacketDistributor.sendToServer(new SlotFilterMaxStackSizeChangePacket(slotIndex, newLimit));
                 return true;
             }
         }
