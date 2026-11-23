@@ -127,3 +127,9 @@ runs/
 server/
 /src/main/resources/assets/.assets/
 /libs/
+
+# ±‡“Î»’÷æ
+compile-en.txt
+compile-log.txt
+errs.txt
+errs-full.txt
