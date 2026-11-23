@@ -91,7 +91,7 @@ public final class GateChainGesture {
     public static boolean start(Minecraft minecraft) {
         LocalPlayer player = minecraft.player;
         ClientLevel level = minecraft.level;
-        if (player == null || level == null || !isControlDown()) return false;
+        if (player == null || level == null || !KeyModifiers.isControlDown()) return false;
         if (!(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
             return false;
         }
@@ -202,7 +202,7 @@ public final class GateChainGesture {
             clear();
             return;
         }
-        if (!isControlDown()) finish(minecraft);
+        if (!KeyModifiers.isControlDown()) finish(minecraft);
     }
 
     /** 当前预览的完整方块序列；未在 Gesture 中时返回空列表。 */

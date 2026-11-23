@@ -82,10 +82,10 @@ public class LogisticsCarrierBlock extends InlayCarrierBlock {
 
     @Override
     public boolean supportsEndpoint(Level level, BlockPos neighborPos, Direction side) {
-        if (level.getCapability(Capabilities.ItemHandler.BLOCK, neighborPos, side) != null) return true;
+        if (level.getCapability(Capabilities.Item.BLOCK, neighborPos, side) != null) return true;
         AABB box = new AABB(neighborPos).setMaxY(neighborPos.getY() + 1.1);
         for (Entity entity : level.getEntitiesOfClass(Entity.class, box, Entity::isAlive)) {
-            if (entity.getCapability(Capabilities.ItemHandler.ENTITY_AUTOMATION, side) != null) return true;
+            if (entity.getCapability(Capabilities.Item.ENTITY_AUTOMATION, side) != null) return true;
         }
         return false;
     }

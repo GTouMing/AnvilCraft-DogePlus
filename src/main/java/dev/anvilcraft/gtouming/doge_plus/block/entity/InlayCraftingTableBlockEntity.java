@@ -250,8 +250,8 @@ public class InlayCraftingTableBlockEntity extends AbstractProcessingTableBlockE
     @Nullable
     private InlayCraftingRecipe findRecipe(ItemStack base) {
         if (level == null) return null;
-        List<RecipeHolder<InlayCraftingRecipe>> recipes = level.recipeAccess()
-                .getAllRecipesFor(ModRecipeTypes.INLAY_CRAFTING_TYPE.get());
+        List<RecipeHolder<InlayCraftingRecipe>> recipes = dev.anvilcraft.gtouming.doge_plus.util.RecipeLookup
+                .allOfType(level, ModRecipeTypes.INLAY_CRAFTING_TYPE.get());
 
         // 目标产物过滤：必须在产出该产物的配方里选，否则「同一基材+同一材料、不同产物」
         // （如九种下界合金升级）会总是命中第一条。

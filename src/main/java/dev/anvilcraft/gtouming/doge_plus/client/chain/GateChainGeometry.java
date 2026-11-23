@@ -150,7 +150,7 @@ public final class GateChainGeometry {
 
     /** 锚点 → 视线远端：方向取视线最贴近的轴，长度取视线远端在该轴上的投影。 */
     private static Segment towardFar(BlockPos anchor, Vec3 look, Vec3 far, int maxSteps) {
-        Direction direction = Direction.getNearest(look.x, look.y, look.z);
+        Direction direction = Direction.getApproximateNearest(look.x, look.y, look.z);
         double extent = far.subtract(Vec3.atCenterOf(anchor)).dot(axis(direction));
         return new Segment(direction, clampLength(extent, maxSteps));
     }
