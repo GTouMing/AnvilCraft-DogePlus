@@ -17,6 +17,7 @@ import dev.dubhe.anvilcraft.network.SlotFilterChangePacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
@@ -37,6 +38,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
@@ -82,7 +84,7 @@ public abstract class AbstractChuteBlock extends BetterBaseEntityBlock
         BlockState result = getState(context.getLevel(), context.getClickedPos(), facing);
         Player player = context.getPlayer();
         if (result == null && player != null) {
-            player.displayClientMessage(Component.translatable("message.anvilcraft.chute.cannot_place"), true);
+            player.sendSystemMessage(Component.translatable("message.anvilcraft.chute.cannot_place"));
         }
         return result;
     }
@@ -208,7 +210,7 @@ public abstract class AbstractChuteBlock extends BetterBaseEntityBlock
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof AbstractChuteBlockEntity be) {
             return be.getRedstoneSignal();
@@ -217,17 +219,16 @@ public abstract class AbstractChuteBlock extends BetterBaseEntityBlock
     }
 
     @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock())) {
-            if (level.getBlockEntity(pos) instanceof BaseChuteBlockEntity entity) {
-                Vec3 vec3 = entity.getBlockPos().getCenter();
-                FilteredItemStackHandler depository = entity.getItemHandler();
-                for (int slot = 0; slot < depository.getSlots(); slot++) {
-                    Containers.dropItemStack(level, vec3.x, vec3.y, vec3.z, depository.getStackInSlot(slot));
-                }
-                level.updateNeighbourForOutputSignal(pos, this);
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        if (level.getBlockEntity(pos) instanceof BaseChuteBlockEntity entity) {
+            Vec3 vec3 = entity.getBlockPos().getCenter();
+            FilteredItemStackHandler depository = entity.getItemHandler();
+            for (int slot = 0; slot < depository.size(); slot++) {
+                Containers.dropItemStack(level, vec3.x, vec3.y, vec3.z,
+                        ItemUtil.getStack(depository, slot));
             }
+            level.updateNeighbourForOutputSignal(pos, this);
         }
-        super.onRemove(state, level, pos, newState, movedByPiston);
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 }

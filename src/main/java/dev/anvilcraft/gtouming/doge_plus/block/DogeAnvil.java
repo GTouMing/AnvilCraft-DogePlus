@@ -96,8 +96,8 @@ public class DogeAnvil extends BetterAnvilBlock implements IHammerRemovable {
         // 成长值已满：任意右键尝试长成巨型 Doge 砧
         if (growth >= maxGrowth) {
             if (!tryGrowToGiant(level, pos)) {
-                player.displayClientMessage(
-                        Component.translatable("message.anvilcraft_doge_plus.doge_anvil.no_space"), true);
+                player.sendSystemMessage(
+                        Component.translatable("message.anvilcraft_doge_plus.doge_anvil.no_space"));
             }
             return InteractionResult.CONSUME;
         }
@@ -108,13 +108,12 @@ public class DogeAnvil extends BetterAnvilBlock implements IHammerRemovable {
             if (!player.getAbilities().instabuild) held.shrink(1);
             int newGrowth = Math.min(growth + CONFIG.growthPerMeat, maxGrowth);
             level.setBlock(pos, state.setValue(GROWTH, newGrowth), 3);
-            player.displayClientMessage(
+            player.sendOverlayMessage(
                     Component.translatable(
-                            "message.anvilcraft_doge_plus.doge_anvil.growth", newGrowth, maxGrowth),
-                    true);
+                            "message.anvilcraft_doge_plus.doge_anvil.growth", newGrowth, maxGrowth));
             if (newGrowth >= maxGrowth && !tryGrowToGiant(level, pos)) {
-                player.displayClientMessage(
-                        Component.translatable("message.anvilcraft_doge_plus.doge_anvil.no_space"), true);
+                player.sendSystemMessage(
+                        Component.translatable("message.anvilcraft_doge_plus.doge_anvil.no_space"));
             }
             return InteractionResult.CONSUME;
         }
@@ -179,9 +178,11 @@ public class DogeAnvil extends BetterAnvilBlock implements IHammerRemovable {
     }
 
     @Override
-    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
+    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
         if (entity instanceof Player) {
-            level.playSound(null, pos, SoundEvents.WOLF_AMBIENT, SoundSource.BLOCKS, 1.0f, 1.0f);
+            // 26.1 起成年狼的叫声改为数据驱动的 WolfSoundVariant，不再有静态 WOLF_AMBIENT 常量；
+            // 这里只是「踩到砧子时给它一声」，用仍存在的 WOLF_SHAKE 保持反馈。
+            level.playSound(null, pos, SoundEvents.WOLF_SHAKE, SoundSource.BLOCKS, 1.0f, 1.0f);
         }
         super.fallOn(level, state, pos, entity, fallDistance);
     }
@@ -193,7 +194,7 @@ public class DogeAnvil extends BetterAnvilBlock implements IHammerRemovable {
                 (ServerLevel) level,
                 null, null,
                 pos,
-                EntitySpawnReason.SPAWN_EGG,
+                EntitySpawnReason.SPAWN_ITEM_USE,
                 true,
                 false
         ) != null) {
