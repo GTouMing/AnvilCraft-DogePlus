@@ -123,7 +123,7 @@ public final class InlayLevelService {
     private static List<Identifier> effectIdsOf(InlayEntry entry) {
         Identifier potionId = entry.potion().orElse(null);
         if (potionId == null) return List.of();
-        var potion = BuiltInRegistries.POTION.getHolder(potionId).orElse(null);
+        var potion = BuiltInRegistries.POTION.get(potionId).orElse(null);
         if (potion == null) return List.of();
 
         List<Identifier> ids = new ArrayList<>();
@@ -170,7 +170,7 @@ public final class InlayLevelService {
 
     /** 等级 → 药水强度；等级 0 移除该效果。 */
     private static void applyEffect(LivingEntity entity, Identifier key, int level) {
-        Holder<MobEffect> effect = BuiltInRegistries.MOB_EFFECT.getHolder(key).orElse(null);
+        Holder<MobEffect> effect = BuiltInRegistries.MOB_EFFECT.get(key).orElse(null);
         if (effect == null) return;
 
         MobEffectInstance current = entity.getEffect(effect);

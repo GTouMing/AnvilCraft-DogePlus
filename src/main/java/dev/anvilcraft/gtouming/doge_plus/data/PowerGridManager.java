@@ -1,17 +1,22 @@
 package dev.anvilcraft.gtouming.doge_plus.data;
 
+import com.mojang.serialization.Codec;
+import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import dev.anvilcraft.gtouming.doge_plus.recipe.inlay.InlayProperty;
 import dev.dubhe.anvilcraft.api.power.PowerGrid;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.IdentityHashMap;
@@ -23,7 +28,20 @@ import java.util.Map;
  */
 public class PowerGridManager extends SavedData {
 
-    private static final String DATA_NAME = "doge_plus_power_grid";
+    /** 存档里的数据只引用静态注册表，用内置注册表构建的 provider 足够。 */
+    private static final HolderLookup.Provider REGISTRIES =
+            RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+
+    /**
+     * 26.1 的 SavedData 改为 Codec 驱动，且 Factory 直接拿到 ServerLevel——
+     * 本管理器本来就要绑定维度，正好用它构造 / 加载。
+     */
+    private static final SavedDataType<PowerGridManager> TYPE = new SavedDataType<>(
+            AnvilCraftDogePlus.of("doge_plus_power_grid"),
+            PowerGridManager::new,
+            level -> CompoundTag.CODEC.xmap(
+                    tag -> load(tag, REGISTRIES, level),
+                    data -> data.save(new CompoundTag(), REGISTRIES)));
 
     /** 按 ServerLevel 对象身份缓存，避免热路径每次 new Factory + computeIfAbsent。 */
     private static final Map<ServerLevel, PowerGridManager> CACHE = new IdentityHashMap<>();
@@ -41,13 +59,8 @@ public class PowerGridManager extends SavedData {
         if (!(level instanceof ServerLevel server)) return null;
         PowerGridManager cached = CACHE.get(server);
         if (cached != null) return cached;
-        PowerGridManager manager = server.getDataStorage().computeIfAbsent(
-                new Factory<>(
-                        () -> new PowerGridManager(level),  // 创建时传入 level
-                        (tag, registries) -> load(tag, registries, level)  // 加载时传入 level
-                ),
-                DATA_NAME
-        );
+        // 26.1 的 SavedDataType.Factory 直接拿到 ServerLevel，可继续按维度构造 / 加载。
+        PowerGridManager manager = server.getDataStorage().computeIfAbsent(TYPE);
         CACHE.put(server, manager);
         return manager;
     }
@@ -115,8 +128,6 @@ public class PowerGridManager extends SavedData {
     }
 
     // ==================== 持久化 ====================
-
-    @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         ListTag list = new ListTag();
         for (Long2ObjectMap.Entry<InlayPowerProducer> entry : producers.long2ObjectEntrySet()) {

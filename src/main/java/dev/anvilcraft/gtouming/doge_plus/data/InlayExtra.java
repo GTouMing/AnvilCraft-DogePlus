@@ -88,7 +88,7 @@ public sealed interface InlayExtra {
     Codec<List<InlayExtra>> LIST_CODEC = new Codec<>() {
         @Override
         public <T> DataResult<Pair<List<InlayExtra>, T>> decode(DynamicOps<T> ops, T input) {
-            return ops.getListOrEmpty(input).map(elements -> {
+            return ops.getList(input).map(elements -> {
                 List<InlayExtra> extras = new ArrayList<>();
                 elements.accept(element -> CODEC.parse(ops, element).result().ifPresent(extras::add));
                 return Pair.of(extras, ops.empty());

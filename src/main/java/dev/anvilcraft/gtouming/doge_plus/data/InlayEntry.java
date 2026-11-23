@@ -203,7 +203,7 @@ public record InlayEntry(Identifier id, List<InlayExtra> extra, List<Identifier>
             return stack;
         }
 
-        var holder = BuiltInRegistries.POTION.getHolder(potionId.get()).orElse(null);
+        var holder = BuiltInRegistries.POTION.get(potionId.get()).orElse(null);
         if (holder == null) {
             return stack;
         }

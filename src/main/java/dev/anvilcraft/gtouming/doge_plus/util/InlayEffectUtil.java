@@ -3,6 +3,7 @@ package dev.anvilcraft.gtouming.doge_plus.util;
 import dev.anvilcraft.gtouming.doge_plus.data.BlockInlayManager;
 import dev.anvilcraft.gtouming.doge_plus.data.InlayEntry;
 import dev.anvilcraft.gtouming.doge_plus.recipe.inlay.InlayProperty;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -38,7 +39,7 @@ public final class InlayEffectUtil {
      * @param entity 踩踏实体
      */
     public static void applyStepEffects(Level level, BlockPos pos, Entity entity) {
-        if (level.isClientSide()) return;
+        if (!(level instanceof ServerLevel server)) return;
         if (!(entity instanceof LivingEntity living)) return;
         if (level.getGameTime() % STEP_EFFECT_PERIOD != 0) return;
 
@@ -47,8 +48,10 @@ public final class InlayEffectUtil {
         if (effects.isEmpty()) return;
         for (MobEffectInstance effect : effects) {
             if (effect.getEffect().value().isInstantenous()) {
-                // 瞬时效果（瞬间伤害/治疗等）：不通过 addEffect 附加，直接以踩踏方块为来源施加
-                effect.getEffect().value().applyInstantenousEffect(null, null, living, effect.getAmplifier(), 1.0);
+                // 瞬时效果（瞬间伤害/治疗等）：不通过 addEffect 附加，直接以踩踏方块为来源施加。
+                // 26.1 的签名需要服务端世界，并把来源 / 拥有者分成两个参数。
+                effect.getEffect().value().applyInstantenousEffect(
+                        server, entity, entity, living, effect.getAmplifier(), 1.0);
             } else {
                 living.addEffect(effect);
             }
@@ -71,7 +74,7 @@ public final class InlayEffectUtil {
     private static MobEffectInstance firstEffectFrom(InlayEntry entry) {
         Identifier potionId = entry.potion().orElse(null);
         if (potionId == null) return null;
-        var potionHolder = BuiltInRegistries.POTION.getHolder(potionId).orElse(null);
+        var potionHolder = BuiltInRegistries.POTION.get(potionId).orElse(null);
         if (potionHolder == null) return null;
         List<MobEffectInstance> effects = potionHolder.value().getEffects();
         return effects.isEmpty() ? null : effects.getFirst();
