@@ -1,18 +1,23 @@
 package dev.anvilcraft.gtouming.doge_plus.datagen.blockstate;
 
+import com.mojang.math.Quadrant;
 import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import dev.anvilcraft.gtouming.doge_plus.block.InlayCarrierBlock;
 import dev.anvilcraft.gtouming.doge_plus.data.CarrierWire;
 import dev.anvilcraft.gtouming.doge_plus.mixin.SimpleBakedModelRenderTypeMixin;
 import dev.anvilcraft.lib.v2.registrum.providers.DataGenContext;
-import dev.anvilcraft.lib.v2.registrum.providers.RegistrumBlockstateProvider;
+import dev.anvilcraft.lib.v2.registrum.providers.generators.RegistrumBlockModelGenerator;
+import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.data.models.MultiVariant;
+import net.minecraft.client.data.models.blockstates.ConditionBuilder;
+import net.minecraft.client.data.models.blockstates.MultiPartGenerator;
+import net.minecraft.client.renderer.block.dispatch.Variant;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
-import net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.level.block.state.properties.Property;
 
+import javax.annotation.Nullable;
 import java.util.Arrays;
 import java.util.List;
 
@@ -41,7 +46,7 @@ public final class InlayCarrierBlockStateGenerator {
      * （分别由各自的方块注册指定）。
      */
     public static <T extends Block> void generate(
-            DataGenContext<Block, T> context, RegistrumBlockstateProvider provider) {
+            DataGenContext<Block, T> context, RegistrumBlockModelGenerator provider) {
         generate(context, provider,
                 "carrier/logic/core", "carrier/logic/core_powered",
                 "carrier/logic/core_cross", "carrier/logic/core_cross_powered",
@@ -73,7 +78,7 @@ public final class InlayCarrierBlockStateGenerator {
      */
     public static <T extends Block> void generate(
             DataGenContext<Block, T> context,
-            RegistrumBlockstateProvider provider,
+            RegistrumBlockModelGenerator provider,
             String coreModel,
             @Nullable String corePoweredModel,
             @Nullable String coreCrossModel,
@@ -88,84 +93,61 @@ public final class InlayCarrierBlockStateGenerator {
             String edgeVerticalModel,
             @Nullable String edgeVerticalPoweredModel,
             @Nullable String cornerModel) {
-        MultiPartBlockStateBuilder multipart = provider.getMultipartBuilder(context.get());
+        MultiPartGenerator multipart = MultiPartGenerator.multiPart(context.get());
 
         // 中心体：普通 / 逻辑载体由 hub 控制（对穿时隐藏）；物流载体的中心体改由「未编程的面」逐面
         // 绘制——它没有通道的面要把开口堵上，条件与通道正好相反，因此不再有 hub 这一支。
         if (InlayCarrierBlock.showsCoreOnFace(context.get())) {
             for (Direction face : Direction.values()) {
-                multipart.part()
-                        .modelFile(existing(provider, coreModel))
-                        .rotationX(rotX(face))
-                        .rotationY(rotY(face))
-                        .addModel()
-                        .condition(InlayCarrierBlock.property(face), CarrierWire.NONE)
-                        .end();
+                addPart(multipart, coreModel, face,
+                        new ConditionBuilder().term(InlayCarrierBlock.property(face), CarrierWire.NONE));
             }
         } else {
-            multipart.part()
-                    .modelFile(existing(provider, coreModel))
-                    .addModel()
-                    .condition(InlayCarrierBlock.HUB, true)
-                    .end();
+            addPart(multipart, coreModel, null, new ConditionBuilder().term(InlayCarrierBlock.HUB, true));
             // 任意面通电时换上通电中心体。条件只能写成「某面 = POWERED」，所以逐面各来一份：
             // 六份几何与贴图完全相同，同时命中也不会看出差别；通电件比普通件外扩 0.025，
             // 稳定盖住下面那份未通电的中心体，不会闪烁。
             if (corePoweredModel != null) {
                 for (Direction face : Direction.values()) {
-                    multipart.part()
-                            .modelFile(existing(provider, corePoweredModel))
-                            .addModel()
-                            .condition(InlayCarrierBlock.HUB, true)
-                            .condition(InlayCarrierBlock.property(face), CarrierWire.POWERED)
-                            .end();
+                    addPart(multipart, corePoweredModel, null,
+                            new ConditionBuilder()
+                                    .term(InlayCarrierBlock.HUB, true)
+                                    .term(InlayCarrierBlock.property(face), CarrierWire.POWERED));
                 }
             }
             // 与中心体互斥：hub 为 false 表示恰好一对对面已镶嵌、两条通道直接贯通，中心不能再是空的，
-            // 换上十字件把中间那段接起来。十字件的四根棱管要沿贯通轴摆，所以三条轴各来一份——
-            // hub 已经保证只有这一对，条件写成「这对面都已镶嵌」即可，三条轴不会同时命中。
+            // 换上十字件把中间那段接起来。十字件的四根棱管要沿贯通轴摆，所以三条轴各来一份。
             if (coreCrossModel != null) {
                 for (Direction face : List.of(Direction.NORTH, Direction.EAST, Direction.UP)) {
                     Direction opposite = face.getOpposite();
-                    multipart.part()
-                            .modelFile(existing(provider, coreCrossModel))
-                            .rotationX(rotX(face))
-                            .rotationY(rotY(face))
-                            .addModel()
-                            .condition(InlayCarrierBlock.HUB, false)
-                            .condition(InlayCarrierBlock.property(face),
-                                    CarrierWire.UNPOWERED, CarrierWire.POWERED,
-                                    CarrierWire.REMOTE, CarrierWire.REMOTE_POWERED)
-                            .condition(InlayCarrierBlock.property(opposite),
-                                    CarrierWire.UNPOWERED, CarrierWire.POWERED,
-                                    CarrierWire.REMOTE, CarrierWire.REMOTE_POWERED)
-                            .end();
-                    // 贯通时任意一面通电就换通电十字件。hub 为 false 保证只有这一对已镶嵌，
-                    // 未镶嵌的面永远是 NONE，所以「任意面通电」等价于「这一对里有一面通电」，
-                    // 两档条件即可覆盖：face 通电，或相反面通电（同时通电两份都命中，模型相同看不出差别）。
-                    // 注意「已镶嵌」含 REMOTE：另一面是远程门时也要能命中通电件，否则会只剩普通十字件。
+                    addPart(multipart, coreCrossModel,
+                            face,
+                            termOf(new ConditionBuilder().term(InlayCarrierBlock.HUB, false),
+                                            InlayCarrierBlock.property(face),
+                                            new CarrierWire[]{CarrierWire.UNPOWERED, CarrierWire.POWERED,
+                                                    CarrierWire.REMOTE, CarrierWire.REMOTE_POWERED})
+                                    .term(InlayCarrierBlock.property(opposite),
+                                            CarrierWire.UNPOWERED, CarrierWire.POWERED,
+                                            CarrierWire.REMOTE, CarrierWire.REMOTE_POWERED));
+                    // 贯通时任意一面通电就换通电十字件：两档条件即可覆盖（face 通电，或相反面通电）。
+                    // 「已镶嵌」含 REMOTE：另一面是远程门时也要能命中通电件。
                     if (coreCrossPoweredModel != null) {
-                        multipart.part()
-                                .modelFile(existing(provider, coreCrossPoweredModel))
-                                .rotationX(rotX(face))
-                                .rotationY(rotY(face))
-                                .addModel()
-                                .condition(InlayCarrierBlock.HUB, false)
-                                .condition(InlayCarrierBlock.property(face), CarrierWire.POWERED)
-                                .condition(InlayCarrierBlock.property(opposite),
-                                        CarrierWire.UNPOWERED, CarrierWire.POWERED,
-                                        CarrierWire.REMOTE, CarrierWire.REMOTE_POWERED)
-                                .end();
-                        multipart.part()
-                                .modelFile(existing(provider, coreCrossPoweredModel))
-                                .rotationX(rotX(face))
-                                .rotationY(rotY(face))
-                                .addModel()
-                                .condition(InlayCarrierBlock.HUB, false)
-                                .condition(InlayCarrierBlock.property(face),
-                                        CarrierWire.UNPOWERED, CarrierWire.REMOTE, CarrierWire.REMOTE_POWERED)
-                                .condition(InlayCarrierBlock.property(opposite), CarrierWire.POWERED)
-                                .end();
+                        addPart(multipart, coreCrossPoweredModel,
+                                face,
+                                termOf(new ConditionBuilder()
+                                                .term(InlayCarrierBlock.HUB, false)
+                                                .term(InlayCarrierBlock.property(face), CarrierWire.POWERED),
+                                        InlayCarrierBlock.property(opposite),
+                                        new CarrierWire[]{CarrierWire.UNPOWERED, CarrierWire.POWERED,
+                                                CarrierWire.REMOTE, CarrierWire.REMOTE_POWERED}));
+                        addPart(multipart, coreCrossPoweredModel,
+                                face,
+                                termOf(new ConditionBuilder()
+                                                .term(InlayCarrierBlock.HUB, false)
+                                                .term(InlayCarrierBlock.property(opposite), CarrierWire.POWERED),
+                                        InlayCarrierBlock.property(face),
+                                        new CarrierWire[]{CarrierWire.UNPOWERED, CarrierWire.REMOTE,
+                                                CarrierWire.REMOTE_POWERED}));
                     }
                 }
             }
@@ -175,33 +157,22 @@ public final class InlayCarrierBlockStateGenerator {
         // 没有通电变体时只用 base 模型，条件并列两个值表示「已镶嵌」——multipart 只能写相等，
         // 这是它表达「非 NONE」的办法。
         for (Direction face : Direction.values()) {
-            // 远程面：普通 / 通电两份模型互斥，条件只看该面自己的状态。远程面是否点亮由同信道总线
-            // 信号推导（refreshState -> signalStrength -> peekRemoteBus），不再看其它面是否 POWERED。
-            multipart.part()
-                    .modelFile(existing(provider, wireRemoteModel))
-                    .rotationX(rotX(face))
-                    .rotationY(rotY(face))
-                    .addModel()
-                    .condition(InlayCarrierBlock.property(face), CarrierWire.REMOTE)
-                    .end();
+            // 远程面：普通 / 通电两份模型互斥，条件只看该面自己的状态。
+            addPart(multipart, wireRemoteModel, face,
+                    new ConditionBuilder().term(InlayCarrierBlock.property(face), CarrierWire.REMOTE));
             if (wireRemotePoweredModel != null) {
-                multipart.part()
-                        .modelFile(existing(provider, wireRemotePoweredModel))
-                        .rotationX(rotX(face))
-                        .rotationY(rotY(face))
-                        .addModel()
-                        .condition(InlayCarrierBlock.property(face), CarrierWire.REMOTE_POWERED)
-                        .end();
+                addPart(multipart, wireRemotePoweredModel, face,
+                        new ConditionBuilder().term(InlayCarrierBlock.property(face), CarrierWire.REMOTE_POWERED));
             }
             // 通道本身（实心边框）与半透明面板是两个模型、两个渲染层：边框先写深度，面板再混合。
             // Sodium 的 multipart 会对渲染类型并集逐层发射每个子模型的全部 quad；由
             // SimpleBakedModelRenderTypeMixin 按 renderType 过滤后，边框与面板各只出现在自己的层。
             if (wirePoweredModel == null) {
-                addWireParts(multipart, provider, face, wireModel, wireGlassModel,
+                addWireParts(multipart, face, wireModel, wireGlassModel,
                         CarrierWire.UNPOWERED, CarrierWire.POWERED);
             } else {
-                addWireParts(multipart, provider, face, wireModel, wireGlassModel, CarrierWire.UNPOWERED);
-                addWireParts(multipart, provider, face, wirePoweredModel, null, CarrierWire.POWERED);
+                addWireParts(multipart, face, wireModel, wireGlassModel, CarrierWire.UNPOWERED);
+                addWireParts(multipart, face, wirePoweredModel, null, CarrierWire.POWERED);
             }
         }
 
@@ -213,23 +184,20 @@ public final class InlayCarrierBlockStateGenerator {
         for (InlayCarrierBlock.Edge edge : InlayCarrierBlock.edgeShapes(context.get())) {
             String plain = edge.vertical() ? edgeVerticalModel : edgeModel;
             if (edgePoweredModel == null || edgeVerticalPoweredModel == null) {
-                addEdge(multipart, provider, edge, plain, edgeStates, edgeStates);
+                addEdge(multipart, edge, plain, edgeStates, edgeStates);
                 continue;
             }
             String powered = edge.vertical() ? edgeVerticalPoweredModel : edgePoweredModel;
             // 三份条件互不重叠：都没通电 → 普通；a 通电 → 通电件；a 没通电而 b 通电 → 通电件。
             // 「已镶嵌」按 edgeStates 展开（含 REMOTE），所以远程面参与的棱件也照样画得出来。
-            addEdge(multipart, provider, edge, plain, edgeIdle, edgeIdle);
-            addEdge(multipart, provider, edge, powered, new CarrierWire[] {CarrierWire.POWERED}, edgeStates);
-            addEdge(multipart, provider, edge, powered, edgeIdle, new CarrierWire[] {CarrierWire.POWERED});
+            addEdge(multipart, edge, plain, edgeIdle, edgeIdle);
+            addEdge(multipart, edge, powered, new CarrierWire[] {CarrierWire.POWERED}, edgeStates);
+            addEdge(multipart, edge, powered, edgeIdle, new CarrierWire[] {CarrierWire.POWERED});
         }
 
         // 角件：物流框架的固定件，任何状态下都画。multipart 不挂 condition 即恒成立。
         if (cornerModel != null) {
-            multipart.part()
-                    .modelFile(existing(provider, cornerModel))
-                    .addModel()
-                    .end();
+            multipart.with(variant(cornerModel, 0, 0));
         }
     }
 
@@ -243,15 +211,14 @@ public final class InlayCarrierBlockStateGenerator {
      * 让 {@code SimpleBakedModel} 按 {@code renderType} 过滤，避免面板在 cutout 趟被画成不透明。</p>
      */
     private static void addWireParts(
-            MultiPartBlockStateBuilder multipart,
-            RegistrumBlockstateProvider provider,
+            MultiPartGenerator multipart,
             Direction face,
             String frameModel,
             @Nullable String glassModel,
             CarrierWire... states) {
-        addWirePart(multipart, provider, face, frameModel, states);
+        addWirePart(multipart, face, frameModel, states);
         if (glassModel != null) {
-            addWirePart(multipart, provider, face, glassModel, states);
+            addWirePart(multipart, face, glassModel, states);
         }
     }
 
@@ -262,43 +229,60 @@ public final class InlayCarrierBlockStateGenerator {
      * 还是 port 变体，几何仍由这里的旋转负责。</p>
      */
     private static void addWirePart(
-            MultiPartBlockStateBuilder multipart,
-            RegistrumBlockstateProvider provider,
+            MultiPartGenerator multipart,
             Direction face,
             String model,
             CarrierWire... states) {
-        multipart.part()
-                .modelFile(existing(provider, model + "_" + face.getSerializedName()))
-                .rotationX(rotX(face))
-                .rotationY(rotY(face))
-                .addModel()
-                .condition(InlayCarrierBlock.property(face), states)
-                .end();
+        ConditionBuilder condition = new ConditionBuilder();
+        if (states.length == 1) {
+            condition.term(InlayCarrierBlock.property(face), states[0]);
+        } else {
+            condition.term(InlayCarrierBlock.property(face), states[0],
+                    Arrays.copyOfRange(states, 1, states.length));
+        }
+        addPart(multipart, model + "_" + face.getSerializedName(), face, condition);
     }
 
     /** 加一条棱件：条件为「a 面落在 {@code aStates} 且 b 面落在 {@code bStates}」。 */
     private static void addEdge(
-            MultiPartBlockStateBuilder multipart,
-            RegistrumBlockstateProvider provider,
+            MultiPartGenerator multipart,
             InlayCarrierBlock.Edge edge,
             String model,
             CarrierWire[] aStates,
             CarrierWire[] bStates) {
-        multipart.part()
-                .modelFile(existing(provider, model))
-                .rotationX(edge.xRot())
-                .rotationY(edge.yRot())
-                .addModel()
-                .condition(InlayCarrierBlock.property(edge.a()), aStates)
-                .condition(InlayCarrierBlock.property(edge.b()), bStates)
-                .end();
+        ConditionBuilder condition = new ConditionBuilder();
+        condition.term(InlayCarrierBlock.property(edge.a()), aStates[0],
+                Arrays.copyOfRange(aStates, 1, aStates.length));
+        condition.term(InlayCarrierBlock.property(edge.b()), bStates[0],
+                Arrays.copyOfRange(bStates, 1, bStates.length));
+        multipart.with(condition, variant(model, edge.xRot(), edge.yRot()));
     }
 
-    /** 引用 hand-written（Blockbench 导出）的既有模型。 */
-    private static ModelFile existing(RegistrumBlockstateProvider provider, String path) {
-        return new ModelFile.ExistingModelFile(
-                Identifier.fromNamespaceAndPath(AnvilCraftDogePlus.MOD_ID, "block/" + path),
-                provider.models().existingFileHelper);
+    /** 加一个按面旋转的部件；{@code face} 为 null 时不旋转。 */
+    private static void addPart(
+            MultiPartGenerator multipart,
+            String model,
+            @Nullable Direction face,
+            ConditionBuilder condition) {
+        int xRot = face == null ? 0 : rotX(face);
+        int yRot = face == null ? 0 : rotY(face);
+        multipart.with(condition, variant(model, xRot, yRot));
+    }
+
+    /** 多值条件：ConditionBuilder.term 只接受「首值 + 可变参数」，数组需自行展开。 */
+    private static ConditionBuilder termOf(
+            ConditionBuilder condition, Property<CarrierWire> property, CarrierWire[] states) {
+        condition.term(property, states[0], Arrays.copyOfRange(states, 1, states.length));
+        return condition;
+    }
+
+    /** 引用 hand-written（Blockbench 导出）的既有模型，并按角度设置朝向。 */
+    private static MultiVariant variant(String path, int xRot, int yRot) {
+        Identifier id = AnvilCraftDogePlus.of("block/" + path);
+        Variant variant = new Variant(id);
+        if (xRot != 0) variant = variant.withXRot(Quadrant.parseJson(xRot));
+        if (yRot != 0) variant = variant.withYRot(Quadrant.parseJson(yRot));
+        return BlockModelGenerators.variant(variant);
     }
 
     /** 与 multipart 朝向旋转一致：上/下仅用 x，其余仅用 y。 */
