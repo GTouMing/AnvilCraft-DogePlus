@@ -482,7 +482,7 @@ final class LevelTransferNetworks {
         // ---- 收集本轮所有「存入」面及其（先近后远的）货源 ----
         List<RoundFace> faces = new ArrayList<>();
         for (int i = 0; i < network.servicePositions.size(); i++) {
-            long packed = network.servicePositions.getLong(i);
+            long packed = network.servicePositions.getLongOr(i, 0L);
             Direction face = Direction.values()[network.serviceFaces.getByte(i)];
             BlockPos pos = BlockPos.of(packed);
             IItemHandler target = this.containerAt(pos, face);

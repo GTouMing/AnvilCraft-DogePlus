@@ -80,22 +80,22 @@ public class AttributeLevelManager extends SavedData {
 
     private static AttributeLevelManager load(CompoundTag tag, HolderLookup.Provider provider) {
         AttributeLevelManager data = new AttributeLevelManager();
-        ListTag entityList = tag.getList("entities", Tag.TAG_COMPOUND);
+        ListTag entityList = tag.getListOrEmpty("entities");
         for (int i = 0; i < entityList.size(); i++) {
-            CompoundTag entityTag = entityList.getCompound(i);
+            CompoundTag entityTag = entityList.getCompoundOrEmpty(i);
             UUID uuid = entityTag.getUUID("uuid");
 
             Map<Identifier, Entry> entries = new HashMap<>();
-            ListTag entryList = entityTag.getList("entries", Tag.TAG_COMPOUND);
+            ListTag entryList = entityTag.getListOrEmpty("entries");
             for (int j = 0; j < entryList.size(); j++) {
-                CompoundTag entryTag = entryList.getCompound(j);
-                Identifier key = Identifier.parse(entryTag.getString("key"));
-                int count = entryTag.getInt("count");
+                CompoundTag entryTag = entryList.getCompoundOrEmpty(j);
+                Identifier key = Identifier.parse(entryTag.getStringOr("key", ""));
+                int count = entryTag.getIntOr("count", 0);
 
                 Set<EquipmentSlot> sources = EnumSet.noneOf(EquipmentSlot.class);
-                ListTag sourceList = entryTag.getList("sources", Tag.TAG_COMPOUND);
+                ListTag sourceList = entryTag.getListOrEmpty("sources");
                 for (int k = 0; k < sourceList.size(); k++) {
-                    sources.add(slotByName(sourceList.getCompound(k).getString("slot")));
+                    sources.add(slotByName(sourceList.getCompoundOrEmpty(k).getStringOr("slot", "")));
                 }
                 entries.put(key, new Entry(count, sources));
             }

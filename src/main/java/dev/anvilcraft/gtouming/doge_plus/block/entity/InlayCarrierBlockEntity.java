@@ -14,6 +14,8 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -108,20 +110,20 @@ public class InlayCarrierBlockEntity extends BlockEntity implements IDiskCloneab
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.putIntArray("Signals", this.signals);
-        tag.putIntArray("Runtime", this.runtime);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putIntArray("Signals", this.signals);
+        output.putIntArray("Runtime", this.runtime);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        int[] loadedSignals = tag.getIntArray("Signals");
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        int[] loadedSignals = input.getIntArray("Signals").orElse(new int[0]);
         for (int i = 0; i < this.signals.length && i < loadedSignals.length; i++) {
             this.signals[i] = loadedSignals[i];
         }
-        int[] loadedRuntime = tag.getIntArray("Runtime");
+        int[] loadedRuntime = input.getIntArray("Runtime").orElse(new int[0]);
         for (int i = 0; i < this.runtime.length && i < loadedRuntime.length; i++) {
             this.runtime[i] = loadedRuntime[i];
         }
@@ -129,9 +131,7 @@ public class InlayCarrierBlockEntity extends BlockEntity implements IDiskCloneab
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        CompoundTag tag = super.getUpdateTag(registries);
-        this.saveAdditional(tag, registries);
-        return tag;
+        return this.saveCustomOnly(registries);
     }
 
     @Nullable

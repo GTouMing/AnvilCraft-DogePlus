@@ -145,12 +145,12 @@ public class LogicGateStateData extends SavedData {
 
     public static LogicGateStateData load(CompoundTag tag, HolderLookup.Provider registries) {
         LogicGateStateData data = new LogicGateStateData();
-        ListTag list = tag.getList("States", Tag.TAG_COMPOUND);
+        ListTag list = tag.getListOrEmpty("States");
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag entry = list.getCompound(i);
+            CompoundTag entry = list.getCompoundOrEmpty(i);
             int[] values = entry.getIntArray("S");
             if (values.length == DIRECTIONS) {
-                data.states.put(entry.getLong("P"), values.clone());
+                data.states.put(entry.getLongOr("P", 0L), values.clone());
             }
         }
         return data;

@@ -105,14 +105,14 @@ public class LogicGateOutputData extends SavedData {
 
     public static LogicGateOutputData load(CompoundTag tag, HolderLookup.Provider registries) {
         LogicGateOutputData data = new LogicGateOutputData();
-        ListTag list = tag.getList("Signals", Tag.TAG_COMPOUND);
+        ListTag list = tag.getListOrEmpty("Signals");
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag entry = list.getCompound(i);
-            long pos = entry.getLong("P");
+            CompoundTag entry = list.getCompoundOrEmpty(i);
+            long pos = entry.getLongOr("P", 0L);
             DirectionalSignals signals = new DirectionalSignals();
             // 保存时 Packed 写在嵌套的 "S" 里（见 save）；此前误从根 tag 读取，
             // 导致重载后所有门的输出都被读成 0。
-            signals.setPacked(entry.getCompound("S").getInt("Packed"));
+            signals.setPacked(entry.getCompoundOrEmpty("S").getIntOr("Packed", 0));
             data.signals.put(pos, signals);
         }
         return data;

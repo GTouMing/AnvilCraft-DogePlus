@@ -19,6 +19,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
@@ -326,23 +328,25 @@ public abstract class AbstractProcessingTableBlockEntity extends BlockEntity
     // ==================== 持久化 ====================
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        ListTag list = new ListTag();
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        ValueOutput.TypedOutputList<ItemStack> list =
+                output.list("Slots", ItemStack.OPTIONAL_CODEC);
         for (ItemStack slot : slots) {
-            list.add(slot.saveOptional(registries));
+            list.add(slot);
         }
-        tag.put("Slots", list);
-        tag.put("RecipeFilter", recipeFilter.saveOptional(registries));
+        output.store("RecipeFilter", ItemStack.OPTIONAL_CODEC,
+                recipeFilter.isEmpty() ? ItemStack.EMPTY : recipeFilter);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        ListTag list = tag.getList("Slots", Tag.TAG_COMPOUND);
-        for (int i = 0; i < Math.min(list.size(), slots.length); i++) {
-            slots[i] = ItemStack.parseOptional(registries, list.getCompound(i));
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        int i = 0;
+        for (ItemStack stack : input.listOrEmpty("Slots", ItemStack.OPTIONAL_CODEC)) {
+            if (i >= slots.length) break;
+            slots[i++] = stack;
         }
-        recipeFilter = ItemStack.parseOptional(registries, tag.getCompound("RecipeFilter"));
+        recipeFilter = input.read("RecipeFilter", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
     }
 }

@@ -343,13 +343,13 @@ public class BlockInlayManager extends SavedData {
 
     public static BlockInlayManager load(CompoundTag tag, HolderLookup.Provider registries) {
         BlockInlayManager data = new BlockInlayManager();
-        ListTag list = tag.getList("InlaidBlocks", Tag.TAG_COMPOUND);
+        ListTag list = tag.getListOrEmpty("InlaidBlocks");
 
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag entryTag = list.getCompound(i);
+            CompoundTag entryTag = list.getCompoundOrEmpty(i);
 
             // 读取位置
-            data.INLAID_BLOCKS.put(entryTag.getLong("P"), readInlays(entryTag, registries));
+            data.INLAID_BLOCKS.put(entryTag.getLongOr("P", 0L), readInlays(entryTag, registries));
         }
 
         return data;
@@ -362,38 +362,38 @@ public class BlockInlayManager extends SavedData {
      * 都没有，退回从材料推导；extra 也兼容旧的纯药水 id 字符串。</p>
      */
     public static BlockInlays readInlays(CompoundTag tag, HolderLookup.Provider registries) {
-        String blockId = tag.getString("B");
+        String blockId = tag.getStringOr("B", "");
         Block block = BuiltInRegistries.BLOCK.get(Identifier.parse(blockId));
 
         // ===== 读取 InlayEntry 列表 =====
         List<InlayEntry> inlayEntries = new ArrayList<>();
-        ListTag inlayList = tag.getList("I", Tag.TAG_COMPOUND);
+        ListTag inlayList = tag.getListOrEmpty("I");
 
         for (int j = 0; j < inlayList.size(); j++) {
-            CompoundTag inlayTag = inlayList.getCompound(j);
+            CompoundTag inlayTag = inlayList.getCompoundOrEmpty(j);
 
             // 读取 id
-            String idStr = inlayTag.getString("id");
+            String idStr = inlayTag.getStringOr("id", "");
             Identifier id = Identifier.parse(idStr);
 
             // 读取 extra：新格式为复合标签，旧格式（纯药水 id 字符串）照旧兼容
             List<InlayExtra> extra = new ArrayList<>();
-            ListTag extraList = inlayTag.getList("extra", Tag.TAG_COMPOUND);
+            ListTag extraList = inlayTag.getListOrEmpty("extra");
             for (int k = 0; k < extraList.size(); k++) {
                 InlayExtra.CODEC.parse(NbtOps.INSTANCE, extraList.get(k))
                         .result().ifPresent(extra::add);
             }
             if (extraList.isEmpty()) {
-                ListTag legacyExtra = inlayTag.getList("extra", Tag.TAG_STRING);
+                ListTag legacyExtra = inlayTag.getListOrEmpty("extra");
                 for (int k = 0; k < legacyExtra.size(); k++) {
-                    extra.add(new InlayExtra.Potion(Identifier.parse(legacyExtra.getString(k))));
+                    extra.add(new InlayExtra.Potion(Identifier.parse(legacyExtra.getStringOr(k, ""))));
                 }
             }
 
             List<Identifier> attributes = new ArrayList<>();
-            ListTag attributesList = inlayTag.getList("attributes", Tag.TAG_STRING);
+            ListTag attributesList = inlayTag.getListOrEmpty("attributes");
             for (int k = 0; k < attributesList.size(); k++) {
-                attributes.add(Identifier.parse(attributesList.getString(k)));
+                attributes.add(Identifier.parse(attributesList.getStringOr(k, "")));
             }
 
             inlayEntries.add(new InlayEntry(id, extra, attributes));
@@ -403,77 +403,77 @@ public class BlockInlayManager extends SavedData {
         // 新格式是统一表 "M"；旧数据分别存在 "D"（门种）与 "T"（搬运角色）里，读出来合并即可
         // （两类按方块类型互斥，不会冲突）；更旧的数据连 "D" 都没有，退回从材料推导。
         Map<Direction, FaceMode> faces = new HashMap<>();
-        ListTag faceList = tag.getList("M", Tag.TAG_COMPOUND);
+        ListTag faceList = tag.getListOrEmpty("M");
         if (!faceList.isEmpty()) {
             for (int j = 0; j < faceList.size(); j++) {
-                CompoundTag faceTag = faceList.getCompound(j);
-                Direction dir = Direction.byName(faceTag.getString("dir"));
+                CompoundTag faceTag = faceList.getCompoundOrEmpty(j);
+                Direction dir = Direction.byName(faceTag.getStringOr("dir", ""));
                 if (dir == null) continue;
-                faces.put(dir, parseFaceMode(faceTag.getString("mode")));
+                faces.put(dir, parseFaceMode(faceTag.getStringOr("mode", "")));
             }
         } else {
-            ListTag dirList = tag.getList("D", Tag.TAG_COMPOUND);
+            ListTag dirList = tag.getListOrEmpty("D");
             if (!dirList.isEmpty()) {
                 for (int j = 0; j < dirList.size(); j++) {
-                    CompoundTag dirTag = dirList.getCompound(j);
-                    Direction dir = Direction.byName(dirTag.getString("dir"));
+                    CompoundTag dirTag = dirList.getCompoundOrEmpty(j);
+                    Direction dir = Direction.byName(dirTag.getStringOr("dir", ""));
                     if (dir == null) continue;
-                    faces.put(dir, parseFaceMode(dirTag.getString("type")));
+                    faces.put(dir, parseFaceMode(dirTag.getStringOr("type", "")));
                 }
             } else {
                 faces = buildFacesFromInlays(inlayEntries);
             }
-            ListTag transferList = tag.getList("T", Tag.TAG_COMPOUND);
+            ListTag transferList = tag.getListOrEmpty("T");
             for (int j = 0; j < transferList.size(); j++) {
-                CompoundTag transferTag = transferList.getCompound(j);
-                Direction dir = Direction.byName(transferTag.getString("dir"));
+                CompoundTag transferTag = transferList.getCompoundOrEmpty(j);
+                Direction dir = Direction.byName(transferTag.getStringOr("dir", ""));
                 if (dir == null) continue;
-                faces.put(dir, parseFaceMode(transferTag.getString("mode")));
+                faces.put(dir, parseFaceMode(transferTag.getStringOr("mode", "")));
             }
         }
 
         // 读取各面逻辑门设定值（旧数据无此 tag → 全部走默认值）
         Map<Direction, Integer> values = new HashMap<>();
-        ListTag valueList = tag.getList("V", Tag.TAG_COMPOUND);
+        ListTag valueList = tag.getListOrEmpty("V");
         for (int j = 0; j < valueList.size(); j++) {
-            CompoundTag valueTag = valueList.getCompound(j);
-            Direction dir = Direction.byName(valueTag.getString("dir"));
+            CompoundTag valueTag = valueList.getCompoundOrEmpty(j);
+            Direction dir = Direction.byName(valueTag.getStringOr("dir", ""));
             if (dir != null) {
-                values.put(dir, valueTag.getInt("value"));
+                values.put(dir, valueTag.getIntOr("value", 0));
             }
         }
 
         // 读取各面物流量（旧数据无此 tag → 全部走默认值）
         Map<Direction, Integer> throughputs = new HashMap<>();
-        ListTag throughputList = tag.getList("Q", Tag.TAG_COMPOUND);
+        ListTag throughputList = tag.getListOrEmpty("Q");
         for (int j = 0; j < throughputList.size(); j++) {
-            CompoundTag throughputTag = throughputList.getCompound(j);
-            Direction dir = Direction.byName(throughputTag.getString("dir"));
+            CompoundTag throughputTag = throughputList.getCompoundOrEmpty(j);
+            Direction dir = Direction.byName(throughputTag.getStringOr("dir", ""));
             if (dir != null) {
-                throughputs.put(dir, throughputTag.getInt("value"));
+                throughputs.put(dir, throughputTag.getIntOr("value", 0));
             }
         }
 
         // 读取各面过滤物品（旧数据无此 tag → 全部无过滤）
         Map<Direction, ItemStack> filters = new HashMap<>();
-        ListTag filterList = tag.getList("F", Tag.TAG_COMPOUND);
+        ListTag filterList = tag.getListOrEmpty("F");
         for (int j = 0; j < filterList.size(); j++) {
-            CompoundTag filterTag = filterList.getCompound(j);
-            Direction dir = Direction.byName(filterTag.getString("dir"));
+            CompoundTag filterTag = filterList.getCompoundOrEmpty(j);
+            Direction dir = Direction.byName(filterTag.getStringOr("dir", ""));
             if (dir == null) continue;
-            ItemStack filter = ItemStack.parseOptional(registries, filterTag.getCompound("item"));
+            ItemStack filter = ItemStack.parseOptional(registries, filterTag.getCompoundOrEmpty("item"));
             if (!filter.isEmpty()) filters.put(dir, filter.copyWithCount(1));
         }
 
         // 读取各面远程门信道标识（旧数据无此 tag → 全部走默认信道）
         Map<Direction, RemoteChannel> channels = new HashMap<>();
-        ListTag channelList = tag.getList("C", Tag.TAG_COMPOUND);
+        ListTag channelList = tag.getListOrEmpty("C");
         for (int j = 0; j < channelList.size(); j++) {
-            CompoundTag channelTag = channelList.getCompound(j);
-            Direction dir = Direction.byName(channelTag.getString("dir"));
+            CompoundTag channelTag = channelList.getCompoundOrEmpty(j);
+            Direction dir = Direction.byName(channelTag.getStringOr("dir", ""));
             if (dir == null) continue;
-            ItemStack item = ItemStack.parseOptional(registries, channelTag.getCompound("item"));
-            RemoteChannel channel = new RemoteChannel(item, channelTag.getInt("number")).normalized();
+            ItemStack item = ItemStack.parseOptional(registries, channelTag.getCompoundOrEmpty("item"));
+            RemoteChannel channel = new RemoteChannel(item, channelTag.getIntOr("number", 0)).normalized();
             if (!channel.isDefault()) channels.put(dir, channel);
         }
 

@@ -130,10 +130,10 @@ public class PowerGridManager extends SavedData {
 
     public static PowerGridManager load(CompoundTag tag, HolderLookup.Provider ignoredRegistries, Level level) {
         PowerGridManager manager = new PowerGridManager(level);
-        ListTag list = tag.getList("producers", Tag.TAG_COMPOUND);
+        ListTag list = tag.getListOrEmpty("producers");
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag entryTag = list.getCompound(i);
-            BlockPos pos = BlockPos.of(entryTag.getLong("pos"));
+            CompoundTag entryTag = list.getCompoundOrEmpty(i);
+            BlockPos pos = BlockPos.of(entryTag.getLongOr("pos", 0L));
             InlayPowerProducer producer = new InlayPowerProducer(manager.level, pos);
             manager.add(pos, producer);
         }

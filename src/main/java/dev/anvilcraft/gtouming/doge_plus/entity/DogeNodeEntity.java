@@ -240,19 +240,19 @@ public class DogeNodeEntity extends Entity {
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
         this.blockPos = NbtUtils.readBlockPos(compoundTag, "BlockPos").orElse(BlockPos.ZERO);
         this.blockState = NbtUtils.readBlockState(
-                this.level().holderLookup(Registries.BLOCK), compoundTag.getCompound("BlockState"));
+                this.level().holderLookup(Registries.BLOCK), compoundTag.getCompoundOrEmpty("BlockState"));
         this.getEntityData().set(DATA_BLOCK_POS, this.blockPos);
         this.getEntityData().set(DATA_BLOCK_STATE, this.blockState);
         if (this.level().isClientSide()) return;
 
         this.pendingCaptured.clear();
         this.pendingCapturedTicks = 0;
-        ListTag captured = compoundTag.getList("CapturedItems", Tag.TAG_COMPOUND);
+        ListTag captured = compoundTag.getListOrEmpty("CapturedItems");
         for (int i = 0; i < captured.size(); i++) {
-            CompoundTag entry = captured.getCompound(i);
+            CompoundTag entry = captured.getCompoundOrEmpty(i);
             Tag uuidTag = entry.get("UUID");
             if (uuidTag == null) continue;
-            ItemStack stack = ItemStack.parseOptional(this.registryAccess(), entry.getCompound("Item"));
+            ItemStack stack = ItemStack.parseOptional(this.registryAccess(), entry.getCompoundOrEmpty("Item"));
             if (stack.isEmpty()) continue;
             this.pendingCaptured.add(new PendingCaptured(NbtUtils.loadUUID(uuidTag), stack));
         }
