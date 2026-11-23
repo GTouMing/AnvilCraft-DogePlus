@@ -345,5 +345,11 @@ public final class GiantDogeAnvilRenderer {
             this.delegate.setLineWidth(width);
             return this;
         }
+
+        @Override
+        public VertexConsumer setColor(int color) {
+            this.delegate.setColor(color);
+            return this;
+        }
     }
 }

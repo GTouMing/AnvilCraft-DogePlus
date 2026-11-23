@@ -66,6 +66,11 @@ public final class GateChainGesture {
     private GateChainGesture() {
     }
 
+    /** 当前是否处于手势中（预览据此决定是否绘制）。 */
+    public static boolean isActive() {
+        return active;
+    }
+
     /** 当前是否为移除手势（预览据此换色）。 */
     public static boolean isRemoval() {
         return active && mode == Mode.REMOVE;

@@ -16,6 +16,7 @@ import dev.anvilcraft.lib.v2.cube.geometry.SelectionGeometry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -90,14 +91,13 @@ public final class GateChainPreviewRenderer {
     }
 
     @SubscribeEvent
-    public static void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
+    public static void onRenderLevelStage(RenderLevelStageEvent.AfterTranslucentBlocks event) {
         if (!GateChainGesture.isActive()) return;
 
         Minecraft minecraft = Minecraft.getInstance();
         Level level = minecraft.level;
         if (level == null) return;
-        float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         List<BlockPos> chain = GateChainGesture.preview(minecraft, partialTick);
         if (chain.isEmpty()) return;
 
@@ -118,13 +118,13 @@ public final class GateChainPreviewRenderer {
 
         MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
         PoseStack poseStack = event.getPoseStack();
-        Vec3 camera = event.getCamera().getPosition();
+        Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
         poseStack.pushPose();
         poseStack.translate(-camera.x, -camera.y, -camera.z);
 
         // 逐格描边。几何取该状态的方块形状盒，交给 anvillib 求「并集的真实棱线」，再按前置预览
         // 同一套 OutlineRenderer 画（几何按状态 + port 面缓存，OutlineCache 以后台线程建线）。
-        VertexConsumer outline = buffers.getBuffer(RenderType.lines());
+        VertexConsumer outline = buffers.getBuffer(RenderTypes.lines());
         for (int i = 0; i < chain.size(); i++) {
             BlockPos pos = chain.get(i);
             PackedOutline packed = outline(cells.get(i), level, pos);
@@ -133,7 +133,7 @@ public final class GateChainPreviewRenderer {
             OutlineRenderer.render(poseStack, outline, packed, color[0], color[1], color[2], OUTLINE_ALPHA);
             poseStack.popPose();
         }
-        buffers.endBatch(RenderType.lines());
+        buffers.endBatch(RenderTypes.lines());
 
         poseStack.popPose();
     }
