@@ -18,7 +18,7 @@ public class MagnetHandler {
 
     @Nullable
     public static AnvilBlock getAnvil(Identifier location) {
-        if (BuiltInRegistries.BLOCK.get(location) instanceof AnvilBlock anvil) return anvil;
+        if (BuiltInRegistries.BLOCK.getValue(location) instanceof AnvilBlock anvil) return anvil;
         return null;
     }
 

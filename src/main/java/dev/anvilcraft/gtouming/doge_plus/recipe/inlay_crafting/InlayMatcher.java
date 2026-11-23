@@ -154,7 +154,7 @@ public sealed interface InlayMatcher permits InlayMatcher.ByProperty, InlayMatch
             int count = buffer.readVarInt();
             List<Item> items = new ArrayList<>(count);
             for (int i = 0; i < count; i++) {
-                items.add(BuiltInRegistries.ITEM.get(Identifier.STREAM_CODEC.decode(buffer)));
+                items.add(BuiltInRegistries.ITEM.getValue(Identifier.STREAM_CODEC.decode(buffer)));
             }
             Optional<TagKey<Item>> tag = buffer.readBoolean()
                     ? Optional.of(TagKey.create(Registries.ITEM, Identifier.STREAM_CODEC.decode(buffer)))
@@ -234,7 +234,7 @@ public sealed interface InlayMatcher permits InlayMatcher.ByProperty, InlayMatch
 
         @Override
         public boolean test(InlayEntry entry) {
-            Item item = BuiltInRegistries.ITEM.get(entry.id());
+            Item item = BuiltInRegistries.ITEM.getValue(entry.id());
             return matches(item)
                     && enchantsCount.test(entry.enchantmentCount())
                     && shulkerCount.test(entry.shulkerCount())

@@ -363,7 +363,7 @@ public class BlockInlayManager extends SavedData {
      */
     public static BlockInlays readInlays(CompoundTag tag, HolderLookup.Provider registries) {
         String blockId = tag.getStringOr("B", "");
-        Block block = BuiltInRegistries.BLOCK.get(Identifier.parse(blockId));
+        Block block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(blockId));
 
         // ===== 读取 InlayEntry 列表 =====
         List<InlayEntry> inlayEntries = new ArrayList<>();

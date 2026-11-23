@@ -191,7 +191,7 @@ public record InlayEntry(Identifier id, List<InlayExtra> extra, List<Identifier>
             return ItemStack.EMPTY;
         }
 
-        var item = BuiltInRegistries.ITEM.get(id);
+        var item = BuiltInRegistries.ITEM.getValue(id);
         if (item == Items.AIR) {
             return ItemStack.EMPTY;
         }

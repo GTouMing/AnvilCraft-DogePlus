@@ -166,7 +166,7 @@ public final class InlayIconDecorator implements IItemDecorator {
     }
 
     private static int sampleMaterialColor(Identifier id) {
-        ItemStack material = new ItemStack(BuiltInRegistries.ITEM.get(id));
+        ItemStack material = new ItemStack(BuiltInRegistries.ITEM.getValue(id));
         if (material.isEmpty()) return FALLBACK_COLOR;
 
         Minecraft minecraft = Minecraft.getInstance();

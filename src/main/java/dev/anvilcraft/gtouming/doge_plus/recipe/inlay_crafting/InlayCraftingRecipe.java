@@ -215,7 +215,7 @@ public record InlayCraftingRecipe(
 
     /** 解析基材物品；未注册时为空气（配合 {@code baseStack.is(...)} 自然不匹配）。 */
     public Item getBaseItem() {
-        return BuiltInRegistries.ITEM.get(base);
+        return BuiltInRegistries.ITEM.getValue(base);
     }
 
     // ==================== Recipe 接口 ====================

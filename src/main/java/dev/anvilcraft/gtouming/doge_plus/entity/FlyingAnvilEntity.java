@@ -125,7 +125,7 @@ public class FlyingAnvilEntity extends ThrowableProjectile {
     public BlockState getAnvilBlockState() {
         Identifier id = this.getAnvilId();
         if (id != null) {
-            Block block = BuiltInRegistries.BLOCK.get(id);
+            Block block = BuiltInRegistries.BLOCK.getValue(id);
             if (block != Blocks.AIR) return block.defaultBlockState();
         }
         return Blocks.ANVIL.defaultBlockState();

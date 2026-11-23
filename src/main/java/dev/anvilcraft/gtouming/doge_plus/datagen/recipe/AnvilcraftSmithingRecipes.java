@@ -207,7 +207,7 @@ public final class AnvilcraftSmithingRecipes {
     public static Item item(String raw) {
         Identifier location = Identifier.tryParse(raw);
         if (location == null || !BuiltInRegistries.ITEM.containsKey(location)) return null;
-        Item item = BuiltInRegistries.ITEM.get(location);
+        Item item = BuiltInRegistries.ITEM.getValue(location);
         return item == Items.AIR ? null : item;
     }
 

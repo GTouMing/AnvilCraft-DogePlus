@@ -109,7 +109,7 @@ public class ModRecipeHandler {
     // ==================== 辅助 ====================
 
     private static ItemLike anvilcraftItem(String path) {
-        Item item = BuiltInRegistries.ITEM.get(Identifier.fromNamespaceAndPath("anvilcraft", path));
+        Item item = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("anvilcraft", path));
         return Objects.requireNonNull(item, "missing anvilcraft item: " + path);
     }
 }

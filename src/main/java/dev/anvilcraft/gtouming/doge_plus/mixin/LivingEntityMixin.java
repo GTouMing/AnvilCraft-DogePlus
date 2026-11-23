@@ -78,8 +78,8 @@ public abstract class LivingEntityMixin implements IAnvilTarget {
         Item totemItem = null;
         TotemHandler handler = null;
         for (InlayEntry entry : InlayUtil.getInlays(handStack)) {
-            if (!totemMap.containsKey(BuiltInRegistries.ITEM.get(entry.id()))) continue;
-            Item item = BuiltInRegistries.ITEM.get(entry.id());
+            if (!totemMap.containsKey(BuiltInRegistries.ITEM.getValue(entry.id()))) continue;
+            Item item = BuiltInRegistries.ITEM.getValue(entry.id());
             TotemHandler handler1 = totemMap.get(item);
             if (!handler1.canExecute(damageSource, instance, item.getDefaultInstance())) continue;
             if (!CommonHooks.onLivingUseTotem(instance, damageSource, item.getDefaultInstance(), handStack.equals(main) ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND)) continue;

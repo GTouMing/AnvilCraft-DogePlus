@@ -101,7 +101,7 @@ public sealed interface InlayOutput permits InlayOutput.Fixed, InlayOutput.Armor
         return switch (buffer.readUtf()) {
             case "armor_trim" -> new ArmorTrim();
             case "item" -> new Fixed(
-                    BuiltInRegistries.ITEM.get(Identifier.STREAM_CODEC.decode(buffer)),
+                    BuiltInRegistries.ITEM.getValue(Identifier.STREAM_CODEC.decode(buffer)),
                     InlayValue.STREAM_CODEC.decode(buffer),
                     InlayValue.STREAM_CODEC.decode(buffer),
                     buffer.readBoolean());
@@ -134,7 +134,7 @@ public sealed interface InlayOutput permits InlayOutput.Fixed, InlayOutput.Armor
 
         /** 简写：单个物品 id 字符串，数量 1、必定出现、无诅咒。 */
         private static final Codec<Fixed> BARE_CODEC = Identifier.CODEC.xmap(
-                id -> new Fixed(BuiltInRegistries.ITEM.get(id), ONE, ONE, false),
+                id -> new Fixed(BuiltInRegistries.ITEM.getValue(id), ONE, ONE, false),
                 fixed -> BuiltInRegistries.ITEM.getKey(fixed.item()));
 
         private static final MapCodec<Fixed> OBJECT_CODEC = new MapCodec<>() {
@@ -159,7 +159,7 @@ public sealed interface InlayOutput permits InlayOutput.Fixed, InlayOutput.Armor
                     if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
                         return DataResult.error(() -> "Unknown item in inlay result: " + raw);
                     }
-                    Item item = BuiltInRegistries.ITEM.get(id);
+                    Item item = BuiltInRegistries.ITEM.getValue(id);
                     return field(ops, input, "count", InlayValue.COUNT_CODEC, ONE).flatMap(
                             count -> field(ops, input, "chance", InlayValue.CHANCE_CODEC, ONE).flatMap(
                                     chance -> field(ops, input, "curse", Codec.BOOL, false).map(
@@ -286,7 +286,7 @@ public sealed interface InlayOutput permits InlayOutput.Fixed, InlayOutput.Armor
             ItemStack material = ItemStack.EMPTY;
             for (InlayEntry entry : InlayUtil.getInlays(template)) {
                 if (entry.isEmpty()) continue;
-                ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(entry.id()));
+                ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(entry.id()));
                 if (stack.isEmpty()) return ItemStack.EMPTY;
                 if (stack.is(TRIM_ARMOR) && armor.isEmpty()) {
                     armor = stack;

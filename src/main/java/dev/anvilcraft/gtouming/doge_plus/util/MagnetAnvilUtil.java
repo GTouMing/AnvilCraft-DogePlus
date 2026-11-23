@@ -70,7 +70,7 @@ public class MagnetAnvilUtil {
         Identifier location = MagnetHandler.getAnvilId(stack);
         // 记录的铁砧方块可能没有对应的 BlockItem（异 id 的第三方铁砧）：这里兜底，别强转崩服。
         if (location == null
-                || !(BuiltInRegistries.ITEM.get(location) instanceof BlockItem item)
+                || !(BuiltInRegistries.ITEM.getValue(location) instanceof BlockItem item)
                 || !(item.getBlock() instanceof AnvilBlock)) {
             return false;
         }

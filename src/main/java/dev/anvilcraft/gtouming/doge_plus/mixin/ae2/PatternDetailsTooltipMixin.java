@@ -44,7 +44,7 @@ public abstract class PatternDetailsTooltipMixin {
 
         String names = inlays.stream()
                 .filter(entry -> !entry.isEmpty())
-                .map(entry -> new ItemStack(BuiltInRegistries.ITEM.get(entry.id())).getHoverName().getString())
+                .map(entry -> new ItemStack(BuiltInRegistries.ITEM.getValue(entry.id())).getHoverName().getString())
                 .collect(Collectors.joining("、"));
         if (names.isEmpty()) return;
 
