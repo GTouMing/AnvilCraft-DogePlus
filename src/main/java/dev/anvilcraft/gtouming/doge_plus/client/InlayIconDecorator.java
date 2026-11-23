@@ -87,10 +87,9 @@ public final class InlayIconDecorator implements IItemDecorator {
         int materialLimit = Math.min(materials.size(), MAX_MATERIALS);
         boolean drew = false;
 
-        graphics.pose().pushPose();
-        graphics.pose().translate(0.0F, 0.0F, OVERLAY_Z);
-        try {
-            for (int materialIndex = 0; materialIndex < materialLimit; materialIndex++) {
+        // 26.1 的 GUI 变换栈是 2D（Matrix3x2fStack），没有 z 轴平移；
+        // 覆盖顺序由绘制顺序决定，这里不再需要压栈抬高 Z。
+        for (int materialIndex = 0; materialIndex < materialLimit; materialIndex++) {
                 InlayEntry entry = materials.get(materialIndex);
                 List<Identifier> attributes = entry.attributes();
                 int dotIndex = 0;
@@ -126,9 +125,6 @@ public final class InlayIconDecorator implements IItemDecorator {
                     drew = true;
                     dotIndex++;
                 }
-            }
-        } finally {
-            graphics.pose().popPose();
         }
 
         return drew;

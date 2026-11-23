@@ -53,7 +53,7 @@ public class MDInlayRecipeComponent extends MDRecipeComponent {
     }
 
     @Override
-    protected void renderRecipe(MDRenderContext context, float mouseX, float mouseY) {
+    protected void extractRecipeRenderState(MDRenderContext context, float mouseX, float mouseY) {
         MaterialManager.InlayMaterial inlayMaterial = recipe.getInlayMaterial();
         MaterialManager.BaseMaterial baseMaterial = recipe.getBaseMaterial();
         if (inlayMaterial == null || baseMaterial == null) return;
@@ -75,10 +75,9 @@ public class MDInlayRecipeComponent extends MDRecipeComponent {
                 mouseX,
                 mouseY,
                 BLOCK_X,
-                BLOCK_Y - 2 * AgeratumUtil.BLOCK_SIZE,
-                100);
+                BLOCK_Y - 2 * AgeratumUtil.BLOCK_SIZE);
         AgeratumUtil.renderBlock(
-                context, ModBlocks.INLAY_TABLE.getDefaultState(), mouseX, mouseY, BLOCK_X, BLOCK_Y, 10);
+                context, ModBlocks.INLAY_TABLE.getDefaultState(), mouseX, mouseY, BLOCK_X, BLOCK_Y);
 
         AgeratumUtil.renderArrow(g, OUTPUT_ARROW_X, ARROW_Y);
 
@@ -89,7 +88,8 @@ public class MDInlayRecipeComponent extends MDRecipeComponent {
 
     /** 候选物品里按时间轮换展示一个（与前置 anvil 家族一致）。 */
     private static ItemStack displayOf(Ingredient ingredient) {
-        ItemStack[] items = ingredient.getItems();
-        return items.length == 0 ? ItemStack.EMPTY : items[RecipeUtil.getDisplayIndex(items.length)];
+        // 26.1 用 Stream<Holder<Item>> 取代了 getItems() 的 ItemStack 数组。
+        List<ItemStack> items = ingredient.items().map(holder -> new ItemStack(holder.value())).toList();
+        return items.isEmpty() ? ItemStack.EMPTY : items.get(RecipeUtil.getDisplayIndex(items.size()));
     }
 }

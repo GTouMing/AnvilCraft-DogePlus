@@ -57,8 +57,8 @@ public record InlayPropertyIngredient(List<InlayProperty> properties) implements
     }
 
     @Override
-    public Stream<ItemStack> getItems() {
-        return MaterialManager.itemsWithAnyOf(properties).stream().map(ItemStack::new);
+    public Stream<net.minecraft.core.Holder<net.minecraft.world.item.Item>> items() {
+        return MaterialManager.itemsWithAnyOf(properties).stream().map(item -> item.builtInRegistryHolder());
     }
 
     @Override

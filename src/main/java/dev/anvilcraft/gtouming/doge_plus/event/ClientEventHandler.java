@@ -10,6 +10,7 @@ import dev.anvilcraft.gtouming.doge_plus.client.gui.screen.MobileSilencerScreen;
 import dev.anvilcraft.gtouming.doge_plus.client.gui.tooltip.CarrierInspectionProvider;
 import dev.anvilcraft.gtouming.doge_plus.client.gui.wheel.CarrierWheelModel;
 import dev.anvilcraft.gtouming.doge_plus.client.renderer.blockentity.InlayCarrierRenderer;
+import dev.anvilcraft.gtouming.doge_plus.client.renderer.GiantDogeAnvilRenderer;
 import dev.anvilcraft.gtouming.doge_plus.client.renderer.blockentity.InlayCraftingTableRenderer;
 import dev.anvilcraft.gtouming.doge_plus.client.renderer.blockentity.InlayTableRenderer;
 import dev.anvilcraft.gtouming.doge_plus.client.renderer.model.BlockStateItemModel;
@@ -137,7 +138,7 @@ public class ClientEventHandler {
         Minecraft client = Minecraft.getInstance();
         LocalPlayer player = client.player;
         if (player == null || client.level == null) return;
-        if (!client.options.keyUse.matchesMouse(event.getButton())) return;
+        if (!client.options.keyUse.matchesMouse(event.button())) return;
 
         if (event.getAction() == GLFW.GLFW_PRESS) {
             if (client.screen != null || carrierWheelOpened) return;

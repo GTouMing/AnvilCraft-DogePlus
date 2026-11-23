@@ -31,7 +31,7 @@ public final class CarrierWheelModel {
             builder.action(
                     option.labelKey(),
                     Component.translatable(option.labelKey()),
-                    (graphics, pose, width, height) -> graphics.renderItem(option.icon(), -8, -8),
+                    (graphics, pose, width, height) -> graphics.item(option.icon(), -8, -8),
                     context -> onSelect.accept(option));
         }
         return builder.build();

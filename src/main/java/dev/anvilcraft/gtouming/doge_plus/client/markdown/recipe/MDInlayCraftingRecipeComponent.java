@@ -56,7 +56,7 @@ public class MDInlayCraftingRecipeComponent extends MDRecipeComponent {
     }
 
     @Override
-    protected void renderRecipe(MDRenderContext context, float mouseX, float mouseY) {
+    protected void extractRecipeRenderState(MDRenderContext context, float mouseX, float mouseY) {
         ItemStack inlaidBase = inlaidBase();
         if (inlaidBase.isEmpty()) return;
 
@@ -73,10 +73,9 @@ public class MDInlayCraftingRecipeComponent extends MDRecipeComponent {
                 mouseX,
                 mouseY,
                 BLOCK_X,
-                BLOCK_Y - 2 * AgeratumUtil.BLOCK_SIZE,
-                100);
+                BLOCK_Y - 2 * AgeratumUtil.BLOCK_SIZE);
         AgeratumUtil.renderBlock(
-                context, ModBlocks.INLAY_CRAFTING_TABLE.getDefaultState(), mouseX, mouseY, BLOCK_X, BLOCK_Y, 10);
+                context, ModBlocks.INLAY_CRAFTING_TABLE.getDefaultState(), mouseX, mouseY, BLOCK_X, BLOCK_Y);
 
         AgeratumUtil.renderArrow(g, OUTPUT_ARROW_X, ARROW_Y);
 

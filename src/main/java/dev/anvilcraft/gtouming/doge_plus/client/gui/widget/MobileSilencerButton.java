@@ -1,6 +1,5 @@
 package dev.anvilcraft.gtouming.doge_plus.client.gui.widget;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import dev.anvilcraft.gtouming.doge_plus.client.gui.screen.MobileSilencerScreen;
 import dev.dubhe.anvilcraft.constant.SharedTextures;
 import lombok.Getter;
@@ -39,7 +38,7 @@ public class MobileSilencerButton extends Button {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
             String searchText = this.parent.getFilterText();
             Identifier soundId = this.parent.getSoundIdAt(this.index, this.variant);
             if (soundId == null) return;
@@ -51,10 +50,11 @@ public class MobileSilencerButton extends Button {
                 message = highlighted(this.parent.getSoundTextAt(this.index, this.variant).getString(), searchText, ChatFormatting.WHITE, ChatFormatting.YELLOW);
             }
             this.setMessage(message);
-            this.renderString(guiGraphics, Minecraft.getInstance().font, 16777215 | Mth.ceil(this.alpha * 255.0F) << 24);
+            guiGraphics.text(Minecraft.getInstance().font, message, this.getX(), this.getY(), 16777215 | Mth.ceil(this.alpha * 255.0F) << 24, false);
             if (this.isHovered()) {
                 Component soundIdText = highlighted(soundId.toString(), searchText.replaceFirst("#", ""), ChatFormatting.GRAY, ChatFormatting.YELLOW);
-                guiGraphics.renderTooltip(Minecraft.getInstance().font, List.of(message.getVisualOrderText(), soundIdText.getVisualOrderText()), mouseX, mouseY);
+                guiGraphics.setTooltipForNextFrame(
+                        List.of(message.getVisualOrderText(), soundIdText.getVisualOrderText()), mouseX, mouseY);
             }
         }
 
@@ -76,7 +76,7 @@ public class MobileSilencerButton extends Button {
             if (this.isHovered()) {
                 i += textureDifference;
             }
-            RenderSystem.enableDepthTest();
-            guiGraphics.blit(texture, x, y, puOffset, i, width, height, textureWidth, textureHeight);
+            guiGraphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                    texture, x, y, puOffset, i, width, height, textureWidth, textureHeight);
         }
 }

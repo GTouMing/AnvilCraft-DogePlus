@@ -13,9 +13,15 @@ import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 @EventBusSubscriber(modid = AnvilCraftDogePlus.MOD_ID)
 public class DogePlusDataPackEvent {
 
+    private static final net.minecraft.resources.Identifier MATERIAL_MANAGER_ID =
+            net.minecraft.resources.Identifier.fromNamespaceAndPath(AnvilCraftDogePlus.MOD_ID, "inlay_materials");
+    private static final net.minecraft.resources.Identifier ATTRIBUTE_MANAGER_ID =
+            net.minecraft.resources.Identifier.fromNamespaceAndPath(AnvilCraftDogePlus.MOD_ID, "inlay_attributes");
+
     @SubscribeEvent
     public static void onAddReloadListeners(AddServerReloadListenersEvent event) {
-        event.addListener(MaterialManager.INSTANCE);
-        event.addListener(AttributeManager.INSTANCE);
+        // 26.1 的 addListener 要求显式 Identifier，用于依赖排序与去重。
+        event.addListener(MATERIAL_MANAGER_ID, MaterialManager.INSTANCE);
+        event.addListener(ATTRIBUTE_MANAGER_ID, AttributeManager.INSTANCE);
     }
 }
