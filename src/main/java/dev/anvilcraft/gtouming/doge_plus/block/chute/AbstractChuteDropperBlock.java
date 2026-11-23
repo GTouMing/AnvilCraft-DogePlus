@@ -13,7 +13,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 public abstract class AbstractChuteDropperBlock extends AbstractChuteBlock {
     public static final BooleanProperty TRIGGERED = BlockStateProperties.TRIGGERED;
@@ -51,17 +53,22 @@ public abstract class AbstractChuteDropperBlock extends AbstractChuteBlock {
         var be = level.getBlockEntity(pos);
         if (!(be instanceof AbstractChuteBlockEntity chute)) return;
 
-        IItemHandler itemHandler = chute.getItemHandler();
+        ResourceHandler<ItemResource> itemHandler = chute.getItemHandler();
         Direction facing = state.getValue(facingProperty());
         boolean anyDispensed = false;
 
-        for (int slot = 0; slot < itemHandler.getSlots(); slot++) {
-            ItemStack stack = itemHandler.extractItem(slot, 1, true);
-            if (stack.isEmpty()) continue;
+        try (Transaction transaction = Transaction.openRoot()) {
+            for (int slot = 0; slot < itemHandler.size(); slot++) {
+                ItemResource resource = itemHandler.getResource(slot);
+                if (resource.isEmpty()) continue;
 
-            itemHandler.extractItem(slot, 1, false);
-            anyDispensed = true;
-            ejectItem(level, pos, facing, stack);
+                int extracted = itemHandler.extract(slot, resource, 1, transaction);
+                if (extracted <= 0) continue;
+
+                anyDispensed = true;
+                ejectItem(level, pos, facing, resource.toStack(extracted));
+            }
+            transaction.commit();
         }
 
         if (!anyDispensed) {

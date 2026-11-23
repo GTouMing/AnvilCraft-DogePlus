@@ -14,8 +14,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -46,16 +47,19 @@ public abstract class AbstractChuteBlockEntity extends BaseChuteBlockEntity {
         boolean resetCD = false;
         if (getCooldown() <= 0 && isEnabled()) {
             if (!this.inventoryFull()) {
-                IItemHandler source = ItemHandlerUtil.getSourceItemHandler(getBlockPos().relative(getInputDirection()), getInputDirection().getOpposite(), level);
+                ResourceHandler<ItemResource> source = ItemHandlerUtil.getSourceItemHandler(
+                        getBlockPos().relative(getInputDirection()), getInputDirection().getOpposite(), level);
                 if (source != null) {
                     resetCD |= ItemHandlerUtil.importFromTarget(getItemHandler(), 64, stack -> true, source);
                 } else {
                     List<ItemEntity> itemEntities = Objects.requireNonNull(getLevel()).getEntitiesOfClass(ItemEntity.class, new AABB(getBlockPos().relative(getInputDirection())), itemEntity -> !itemEntity.getItem().isEmpty());
                     for (ItemEntity itemEntity : itemEntities) {
                         ItemStack itemStack = itemEntity.getItem();
-                        ItemStack remaining = ItemHandlerHelper.insertItem(getFilteredItemStackHandler(), itemStack, true);
+                        ItemStack remaining = ItemUtil.insertItemReturnRemaining(
+                                getFilteredItemStackHandler(), itemStack, true, null);
                         if (remaining.getCount() == itemStack.getCount()) continue;
-                        ItemHandlerHelper.insertItem(getFilteredItemStackHandler(), itemEntity.getItem(), false);
+                        ItemUtil.insertItemReturnRemaining(
+                                getFilteredItemStackHandler(), itemEntity.getItem(), false, null);
                         itemEntity.setItem(remaining);
                         resetCD = true;
                     }
@@ -67,8 +71,8 @@ public abstract class AbstractChuteBlockEntity extends BaseChuteBlockEntity {
     }
 
     private boolean inventoryFull() {
-        for (int i = 0; i < getFilteredItemStackHandler().getSlots(); i++) {
-            ItemStack itemstack = getFilteredItemStackHandler().getStackInSlot(i);
+        for (int i = 0; i < getFilteredItemStackHandler().size(); i++) {
+            ItemStack itemstack = ItemUtil.getStack(getFilteredItemStackHandler(), i);
             if (itemstack.isEmpty() || itemstack.getCount() != itemstack.getMaxStackSize()) return false;
         }
         return true;

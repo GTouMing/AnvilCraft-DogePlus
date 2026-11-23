@@ -12,6 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -51,7 +52,7 @@ public class InlayTableBlockEntity extends AbstractProcessingTableBlockEntity {
     protected ItemStack collectInto(ItemStack stack, ItemEntity entity) {
         for (int slot = 0; slot < SLOT_COUNT; slot++) {
             if (!accepts(slot, stack)) continue;
-            ItemStack remaining = getInput().insertItem(slot, stack, false);
+            ItemStack remaining = ItemUtil.insertItemReturnRemaining(getInput(), slot, stack, false, null);
             if (remaining.getCount() == stack.getCount()) continue;
             return remaining;
         }

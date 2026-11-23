@@ -3,6 +3,7 @@ package dev.anvilcraft.gtouming.doge_plus.block.entity;
 import dev.dubhe.anvilcraft.api.itemhandler.IItemResourceHandlerHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -22,8 +23,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.transfer.DelegatingResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import java.util.Arrays;
 
@@ -39,8 +43,8 @@ public abstract class AbstractProcessingTableBlockEntity extends BlockEntity
     protected final ItemStack[] slots;
     protected ItemStack recipeFilter = ItemStack.EMPTY;
 
-    private final ItemStackHandler input;
-    private final ItemStackHandler proxy;
+    private final ItemStacksResourceHandler input;
+    private final ResourceHandler<ItemResource> proxy;
 
     protected AbstractProcessingTableBlockEntity(
             BlockEntityType<?> type, BlockPos pos, BlockState state, int slotCount) {
@@ -48,135 +52,56 @@ public abstract class AbstractProcessingTableBlockEntity extends BlockEntity
         this.slots = new ItemStack[slotCount];
         Arrays.fill(this.slots, ItemStack.EMPTY);
 
-        this.input = new ItemStackHandler(slotCount) {
+        this.input = new ItemStacksResourceHandler(NonNullList.of(ItemStack.EMPTY, this.slots)) {
             @Override
-            public ItemStack getStackInSlot(int slot) {
-                return isValidSlot(slot) ? slots[slot] : ItemStack.EMPTY;
+            public boolean isValid(int index, ItemResource resource) {
+                return isValidSlot(index) && !resource.isEmpty() && canInsert(index, resource.toStack(1));
             }
 
             @Override
-            public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-                if (!isValidSlot(slot) || stack.isEmpty()) return stack.copy();
-                if (!canInsert(slot, stack)) return stack.copy();
-
-                ItemStack existing = slots[slot];
-                ItemStack remaining = stack.copy();
-                if (existing.isEmpty()) {
-                    if (!simulate) {
-                        slots[slot] = remaining;
-                        syncToClient();
-                    }
-                    return ItemStack.EMPTY;
-                }
-
-                if (!ItemStack.isSameItemSameComponents(existing, stack)) {
-                    return remaining;
-                }
-                int space = Math.max(0, getSlotLimit(slot) - existing.getCount());
-                int toMove = Math.min(space, stack.getCount());
-                remaining.shrink(toMove);
-
-                if (!simulate) {
-                    existing.grow(toMove);
-                    syncToClient();
-                }
-                return remaining;
+            protected int getCapacity(int index, ItemResource resource) {
+                return isValidSlot(index) ? slotLimit(index) : 0;
             }
 
             @Override
-            public ItemStack extractItem(int slot, int amount, boolean simulate) {
-                if (!isValidSlot(slot)) return ItemStack.EMPTY;
-                ItemStack existing = slots[slot];
-                int extracted = Math.min(amount, existing.getCount());
-                ItemStack result = existing.copyWithCount(extracted);
-                if (!simulate) {
-                    existing.shrink(extracted);
-                    syncToClient();
-                }
-                return result;
-            }
-
-            @Override
-            public void setStackInSlot(int slot, ItemStack stack) {
-                if (!isValidSlot(slot)) return;
-                if (!stack.isEmpty() && (stack.getCount() > getSlotLimit(slot) || !canInsert(slot, stack))) return;
-                slots[slot] = stack.copy();
-                syncToClient();
-            }
-
-            @Override
-            public int getSlotLimit(int slot) {
-                return slotLimit(slot);
-            }
-
-            @Override
-            public boolean isItemValid(int slot, ItemStack stack) {
-                return isValidSlot(slot) && !stack.isEmpty() && canInsert(slot, stack);
-            }
-
-            @Override
-            public int getSlots() {
-                return slots.length;
+            protected void onContentsChanged(int index, ItemStack previousContents) {
+                AbstractProcessingTableBlockEntity.this.syncToClient();
             }
         };
 
-        this.proxy = new ItemStackHandler(slotCount) {
+        // 对外代理：只进不出，且基材槽优先归位、超限后顺延到其它可接受槽位。
+        this.proxy = new DelegatingResourceHandler<>(this.input) {
             @Override
-            public ItemStack getStackInSlot(int slot) {
-                return input.getStackInSlot(slot);
-            }
-
-            @Override
-            public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-                if (!isValidSlot(slot) || stack.isEmpty()) return stack.copy();
-
-                ItemStack remaining = stack;
-                boolean baseTried = false;
+            public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
+                if (!isValidSlot(index) || resource.isEmpty() || amount <= 0) return 0;
+                int inserted = 0;
+                int remaining = amount;
                 // 基材槽优先：样板供应器不保证输入顺序，基材即使被请求到材料槽也先归位。
-                if (input.getStackInSlot(0).isEmpty() && input.isItemValid(0, remaining)) {
-                    remaining = input.insertItem(0, remaining, simulate);
-                    baseTried = true;
-                    if (remaining.isEmpty()) return ItemStack.EMPTY;
+                if (input.getResource(0).isEmpty() && input.isValid(0, resource)) {
+                    int moved = input.insert(0, resource, remaining, transaction);
+                    inserted += moved;
+                    remaining -= moved;
+                    if (remaining <= 0) return inserted;
                 }
-                if (!(slot == 0 && baseTried)) {
-                    remaining = input.insertItem(slot, remaining, simulate);
-                    if (remaining.isEmpty()) return ItemStack.EMPTY;
+                if (!(index == 0 && inserted > 0)) {
+                    int moved = input.insert(index, resource, remaining, transaction);
+                    inserted += moved;
+                    remaining -= moved;
+                    if (remaining <= 0) return inserted;
                 }
                 // 指定槽达到动态上限后，把剩余部分顺延到其它可接受槽位。
-                for (int i = 1; i < slots.length && !remaining.isEmpty(); i++) {
-                    if (i == slot) continue;
-                    remaining = input.insertItem(i, remaining, simulate);
+                for (int i = 1; i < slots.length && remaining > 0; i++) {
+                    if (i == index) continue;
+                    int moved = input.insert(i, resource, remaining, transaction);
+                    inserted += moved;
+                    remaining -= moved;
                 }
-                return remaining;
+                return inserted;
             }
 
             @Override
-            public ItemStack extractItem(int slot, int amount, boolean simulate) {
-                return ItemStack.EMPTY;
-            }
-
-            @Override
-            public int getSlotLimit(int slot) {
-                return input.getSlotLimit(slot);
-            }
-
-            @Override
-            public boolean isItemValid(int slot, ItemStack stack) {
-                return input.isItemValid(slot, stack);
-            }
-
-            @Override
-            public void setSize(int size) {
-            }
-
-            @Override
-            public void setStackInSlot(int slot, ItemStack stack) {
-                input.setStackInSlot(slot, stack);
-            }
-
-            @Override
-            public int getSlots() {
-                return input.getSlots();
+            public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
+                return 0;
             }
         };
     }
@@ -200,12 +125,12 @@ public abstract class AbstractProcessingTableBlockEntity extends BlockEntity
     }
 
     @Override
-    public IItemHandler getItemHandler() {
+    public ResourceHandler<ItemResource> getItemHandler() {
         return proxy;
     }
 
     /** 内部存储，供本方块自身读写。 */
-    public IItemHandler getInput() {
+    public ItemStacksResourceHandler getInput() {
         return input;
     }
 
@@ -228,9 +153,7 @@ public abstract class AbstractProcessingTableBlockEntity extends BlockEntity
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        CompoundTag tag = super.getUpdateTag(registries);
-        saveAdditional(tag, registries);
-        return tag;
+        return this.saveCustomOnly(registries);
     }
 
     @Override

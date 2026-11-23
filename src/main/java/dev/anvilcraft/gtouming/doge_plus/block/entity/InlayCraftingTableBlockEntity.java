@@ -11,6 +11,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -87,7 +88,7 @@ public class InlayCraftingTableBlockEntity extends AbstractProcessingTableBlockE
         ItemStack remaining = stack;
         for (int slot = 0; slot < SLOT_COUNT && !remaining.isEmpty(); slot++) {
             if (!accepts(slot, remaining)) continue;
-            remaining = getInput().insertItem(slot, remaining, false);
+            remaining = ItemUtil.insertItemReturnRemaining(getInput(), slot, remaining, false, null);
         }
         return remaining;
     }

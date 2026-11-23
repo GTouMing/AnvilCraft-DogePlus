@@ -19,7 +19,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 public abstract class AbstractChuteDispenserBlock extends AbstractChuteBlock {
     public static final BooleanProperty TRIGGERED = BlockStateProperties.TRIGGERED;
@@ -57,7 +60,7 @@ public abstract class AbstractChuteDispenserBlock extends AbstractChuteBlock {
         BlockEntity be = level.getBlockEntity(pos);
         if (!(be instanceof AbstractChuteBlockEntity)) return;
 
-        IItemHandler itemHandler = ((AbstractChuteBlockEntity) be).getItemHandler();
+        ResourceHandler<ItemResource> itemHandler = ((AbstractChuteBlockEntity) be).getItemHandler();
         Direction facing = state.getValue(facingProperty());
         // 原版与 AnvilCraft 的发射器行为都会从 BlockSource 的状态中读取六向 DispenserBlock.FACING，
         // 本方块的非磁力变体使用五向 FACING_HOPPER，直接传入自身状态会抛 IllegalArgumentException，
@@ -65,26 +68,32 @@ public abstract class AbstractChuteDispenserBlock extends AbstractChuteBlock {
         BlockState dispenserState = Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, facing);
         boolean anyDispensed = false;
 
-        for (int slot = 0; slot < itemHandler.getSlots(); slot++) {
-            ItemStack stack = itemHandler.extractItem(slot, 1, true);
-            if (stack.isEmpty()) continue;
+        try (Transaction transaction = Transaction.openRoot()) {
+            for (int slot = 0; slot < itemHandler.size(); slot++) {
+                ItemResource resource = itemHandler.getResource(slot);
+                if (resource.isEmpty()) continue;
 
-            itemHandler.extractItem(slot, 1, false);
-            anyDispensed = true;
+                int extracted = itemHandler.extract(slot, resource, 1, transaction);
+                if (extracted <= 0) continue;
+                anyDispensed = true;
+                ItemStack stack = resource.toStack(extracted);
 
-            DispenseItemBehavior behavior = DispenserBlock.DISPENSER_REGISTRY.get(stack.getItem());
-            if (behavior != null) {
-                BlockSource blockSource = new BlockSource(level, pos, dispenserState, null);
-                ItemStack result = behavior.dispense(blockSource, stack);
-                if (!result.isEmpty()) {
-                    result = itemHandler.insertItem(slot, result, false);
+                DispenseItemBehavior behavior = DispenserBlock.DISPENSER_REGISTRY.get(stack.getItem());
+                if (behavior != null) {
+                    BlockSource blockSource = new BlockSource(level, pos, dispenserState, null);
+                    ItemStack result = behavior.dispense(blockSource, stack);
                     if (!result.isEmpty()) {
-                        Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), result);
+                        ItemStack leftover = ItemUtil.insertItemReturnRemaining(
+                                itemHandler, slot, result, false, transaction);
+                        if (!leftover.isEmpty()) {
+                            Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), leftover);
+                        }
                     }
+                } else {
+                    ejectItem(level, pos, facing, stack);
                 }
-            } else {
-                ejectItem(level, pos, facing, stack);
             }
+            transaction.commit();
         }
 
         if (!anyDispensed) {
