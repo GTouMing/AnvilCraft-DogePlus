@@ -1,5 +1,6 @@
 package dev.anvilcraft.gtouming.doge_plus.integration.jei;
 
+import dev.anvilcraft.gtouming.doge_plus.util.RecipeLookup;
 import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import dev.anvilcraft.gtouming.doge_plus.client.gui.screen.AbstractChuteScreen;
 import dev.anvilcraft.gtouming.doge_plus.init.ModBlocks;
@@ -59,11 +60,10 @@ public class AnvilCraftDogePlusJeiPlugin implements IModPlugin {
     public void registerRecipes(IRecipeRegistration registration) {
         Level level = Minecraft.getInstance().level;
         if (level == null) return;
-        registration.addRecipes(INLAY, level.recipeAccess()
-                .getAllRecipesFor(ModRecipeTypes.INLAY_TYPE.get()));
+        registration.addRecipes(INLAY, RecipeLookup.allOfType(level, ModRecipeTypes.INLAY_TYPE.get()));
         // 三类镶合共用同一个配方类型，按 kind 分到三个分类里
-        List<RecipeHolder<InlayCraftingRecipe>> inlayCrafting = level.recipeAccess()
-                .getAllRecipesFor(ModRecipeTypes.INLAY_CRAFTING_TYPE.get());
+        List<RecipeHolder<InlayCraftingRecipe>> inlayCrafting =
+                RecipeLookup.allOfType(level, ModRecipeTypes.INLAY_CRAFTING_TYPE.get());
         registration.addRecipes(INLAY_CRAFTING, byKind(inlayCrafting, InlayCraftingRecipe.Kind.CRAFTING));
         registration.addRecipes(INLAY_SMITHING, byKind(inlayCrafting, InlayCraftingRecipe.Kind.SMITHING));
     }

@@ -138,7 +138,10 @@ public class ClientEventHandler {
         Minecraft client = Minecraft.getInstance();
         LocalPlayer player = client.player;
         if (player == null || client.level == null) return;
-        if (!client.options.keyUse.matchesMouse(event.button())) return;
+        // 26.1 的 KeyMapping.matchesMouse 收 MouseButtonEvent 而非按钮整数。
+        net.minecraft.client.input.MouseButtonInfo buttonInfo = event.getMouseButtonInfo();
+        if (!client.options.keyUse.matchesMouse(
+                new net.minecraft.client.input.MouseButtonEvent(0.0, 0.0, buttonInfo))) return;
 
         if (event.getAction() == GLFW.GLFW_PRESS) {
             if (client.screen != null || carrierWheelOpened) return;

@@ -70,7 +70,7 @@ public record BlockInlays(
             StreamCodec.of(BlockInlays::write, BlockInlays::read);
 
     private static final StreamCodec<ByteBuf, Block> BLOCK_CODEC =
-            Identifier.STREAM_CODEC.map(BuiltInRegistries.BLOCK::get, BuiltInRegistries.BLOCK::getKey);
+            Identifier.STREAM_CODEC.map(BuiltInRegistries.BLOCK::getValue, BuiltInRegistries.BLOCK::getKey);
     private static final StreamCodec<ByteBuf, List<InlayEntry>> INLAY_LIST_CODEC =
             ByteBufCodecs.collection(ArrayList::new, InlayEntry.STREAM_CODEC);
     private static final StreamCodec<ByteBuf, Map<Direction, FaceMode>> FACE_MAP_CODEC =

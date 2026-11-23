@@ -61,7 +61,10 @@ public final class AnvilcraftSmithingRecipes {
     public record Spec(@Nullable Item item, @Nullable TagKey<Item> tag, String name) {
 
         public Ingredient ingredient() {
-            return this.item != null ? Ingredient.of(this.item) : Ingredient.of(this.tag);
+            // 26.1 用 HolderSet 取代了 Ingredient.of(TagKey)：标签要先解析成注册表里的持有集。
+            return this.item != null
+                    ? Ingredient.of(this.item)
+                    : Ingredient.of(net.minecraft.core.registries.BuiltInRegistries.ITEM.getOrThrow(this.tag));
         }
     }
 

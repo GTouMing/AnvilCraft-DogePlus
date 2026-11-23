@@ -135,7 +135,7 @@ public class InlayRecipeCategory extends AbstractProgressCategory<InlayRecipe> {
         MaterialManager.InlayMaterial inlayMaterial = recipe.getInlayMaterial();
         if (inlayMaterial == null) return List.of();
 
-        List<ItemStack> inlays = Arrays.asList(inlayMaterial.ingredient().getItems());
+        List<ItemStack> inlays = inlayMaterial.ingredient().items().map(h -> new ItemStack(h.value())).toList();
         List<ItemStack> focused = focuses.getItemStackFocuses().map(f -> f.getTypedValue().getIngredient()).toList();
         List<ItemStack> filterInlays = inlays.stream().filter(i -> focused.stream().anyMatch(p -> ItemStack.isSameItemSameComponents(p,i))).toList();
         return filterInlays.isEmpty() ? inlays : filterInlays;
@@ -146,7 +146,7 @@ public class InlayRecipeCategory extends AbstractProgressCategory<InlayRecipe> {
         MaterialManager.BaseMaterial baseMaterial = recipe.getBaseMaterial();
         if (baseMaterial == null) return List.of();
 
-        List<ItemStack> bases = Arrays.asList(baseMaterial.ingredient().getItems());
+        List<ItemStack> bases = baseMaterial.ingredient().items().map(h -> new ItemStack(h.value())).toList();
         List<ItemStack> focused = focuses.getItemStackFocuses()
                 .map(f -> f.getTypedValue().getIngredient())
                 .filter(stack -> !stack.isEmpty())
@@ -163,20 +163,20 @@ public class InlayRecipeCategory extends AbstractProgressCategory<InlayRecipe> {
     @Override
     public void draw(RecipeHolder<InlayRecipe> recipe, IRecipeSlotsView slotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
         float anvilYOffset = JeiRenderHelper.getAnvilAnimationOffset(timer);
+        // 26.1 的 RenderSupport.renderBlock 收 (graphics, state, x, y, z)，
+        // 原来的 pu/pv 偏移与 BlockRenderFunction 都不再需要。
         RenderSupport.renderBlock(
                 guiGraphics,
                 Blocks.ANVIL.defaultBlockState(),
                 81,
                 22 + anvilYOffset,
-                20,
-                12,
-                RenderSupport.SINGLE_BLOCK);
+                20);
         RenderSupport.renderBlock(
-                guiGraphics, ModBlocks.INLAY_TABLE.getDefaultState(), 81, 40, 0, 12, RenderSupport.SINGLE_BLOCK);
+                guiGraphics, ModBlocks.INLAY_TABLE.getDefaultState(), 81, 40, 0);
 
 
         this.arrowIn.draw(guiGraphics, 54, 30);
-        this.arrowOutputFromBelow.draw(guiGraphics, 92, 29);
+        this.arrowOutFromBelow.draw(guiGraphics, 92, 29);
         JeiSlotUtil.drawDefaultInputSlots(guiGraphics, this.slotDefault, 2);
         JeiSlotUtil.drawDefaultOutputSlots(guiGraphics, this.slotDefault, 1);
     }

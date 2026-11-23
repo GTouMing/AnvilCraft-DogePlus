@@ -296,14 +296,30 @@ public sealed interface InlayOutput permits InlayOutput.Fixed, InlayOutput.Armor
             }
             if (armor.isEmpty() || material.isEmpty()) return ItemStack.EMPTY;
 
-            Optional<Holder.Reference<TrimPattern>> pattern = TrimPatterns.getFromTemplate(registries, template);
-            Optional<Holder.Reference<TrimMaterial>> trimMaterial = TrimMaterials.getFromIngredient(registries, material);
-            if (pattern.isEmpty() || trimMaterial.isEmpty()) return ItemStack.EMPTY;
+            // 26.1 移除了 TrimPatterns.getFromTemplate / TrimMaterials.getFromIngredient：
+            // 模板不再携带 pattern 数据组件（改由配方声明），材料改由 PROVIDES_TRIM_MATERIAL 组件提供。
+            // 这里订在镶嵌台的推导语义上：模板由注册名推出 pattern，材料读数据组件。
+            Optional<Holder.Reference<TrimPattern>> pattern = patternOf(registries, template);
+            Holder<TrimMaterial> materialHolder = material.get(DataComponents.PROVIDES_TRIM_MATERIAL);
+            if (pattern.isEmpty() || materialHolder == null) return ItemStack.EMPTY;
 
             ItemStack result = armor.copyWithCount(1);
             result.set(DataComponents.TRIM,
-                    new net.minecraft.world.item.equipment.trim.ArmorTrim(trimMaterial.get(), pattern.get()));
+                    new net.minecraft.world.item.equipment.trim.ArmorTrim(materialHolder, pattern.get()));
             return result;
+        }
+
+        /**
+         * 从模板物品的注册名推出纹饰图案：{@code <pattern>_armor_trim_smithing_template} → {@code <pattern>}。
+         * 26.1 的模板不再存图案，这是保留下来的唯一稳定映射。
+         */
+        private static Optional<Holder.Reference<TrimPattern>> patternOf(RegistryAccess registries, ItemStack template) {
+            Identifier id = BuiltInRegistries.ITEM.getKey(template.getItem());
+            String path = id.getPath();
+            String suffix = "_armor_trim_smithing_template";
+            if (!path.endsWith(suffix)) return Optional.empty();
+            Identifier patternId = id.withPath(path.substring(0, path.length() - suffix.length()));
+            return registries.lookupOrThrow(Registries.TRIM_PATTERN).get(patternId);
         }
     }
 }

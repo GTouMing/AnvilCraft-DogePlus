@@ -208,7 +208,8 @@ public record InlayEntry(Identifier id, List<InlayExtra> extra, List<Identifier>
             return stack;
         }
 
-        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(Optional.of(holder), Optional.empty(), List.of()));
+        // 26.1 的 PotionContents 多了 customName 字段，直接用单参构造。
+        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(holder));
         return stack;
     }
 

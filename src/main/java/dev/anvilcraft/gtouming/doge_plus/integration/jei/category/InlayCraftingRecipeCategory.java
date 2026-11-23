@@ -60,7 +60,7 @@ public class InlayCraftingRecipeCategory implements IRecipeCategory<RecipeHolder
     private final IDrawable slotDefault;
     private final IDrawable slotProbability;
     private final IDrawable arrowIn;
-    private final IDrawable arrowOutputFromBelow;
+    private final IDrawable arrowOutFromBelow;
     private final ITickTimer timer;
 
     public InlayCraftingRecipeCategory(IGuiHelper helper) {
@@ -83,7 +83,7 @@ public class InlayCraftingRecipeCategory implements IRecipeCategory<RecipeHolder
         this.slotDefault = JeiRenderHelper.getSlotDefault(helper);
         this.slotProbability = JeiRenderHelper.getSlotProbability(helper);
         this.arrowIn = JeiRenderHelper.getArrowInput(helper);
-        this.arrowOutputFromBelow = JeiRenderHelper.getArrowOutputFromBelow(helper);
+        this.arrowOutFromBelow = JeiRenderHelper.getArrowOutputFromBelow(helper);
         this.timer = helper.createTickTimer(30, 60, true);
     }
 
@@ -322,25 +322,22 @@ public class InlayCraftingRecipeCategory implements IRecipeCategory<RecipeHolder
             double mouseX,
             double mouseY) {
         float anvilYOffset = JeiRenderHelper.getAnvilAnimationOffset(timer);
+        // 26.1 的 RenderSupport.renderBlock 收 (graphics, state, x, y, z)。
         RenderSupport.renderBlock(
                 guiGraphics,
                 Blocks.ANVIL.defaultBlockState(),
                 81,
                 22 + anvilYOffset,
-                20,
-                12,
-                RenderSupport.SINGLE_BLOCK);
+                20);
         RenderSupport.renderBlock(
                 guiGraphics,
                 ModBlocks.INLAY_CRAFTING_TABLE.getDefaultState(),
                 81,
                 40,
-                0,
-                12,
-                RenderSupport.SINGLE_BLOCK);
+                0);
 
         this.arrowIn.draw(guiGraphics, 54, 30);
-        this.arrowOutputFromBelow.draw(guiGraphics, 92, 29);
+        this.arrowOutFromBelow.draw(guiGraphics, 92, 29);
         // 基材槽 + 材料槽背景
         this.slotDefault.draw(guiGraphics, JeiSlotUtil.INPUT_X - 1,
                 JeiSlotUtil.DEFAULT_Y + JeiSlotUtil.OFFSET - 1);

@@ -19,7 +19,7 @@ public class SoundEngineMixin {
         if (level == null) return;
         if (DogePlusSoundHelper.INSTANCE.shouldMute(
                 level,
-                sound.location(),
+                sound.getIdentifier(),
                 new Vec3(sound.getX(), sound.getY(), sound.getZ())
         )) {
             ci.cancel();
