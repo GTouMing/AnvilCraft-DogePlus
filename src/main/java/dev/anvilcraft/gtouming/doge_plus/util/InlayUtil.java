@@ -11,6 +11,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.DeathProtection;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
@@ -33,6 +34,19 @@ public final class InlayUtil {
 
     public static void setInlays(ItemStack stack, ArrayList<InlayEntry> list) {
         stack.set(ModDataComponentTypes.INLAY, list);
+        // 26.1 的免死统一走 DEATH_PROTECTION 组件：含「涅槃」镶嵌的物品要能当图腾用。
+        if (containsProperty(list, InlayProperty.NIRVANA)) {
+            stack.set(DataComponents.DEATH_PROTECTION, DeathProtection.TOTEM_OF_UNDYING);
+        } else {
+            stack.remove(DataComponents.DEATH_PROTECTION);
+        }
+    }
+
+    private static boolean containsProperty(ArrayList<InlayEntry> list, InlayProperty property) {
+        for (InlayEntry entry : list) {
+            if (entry.containsAttributes(property)) return true;
+        }
+        return false;
     }
 
     // ==================== 属性查询 ====================

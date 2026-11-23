@@ -3,7 +3,7 @@ package dev.anvilcraft.gtouming.doge_plus.mixin;
 import dev.anvilcraft.gtouming.doge_plus.api.entity.IAnvilTarget;
 import dev.dubhe.anvilcraft.init.item.ModItems;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -31,7 +31,7 @@ public abstract class MagnetIngotMarkMixin {
     @Inject(method = "use", at = @At("HEAD"), cancellable = true)
     private void doge_plus$markTarget(
             Level level, Player player, InteractionHand usedHand,
-            CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir) {
+            CallbackInfoReturnable<InteractionResult> cir) {
         ItemStack stack = player.getItemInHand(usedHand);
         if (!stack.is(ModItems.MAGNET_INGOT)) return;
 
@@ -40,14 +40,15 @@ public abstract class MagnetIngotMarkMixin {
         Vec3 look = player.getLookAngle();
         Vec3 end = eye.add(look.scale(range));
         AABB aabb = player.getBoundingBox().expandTowards(look.scale(range)).inflate(1.0);
-        EntityHitResult hit = ProjectileUtil.getEntityHitResult(level, player, eye, end, aabb,
-                e -> e instanceof LivingEntity && e.isAlive() && e != player);
+        // 26.1 的签名以「发起实体」代替「世界 + 玩家」，并新增命中距离上限。
+        EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, eye, end, aabb,
+                e -> e instanceof LivingEntity && e.isAlive() && e != player, range * range);
         if (!(hit != null && hit.getEntity() instanceof IAnvilTarget target)) return;
         // 世界改动只在服务端；客户端只回成功做预测（两侧结果一致，才能正常挥臂）。
         if (!level.isClientSide()) {
             target.doge_plus$setMarks(target.doge_plus$getMarks() + 1);
             stack.shrink(1);
         }
-        cir.setReturnValue(InteractionResultHolder.sidedSuccess(stack, level.isClientSide()));
+        cir.setReturnValue(level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
     }
 }
