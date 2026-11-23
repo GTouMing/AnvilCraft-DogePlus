@@ -83,7 +83,7 @@ public class InlayCarrierBlockEntity extends BlockEntity implements IDiskCloneab
         CompoundTag tag = new CompoundTag();
         BlockInlayManager.writeInlays(
                 tag, BlockInlayManager.get(this.level, this.worldPosition), this.level.registryAccess());
-        output.store(CompoundTag.CODEC, tag);
+        output.store("data", CompoundTag.CODEC, tag);
     }
 
     /**
@@ -95,7 +95,7 @@ public class InlayCarrierBlockEntity extends BlockEntity implements IDiskCloneab
     @Override
     public void applyDiskData(ValueInput input) {
         if (this.level == null) return;
-        CompoundTag tag = input.read(CompoundTag.CODEC).orElse(null);
+        CompoundTag tag = input.read("data", CompoundTag.CODEC).orElse(null);
         if (tag == null) return;
         InlayCarrierBlock.replaceInlays(
                 this.level, this.worldPosition,

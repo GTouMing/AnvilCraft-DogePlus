@@ -33,7 +33,7 @@ public abstract class AbstractChuteDropperBlock extends AbstractChuteBlock {
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, net.minecraft.world.level.redstone.Orientation orientation, boolean isMoving) {
         boolean hasPower = level.hasNeighborSignal(pos) || level.hasNeighborSignal(pos.above());
         boolean isTriggered = state.getValue(TRIGGERED);
         if (hasPower && !isTriggered) {

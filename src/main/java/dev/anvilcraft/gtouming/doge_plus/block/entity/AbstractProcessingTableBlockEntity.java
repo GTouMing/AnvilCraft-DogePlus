@@ -27,6 +27,7 @@ import net.neoforged.neoforge.transfer.DelegatingResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import java.util.Arrays;
@@ -133,10 +134,10 @@ public abstract class AbstractProcessingTableBlockEntity extends BlockEntity
     public ItemStacksResourceHandler getInput() {
         return input;
     }
-
     /** 读取槽位物品（26.1 的 handler 不再提供 getStackInSlot）。 */
     public ItemStack getStackInSlot(int slot) {
-        return isValidSlot(slot) ? input.stacks.get(slot) : ItemStack.EMPTY;
+        if (!isValidSlot(slot)) return ItemStack.EMPTY;
+        return this.slots[slot];
     }
 
     /** 槽位现行上限，供方块层判定可放入量。 */

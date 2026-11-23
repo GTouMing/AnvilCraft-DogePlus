@@ -50,7 +50,7 @@ public abstract class AbstractChuteBlockEntity extends BaseChuteBlockEntity {
                 ResourceHandler<ItemResource> source = ItemHandlerUtil.getSourceItemHandler(
                         getBlockPos().relative(getInputDirection()), getInputDirection().getOpposite(), level);
                 if (source != null) {
-                    resetCD |= ItemHandlerUtil.importFromTarget(getItemHandler(), 64, stack -> true, source);
+                    resetCD |= ItemHandlerUtil.importFromTarget(getItemHandler(), 64, (resource, amount) -> true, source);
                 } else {
                     List<ItemEntity> itemEntities = Objects.requireNonNull(getLevel()).getEntitiesOfClass(ItemEntity.class, new AABB(getBlockPos().relative(getInputDirection())), itemEntity -> !itemEntity.getItem().isEmpty());
                     for (ItemEntity itemEntity : itemEntities) {
