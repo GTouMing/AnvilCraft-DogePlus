@@ -35,15 +35,12 @@ import dev.dubhe.anvilcraft.init.item.ModItemTags;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -74,11 +71,15 @@ public class ClientEventHandler {
     /** 门设定值判定部件所用射线长度（与交互侧一致）。 */
     private static final double RAY_LENGTH = 6.0;
 
+    /** 26.1 起按键绑定以 Identifier 分类，取代原来的纯字符串类别。 */
+    private static final KeyMapping.Category CATEGORY =
+            new KeyMapping.Category(AnvilCraftDogePlus.of("main"));
+
     public static final KeyMapping OPEN_SILENCER = new KeyMapping(
             "key.anvilcraft_doge_plus.open_silencer",
             InputConstants.Type.KEYSYM,
             InputConstants.KEY_V,
-            "key.categories.anvilcraft_doge_plus"
+            CATEGORY
     );
 
     @SubscribeEvent
@@ -351,21 +352,14 @@ public class ClientEventHandler {
         // 头戴铁砧锤时的载体 HUD：注册以视线命中面为焦点的方块实体 tooltip provider。
         HudTooltipManager.INSTANCE.registerBlockEntityTooltip(new CarrierInspectionProvider());
 
-        event.enqueueWork(() -> {
-            // 载体的玻璃区依赖逐部件的 render_type（cutout / translucent 分层）。Sodium 的 multipart
-            // 会跨层重复发射子模型，由 SimpleBakedModelRenderTypeMixin 按 renderType 过滤修复。
-            // 这里把三个载体整体登记到 translucent 作为兜底：没有逐部件 render_type 时
-            // （例如其它模组替换了部件模型）仍走半透明层。
-            ItemBlockRenderTypes.setRenderLayer(ModBlocks.INLAY_CARRIER.get(), RenderType.translucent());
-            ItemBlockRenderTypes.setRenderLayer(ModBlocks.LOGIC_CARRIER.get(), RenderType.translucent());
-            ItemBlockRenderTypes.setRenderLayer(ModBlocks.LOGISTICS_CARRIER.get(), RenderType.translucent());
-        });
+        // 26.1 起渲染分层由模型 quad 的 materialInfo().layer() 决定，
+        // ItemBlockRenderTypes 已移除，载体不再需要手动登记 render layer。
     }
 
     @SubscribeEvent
-    public static void registerAdditionalModels(ModelEvent.RegisterAdditional event) {
-        for (ModelResourceLocation model : InlayCarrierRenderer.MODELS) {
-            event.register(model);
+    public static void registerAdditionalModels(ModelEvent.RegisterStandalone event) {
+        for (var entry : InlayCarrierRenderer.STANDALONE_MODELS) {
+            event.register(entry.getKey(), entry.getValue());
         }
     }
 
@@ -381,17 +375,16 @@ public class ClientEventHandler {
 
     private static void replaceCarrierItemModel(ModelEvent.ModifyBakingResult event, Block block) {
         BlockState state = representativeItemState(block);
-        ModelResourceLocation blockModel = BlockModelShaper.stateToModelLocation(state);
-        BakedModel bakedBlockModel = event.getModels().get(blockModel);
-        if (bakedBlockModel == null) {
-            AnvilCraftDogePlus.LOGGER.warn("Carrier item: missing block model {}", blockModel);
-            return;
-        }
         Item item = block.asItem();
         if (item == Items.AIR) return;
-        event.getModels().put(
-                ModelResourceLocation.inventory(BuiltInRegistries.ITEM.getKey(item)),
-                new BlockStateItemModel(bakedBlockModel, state));
+        Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
+        BlockStateModel blockModel = Minecraft.getInstance().getModelManager()
+                .getBlockStateModelSet().get(state);
+        if (blockModel == null) {
+            AnvilCraftDogePlus.LOGGER.warn("Carrier item: missing block model for {}", state);
+            return;
+        }
+        event.getBakingResult().itemStackModels().put(itemId, new BlockStateItemModel(blockModel, state));
     }
 
     /** 物品图标代表状态：东西南北已镶嵌（未通电），上下空、中心体绘制。 */
