@@ -6,73 +6,61 @@ import dev.anvilcraft.gtouming.doge_plus.item.MobileSilencer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.client.ICurioRenderer;
 
+/**
+ * 便携消音器佩戴在头上时的渲染。
+ *
+ * <p>26.1 起 Curios 的渲染入口改为接收 {@link SubmitNodeCollector}；物品本身由
+ * {@link ItemModelResolver} 解析成 {@link ItemStackRenderState} 后提交。</p>
+ */
 public class CuriosRenderer implements ICurioRenderer {
 
+    private final ItemModelResolver resolver = Minecraft.getInstance().getItemModelResolver();
+
     @Override
-    public <T extends LivingEntity, M extends EntityModel<T>> void render(
-            ItemStack stack, SlotContext slotContext, PoseStack poseStack,
-            RenderLayerParent<T, M> renderLayerParent, MultiBufferSource buffer,
-            int light, float limbSwing, float limbSwingAmount, float partialTicks,
-            float ageInTicks, float netHeadYaw, float headPitch) {
+    public <S extends LivingEntityRenderState, M extends EntityModel<? super S>> void render(
+            ItemStack stack,
+            SlotContext slotContext,
+            PoseStack poseStack,
+            SubmitNodeCollector collector,
+            int light,
+            S renderState,
+            RenderLayerParent<S, M> renderLayerParent,
+            EntityRendererProvider.Context context,
+            float yRotation,
+            float xRotation) {
 
         if (!(stack.getItem() instanceof MobileSilencer)) return;
 
-        Minecraft mc = Minecraft.getInstance();
-        ItemRenderer itemRenderer = mc.getItemRenderer();
-        LivingEntity wearer = slotContext.entity();
-        M model = renderLayerParent.getModel();
+        EntityModel<?> model = renderLayerParent.getModel();
 
         poseStack.pushPose();
-
-
         if (model instanceof HumanoidModel<?> humanoidModel) {
-            /* ── HumanoidModel 的标准头部渲染 ──
-             *
-             * 直接调用 Minecraft 原生的 ModelPart API，不依赖 Curios 的 helper。
-             *
-             * head.translateAndRotate(poseStack) 流程：
-             *   a. translate(0, 0, 0)              ← head 部件位置偏移，为 (0,0,0)
-             *   b. translate(0, 1.5, 0)             ← 移动到颈部 pivot (24/16=1.5)
-             *   c. rotate(Y) → rotate(X)           ← 应用头部偏航/俯仰
-             *   d. translate(0, -1.5, 0)            ← 移回原点
-             * 执行后 poseStack 位于 (0,0,0)，头部旋转已生效
-             */
             humanoidModel.head.translateAndRotate(poseStack);
             poseStack.rotateAround(Axis.ZP.rotation((float) Math.PI), 0F, 0F, 0F);
-            poseStack.translate(0, 4 / 16.0F, 0); // 继续到头顶
+            poseStack.translate(0, 4 / 16.0F, 0);
         } else {
-            /* ── 非 HumanoidModel 实体的 Fallback ──
-             * 无法获取 head ModelPart，使用眼高近似 + 手动旋转
-             */
-            poseStack.translate(0, wearer.getEyeHeight(), 0);
-            poseStack.mulPose(Axis.YN.rotationDegrees(netHeadYaw));
-            poseStack.mulPose(Axis.XN.rotationDegrees(headPitch));
+            poseStack.translate(0, renderState.eyeHeight, 0);
+            poseStack.mulPose(Axis.YN.rotationDegrees(yRotation));
+            poseStack.mulPose(Axis.XN.rotationDegrees(xRotation));
         }
-
-        // 缩放至合适大小
         poseStack.scale(0.6f, 0.6f, 0.6f);
 
-        // 使用 HEAD display context 渲染（从模型 JSON 的 display.head 读取变换）
-        itemRenderer.renderStatic(
-                stack,
-                ItemDisplayContext.HEAD,
-                light,
-                OverlayTexture.NO_OVERLAY,
-                poseStack,
-                buffer,
-                wearer.level(),
-                0
-        );
+        ItemStackRenderState itemState = new ItemStackRenderState();
+        this.resolver.updateForTopItem(
+                itemState, stack, ItemDisplayContext.HEAD, null, null, 0);
+        itemState.submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, 0);
 
         poseStack.popPose();
     }

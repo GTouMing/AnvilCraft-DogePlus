@@ -115,7 +115,7 @@ public class DogeMagnetItem extends Item {
         anvil.init(player, anvilId);
         level.addFreshEntity(anvil);
         MagnetHandler.clearAnvilId(stack);
-        player.getCooldowns().addCooldown(stack.getItem(), 10);
+        player.getCooldowns().addCooldown(stack, 10);
     }
 
     // ==================== 其它 ====================

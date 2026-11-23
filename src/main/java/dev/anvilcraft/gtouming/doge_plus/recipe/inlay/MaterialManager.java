@@ -1,8 +1,7 @@
 package dev.anvilcraft.gtouming.doge_plus.recipe.inlay;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.JsonOps;
@@ -10,10 +9,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.Item;
@@ -21,6 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
 import javax.annotation.Nullable;
+import java.io.Reader;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -42,9 +44,8 @@ import java.util.Set;
  * {@code anvilcraft_doge_plus:doge_steel_ingot}），镶嵌配方通过该键查询材料/基材定义，
  * 值（属性 / 镶孔数）即为配方行为的依据。</p>
  */
-public class MaterialManager extends SimpleJsonResourceReloadListener {
+public class MaterialManager extends SimplePreparableReloadListener<Map<Identifier, JsonElement>> {
 
-    private static final Gson GSON = new GsonBuilder().create();
     public static final MaterialManager INSTANCE = new MaterialManager();
 
     /** 未定义镶孔数据时的默认镶孔数。 */
@@ -55,8 +56,24 @@ public class MaterialManager extends SimpleJsonResourceReloadListener {
     /** 基材定义表：文件名键 → 基材定义（含 Ingredient 与镶孔数）。 */
     private static final Map<Identifier, BaseMaterial> BASES = new HashMap<>();
 
+    /** 26.1 的列表器按目录分派，这里两种定义同属一个目录、按路径前缀区分。 */
+    private static final FileToIdConverter LISTER = FileToIdConverter.json("material");
+
     private MaterialManager() {
-        super(GSON, "material");
+    }
+
+    @Override
+    protected Map<Identifier, JsonElement> prepare(ResourceManager manager, ProfilerFiller profiler) {
+        Map<Identifier, JsonElement> result = new HashMap<>();
+        for (Map.Entry<Identifier, Resource> entry : LISTER.listMatchingResources(manager).entrySet()) {
+            Identifier id = LISTER.fileToId(entry.getKey());
+            try (Reader reader = entry.getValue().openAsReader()) {
+                result.put(id, JsonParser.parseReader(reader));
+            } catch (Exception e) {
+                AnvilCraftDogePlus.LOGGER.error("Failed to read inlay data {}: {}", id, e.getMessage());
+            }
+        }
+        return result;
     }
 
     @Override
@@ -157,9 +174,9 @@ public class MaterialManager extends SimpleJsonResourceReloadListener {
         Set<Item> items = new HashSet<>();
         for (InlayMaterial material : INLAYS.values()) {
             if (material.properties().stream().noneMatch(properties::contains)) continue;
-            for (ItemStack stack : material.ingredient().getItems()) {
-                if (!stack.isEmpty()) items.add(stack.getItem());
-            }
+            material.ingredient().items()
+                    .map(holder -> holder.value())
+                    .forEach(items::add);
         }
         return items.stream()
                 .sorted(Comparator.comparing(item -> BuiltInRegistries.ITEM.getKey(item).toString()))

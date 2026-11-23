@@ -41,7 +41,7 @@ public class DogeNodeUtil {
             if (entity.blockPos.equals(pos)) {
                 entity.removeNodeAndRelease();
                 player.getCooldowns().addCooldown(item, 5);
-                return InteractionResult.sidedSuccess(level.isClientSide());
+                return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
             }
         }
 
@@ -51,6 +51,6 @@ public class DogeNodeUtil {
         // 节点是物品传输网的端点：放置后通知周边网络重算货源，物流载体才能对它取 / 存。
         node.notifyTransferNetwork();
         player.getCooldowns().addCooldown(item, 5);
-        return InteractionResult.sidedSuccess(level.isClientSide());
+        return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
     }
 }

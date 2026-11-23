@@ -1,18 +1,20 @@
 package dev.anvilcraft.gtouming.doge_plus.attribute;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 
 import javax.annotation.Nullable;
+import java.io.Reader;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,16 +32,30 @@ import java.util.Optional;
  * <p>键即属性 id（如 {@code anvilcraft_doge_plus:defense}），与 {@link LeveledAttributes} 中登记的行为配合：
  * 文件只提供每级数值，具体施加方式写死在代码里。</p>
  */
-public class AttributeManager extends SimpleJsonResourceReloadListener {
+public class AttributeManager extends SimplePreparableReloadListener<Map<Identifier, JsonElement>> {
 
-    private static final Gson GSON = new GsonBuilder().create();
     public static final AttributeManager INSTANCE = new AttributeManager();
 
     /** 属性 id → 每级数值表。 */
     private static final Map<Identifier, AttributeValues> TABLES = new HashMap<>();
 
+    private static final FileToIdConverter LISTER = FileToIdConverter.json("attributes");
+
     private AttributeManager() {
-        super(GSON, "attributes");
+    }
+
+    @Override
+    protected Map<Identifier, JsonElement> prepare(ResourceManager manager, ProfilerFiller profiler) {
+        Map<Identifier, JsonElement> result = new HashMap<>();
+        for (Map.Entry<Identifier, Resource> entry : LISTER.listMatchingResources(manager).entrySet()) {
+            Identifier id = LISTER.fileToId(entry.getKey());
+            try (Reader reader = entry.getValue().openAsReader()) {
+                result.put(id, JsonParser.parseReader(reader));
+            } catch (Exception e) {
+                AnvilCraftDogePlus.LOGGER.error("Failed to read attribute values {}: {}", id, e.getMessage());
+            }
+        }
+        return result;
     }
 
     @Override
