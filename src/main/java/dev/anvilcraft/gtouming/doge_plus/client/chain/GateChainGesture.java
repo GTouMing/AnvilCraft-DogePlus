@@ -1,5 +1,7 @@
 package dev.anvilcraft.gtouming.doge_plus.client.chain;
 
+import dev.anvilcraft.gtouming.doge_plus.util.KeyModifiers;
+
 import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import dev.anvilcraft.gtouming.doge_plus.block.InlayCarrierBlock;
 import dev.anvilcraft.gtouming.doge_plus.data.CarrierKind;
@@ -84,7 +86,7 @@ public final class GateChainGesture {
     public static boolean start(Minecraft minecraft) {
         LocalPlayer player = minecraft.player;
         ClientLevel level = minecraft.level;
-        if (player == null || level == null || !Screen.hasControlDown()) return false;
+        if (player == null || level == null || !isControlDown()) return false;
         if (!(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
             return false;
         }
@@ -195,7 +197,7 @@ public final class GateChainGesture {
             clear();
             return;
         }
-        if (!Screen.hasControlDown()) finish(minecraft);
+        if (!isControlDown()) finish(minecraft);
     }
 
     /** 当前预览的完整方块序列；未在 Gesture 中时返回空列表。 */

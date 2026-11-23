@@ -9,13 +9,18 @@ import dev.dubhe.anvilcraft.block.state.GiantAnvilCube;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.core.Direction;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -27,6 +32,9 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
+import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
+import net.neoforged.neoforge.client.model.standalone.UnbakedStandaloneModel;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
 import java.util.*;
@@ -55,8 +63,13 @@ public final class GiantDogeAnvilRenderer {
      * 并按世界时间调制亮度做出呼吸灯——方块模型整体是 {@code emissiveRendering(always)}，
      * 静态渲染里没法单独调 light 组的亮度。</p>
      */
-    private static final ModelResourceLocation LIGHT =
-            ModelResourceLocation.standalone(AnvilCraftDogePlus.of("block/giant_doge_anvil_light"));
+    public static final StandaloneModelKey<BlockStateModel> LIGHT =
+            new StandaloneModelKey<>(() -> AnvilCraftDogePlus.MOD_ID + ":block/giant_doge_anvil_light");
+
+    /** 需要在 {@code ModelEvent.RegisterStandalone} 中注册的模型。 */
+    public static final Map.Entry<StandaloneModelKey<BlockStateModel>, UnbakedStandaloneModel<BlockStateModel>>
+            LIGHT_MODEL = Map.entry(LIGHT, SimpleUnbakedStandaloneModel.blockStateModel(
+                    AnvilCraftDogePlus.of("block/giant_doge_anvil_light")));
 
     /** 呼吸周期（tick）：约 6 秒。 */
     private static final float LIGHT_PERIOD = 120.0F;
@@ -105,7 +118,7 @@ public final class GiantDogeAnvilRenderer {
             return;
         }
 
-        long chunk = player.chunkPosition().toLong();
+        long chunk = player.chunkPosition().pack();
         if (chunk != scannedChunk) {
             // 玩家换区块：按到玩家的距离重排扫描顺序，最近的最先扫到，附近新放的砧几乎立刻可见。
             scannedChunk = chunk;
@@ -122,7 +135,7 @@ public final class GiantDogeAnvilRenderer {
         for (int i = 0; i < CHUNKS_PER_TICK; i++) {
             BlockPos offset = SCAN_ORDER.get(cursor);
             cursor = (cursor + 1) % SCAN_ORDER.size();
-            scanChunk(level, player.chunkPosition().x + offset.getX(), player.chunkPosition().z + offset.getZ());
+            scanChunk(level, player.chunkPosition().x() + offset.getX(), player.chunkPosition().z() + offset.getZ());
         }
     }
 
@@ -130,7 +143,7 @@ public final class GiantDogeAnvilRenderer {
     private static void scanChunk(ClientLevel level, int chunkX, int chunkZ) {
         ChunkAccess access = level.getChunk(chunkX, chunkZ, ChunkStatus.FULL, false);
         if (!(access instanceof LevelChunk chunk)) return;
-        int minY = level.getMinBuildHeight();
+        int minY = level.getMinY();
         LevelChunkSection[] sections = chunk.getSections();
         for (int index = 0; index < sections.length; index++) {
             LevelChunkSection section = sections[index];
@@ -160,20 +173,19 @@ public final class GiantDogeAnvilRenderer {
     }
 
     @SubscribeEvent
-    public static void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) return;
+    public static void onRenderLevelStage(RenderLevelStageEvent.AfterTranslucentBlocks event) {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
         if (level == null || ANCHORS.isEmpty()) return;
 
         // 呼吸灯亮度同样只是世界时间的函数，无需任何状态。
-        float breath = breathBrightness(
-                level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false));
+        float breath = breathBrightness(event.getLevelRenderState().gameTime);
 
         PoseStack poseStack = event.getPoseStack();
-        Vec3 camera = event.getCamera().getPosition();
+        Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
         MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
-        VertexConsumer consumer = buffers.getBuffer(RenderType.cutout());
+        RenderType lightType = Sheets.cutoutBlockSheet();
+        VertexConsumer consumer = buffers.getBuffer(lightType);
 
         poseStack.pushPose();
         poseStack.translate(-camera.x, -camera.y, -camera.z);
@@ -193,7 +205,7 @@ public final class GiantDogeAnvilRenderer {
             poseStack.popPose();
         }
         poseStack.popPose();
-        buffers.endBatch(RenderType.cutout());
+        buffers.endBatch(lightType);
     }
 
     /**
@@ -211,9 +223,10 @@ public final class GiantDogeAnvilRenderer {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
         float breath = breathBrightness(level.getGameTime() + partialTick);
-        VertexConsumer consumer = buffer.getBuffer(RenderType.cutout());
+        RenderType lightType = Sheets.cutoutBlockSheet();
+        VertexConsumer consumer = buffer.getBuffer(lightType);
         renderLight(poseStack, consumer, breath);
-        if (buffer instanceof MultiBufferSource.BufferSource buffers) buffers.endBatch(RenderType.cutout());
+        if (buffer instanceof MultiBufferSource.BufferSource buffers) buffers.endBatch(lightType);
     }
 
     /**
@@ -229,8 +242,10 @@ public final class GiantDogeAnvilRenderer {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
         float breath = breathBrightness(
-                level.getGameTime() + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
-        renderLight(poseStack, buffer.getBuffer(RenderType.cutout()), breath);
+                level.getGameTime() + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        RenderType lightType = Sheets.cutoutBlockSheet();
+        renderLight(poseStack, buffer.getBuffer(lightType), breath);
+        if (buffer instanceof MultiBufferSource.BufferSource buffers) buffers.endBatch(lightType);
     }
 
     /** 呼吸灯亮度：正弦在 0.7~1.0 之间脉动，周期约 6 秒。 */
@@ -248,18 +263,39 @@ public final class GiantDogeAnvilRenderer {
      * 的 r/g/b 参数是否生效）；顶点光取全亮，做自发光。</p>
      */
     private static void renderLight(PoseStack poseStack, VertexConsumer consumer, float brightness) {
-        Minecraft.getInstance()
-                .getBlockRenderer()
-                .getModelRenderer()
-                .renderModel(
-                        poseStack.last(),
-                        new BrightnessVertexConsumer(consumer, brightness),
-                        null,
-                        Minecraft.getInstance().getModelManager().getModel(LIGHT),
-                        1.0F, 1.0F, 1.0F,
-                        LightCoordsUtil.FULL_BRIGHT,
-                        OverlayTexture.NO_OVERLAY
-                );
+        var model = Minecraft.getInstance().getModelManager().getStandaloneModel(LIGHT);
+        if (model == null) return;
+        List<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart> parts = new ArrayList<>();
+        model.collectParts(RandomSource.create(42L), parts);
+        VertexConsumer shaded = new BrightnessVertexConsumer(consumer, brightness);
+        PoseStack.Pose pose = poseStack.last();
+        for (var part : parts) {
+            for (Direction cull : Direction.values()) {
+                for (var quad : part.getQuads(cull)) {
+                    emitQuad(pose, shaded, quad);
+                }
+            }
+            for (var quad : part.getQuads(null)) {
+                emitQuad(pose, shaded, quad);
+            }
+        }
+    }
+
+    /** 26.1 的 BakedQuad 是结构化 record：位置与 UV 分别走 position(i) / packedUV(i)。 */
+    private static void emitQuad(PoseStack.Pose pose, VertexConsumer consumer,
+                                 net.minecraft.client.resources.model.geometry.BakedQuad quad) {
+        for (int vertex = 0; vertex < 4; vertex++) {
+            var pos = new org.joml.Vector3f(quad.position(vertex));
+            long uv = quad.packedUV(vertex);
+            float u = (uv >>> 32 & 0xFFFF) / 65535.0F;
+            float v = (uv & 0xFFFF) / 65535.0F;
+            consumer.addVertex(pose, pos.x(), pos.y(), pos.z())
+                    .setColor(255, 255, 255, 255)
+                    .setUv(u, v)
+                    .setUv1(0, 0)
+                    .setUv2(LightCoordsUtil.FULL_BRIGHT & 0xFFFF, LightCoordsUtil.FULL_BRIGHT >>> 16 & 0xFFFF)
+                    .setNormal(0.0F, 1.0F, 0.0F);
+        }
     }
 
     /** 把顶点色整体乘上 {@code brightness}（保留模型自带的逐面明暗），透明度不变。 */
@@ -301,6 +337,12 @@ public final class GiantDogeAnvilRenderer {
         @Override
         public VertexConsumer setNormal(float x, float y, float z) {
             this.delegate.setNormal(x, y, z);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setLineWidth(float width) {
+            this.delegate.setLineWidth(width);
             return this;
         }
     }

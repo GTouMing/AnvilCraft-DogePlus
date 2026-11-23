@@ -1,5 +1,7 @@
 package dev.anvilcraft.gtouming.doge_plus.client.gui.screen;
 
+import dev.anvilcraft.gtouming.doge_plus.util.KeyModifiers;
+
 import dev.anvilcraft.gtouming.doge_plus.block.entity.chute.AbstractChuteBlockEntity;
 import dev.dubhe.anvilcraft.api.itemhandler.SlotItemHandlerWithFilter;
 import dev.dubhe.anvilcraft.client.gui.component.EnableFilterButton;
@@ -105,7 +107,7 @@ public abstract class AbstractChuteScreen<T extends BaseChuteMenu<?>> extends Ba
 
     /** 26.1 移除了 Screen.hasShiftDown，改查按键绑定状态。 */
     protected static boolean isShiftDown() {
-        return net.minecraft.client.Minecraft.getInstance().options.keyShift.isDown();
+        return KeyModifiers.isShiftDown();
     }
 
     @Override
@@ -128,7 +130,7 @@ public abstract class AbstractChuteScreen<T extends BaseChuteMenu<?>> extends Ba
                 ClientPacketDistributor.sendToServer(new SlotFilterChangePacket(realSlotId, carriedItem));
                 getMenu().setFilter(realSlotId, carriedItem);
                 slot.set(carriedItem);
-            } else if (isShiftDown()) {
+            } else if (KeyModifiers.isShiftDown()) {
                 ClientPacketDistributor.sendToServer(new SlotDisableChangePacket(realSlotId, carriedItem.isEmpty() && !getMenu().isSlotDisabled(realSlotId)));
             }
         }
@@ -151,7 +153,7 @@ public abstract class AbstractChuteScreen<T extends BaseChuteMenu<?>> extends Ba
         if (slot instanceof SlotItemHandlerWithFilter filterSlot && filterSlot.isFilter() && scrollY != 0) {
             int slotIndex = slot.getContainerSlot();
             int currentLimit = this.getSlotLimit(slotIndex);
-            int scrollSpeed = isShiftDown() ? 5 : 1;
+            int scrollSpeed = KeyModifiers.isShiftDown() ? 5 : 1;
             int newLimit = currentLimit + (scrollY > 0 ? scrollSpeed : -scrollSpeed);
             newLimit = Mth.clamp(newLimit, 1, 64);
             if (newLimit != currentLimit) {

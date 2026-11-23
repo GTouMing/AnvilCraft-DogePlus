@@ -1,5 +1,7 @@
 package dev.anvilcraft.gtouming.doge_plus.event;
 
+import dev.anvilcraft.gtouming.doge_plus.util.KeyModifiers;
+
 import com.mojang.datafixers.util.Either;
 import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import dev.anvilcraft.gtouming.doge_plus.api.tooltip.InlayTooltipComponent;
@@ -97,7 +99,7 @@ public class ClientTooltipEvent {
         List<InlayEntry> inlays = InlayUtil.getInlays(stack);
         if (inlays.isEmpty() && !MaterialManager.hasSocket(stack)) return;
 
-        if (Screen.hasShiftDown()) {
+        if (KeyModifiers.isShiftDown()) {
             List<ItemStack> materialStacks = inlays.stream().map(InlayEntry::toItemStack).toList();
             int sockets = Math.max(materialStacks.size(), MaterialManager.getSocketCount(stack));
 

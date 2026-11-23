@@ -1,5 +1,7 @@
 package dev.anvilcraft.gtouming.doge_plus.event;
 
+import dev.anvilcraft.gtouming.doge_plus.util.KeyModifiers;
+
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import dev.anvilcraft.gtouming.doge_plus.block.AbstractInlayTableBlock;
@@ -153,7 +155,7 @@ public class ClientEventHandler {
             }
 
             // 按住 Ctrl 是「门链手势」（移除链需要铁砧锤）：此时不进入轮盘长按计时，避免两者冲突。
-            if (Screen.hasControlDown()) return;
+            if (KeyModifiers.isControlDown()) return;
             if (!player.getMainHandItem().is(ModItemTags.ANVIL_HAMMER)) return;
 
             // 镶嵌台 / 镶合台：点按水平侧面 → 用副手物品设定配方过滤（不呼出轮盘）。
@@ -184,7 +186,7 @@ public class ClientEventHandler {
             // 载体快捷编辑：松手时按 Ctrl 是否按下来决定默认方向是否取反。
             if (quickEditPos != null && quickEditFace != null) {
                 ClientPacketDistributor.sendToServer(new QuickEditCarrierPacket(
-                        quickEditPos, quickEditFace, Screen.hasControlDown()));
+                        quickEditPos, quickEditFace, KeyModifiers.isControlDown()));
                 quickEditPos = null;
                 quickEditFace = null;
                 resetCarrierWheel();
@@ -304,7 +306,7 @@ public class ClientEventHandler {
         LocalPlayer player = minecraft.player;
         if (player == null || minecraft.screen != null) return;
         if (!player.getMainHandItem().is(ModItemTags.ANVIL_HAMMER)) return;
-        if (!Screen.hasControlDown()) return;
+        if (!KeyModifiers.isControlDown()) return;
         if (!(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
 
         BlockPos pos = hit.getBlockPos();
@@ -323,7 +325,7 @@ public class ClientEventHandler {
         FaceMode scrollMode = inlays.getFace(face);
         if (state.getBlock() instanceof InlayCarrierBlock scrollCarrier
                 && scrollCarrier.supportsTransferSettings(scrollMode)) {
-            int step = (int) Math.signum(event.getScrollDeltaY()) * (Screen.hasShiftDown() ? 10 : 1);
+            int step = (int) Math.signum(event.getScrollDeltaY()) * (KeyModifiers.isShiftDown() ? 10 : 1);
             if (step == 0) return;
             ClientPacketDistributor.sendToServer(new AdjustLogisticsThroughputPacket(pos, face, step));
             event.setCanceled(true);
@@ -332,7 +334,7 @@ public class ClientEventHandler {
 
         // 远程面：调节信道数字。
         if (inlays.getFace(face) == FaceMode.REMOTE) {
-            int channelStep = (int) Math.signum(event.getScrollDeltaY()) * (Screen.hasShiftDown() ? 5 : 1);
+            int channelStep = (int) Math.signum(event.getScrollDeltaY()) * (KeyModifiers.isShiftDown() ? 5 : 1);
             if (channelStep == 0) return;
             ClientPacketDistributor.sendToServer(new AdjustRemoteChannelPacket(pos, face, channelStep));
             event.setCanceled(true);
@@ -341,7 +343,7 @@ public class ClientEventHandler {
 
         if (!inlays.getFace(face).isSettable()) return;
 
-        int delta = (int) Math.signum(event.getScrollDeltaY()) * (Screen.hasShiftDown() ? 5 : 1);
+        int delta = (int) Math.signum(event.getScrollDeltaY()) * (KeyModifiers.isShiftDown() ? 5 : 1);
         if (delta == 0) return;
         ClientPacketDistributor.sendToServer(new AdjustGateValuePacket(pos, face, delta));
         event.setCanceled(true);
@@ -361,6 +363,8 @@ public class ClientEventHandler {
         for (var entry : InlayCarrierRenderer.STANDALONE_MODELS) {
             event.register(entry.getKey(), entry.getValue());
         }
+        // 巨型砧的呼吸灯也是一份独立模型。
+        event.register(GiantDogeAnvilRenderer.LIGHT_MODEL.getKey(), GiantDogeAnvilRenderer.LIGHT_MODEL.getValue());
     }
 
     /**
