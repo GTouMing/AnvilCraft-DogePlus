@@ -270,8 +270,8 @@ public sealed interface InlayMatcher permits InlayMatcher.ByProperty, InlayMatch
             for (Item item : items) {
                 if (item != Items.AIR) candidates.add(new ItemStack(item));
             }
-            tag.ifPresent(value -> BuiltInRegistries.ITEM.getTag(value)
-                    .ifPresent(set -> set.forEach(holder -> candidates.add(new ItemStack(holder.value())))));
+            tag.ifPresent(value -> BuiltInRegistries.ITEM.getTagOrEmpty(value)
+                    .forEach(holder -> candidates.add(new ItemStack(holder.value()))));
             return candidates;
         }
 

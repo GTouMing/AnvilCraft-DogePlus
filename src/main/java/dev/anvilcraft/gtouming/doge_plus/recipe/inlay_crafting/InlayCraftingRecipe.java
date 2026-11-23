@@ -18,10 +18,16 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
@@ -226,16 +232,15 @@ public record InlayCraftingRecipe(
     }
 
     @Override
-    public ItemStack assemble(Input input, HolderLookup.Provider registries) {
-        return getResultItem(registries);
+    public ItemStack assemble(Input input) {
+        return getResultItem();
     }
 
     /**
      * 单产物回退（供配方书等通用消费者）：返回第一条固定产物的物品（数量 1）；
      * 没有固定产物时返回空。真正展示走 {@link #previewFor}。
      */
-    @Override
-    public ItemStack getResultItem(HolderLookup.Provider registries) {
+    public ItemStack getResultItem() {
         for (InlayOutput output : results) {
             if (output instanceof InlayOutput.Fixed fixed && fixed.item() != net.minecraft.world.item.Items.AIR) {
                 return new ItemStack(fixed.item());
@@ -244,20 +249,54 @@ public record InlayCraftingRecipe(
         return ItemStack.EMPTY;
     }
 
+    /** 26.1 起材料清单改由 PlacementInfo 表达，不再暴露 getIngredients()。 */
     @Override
-    public NonNullList<Ingredient> getIngredients() {
-        NonNullList<Ingredient> list = NonNullList.create();
+    public PlacementInfo placementInfo() {
+        List<Ingredient> ingredients = new java.util.ArrayList<>();
         for (InlayMatcher matcher : inlays) {
             List<ItemStack> candidates = matcher.candidates();
-            list.add(candidates.isEmpty()
+            ingredients.add(candidates.isEmpty()
                     ? Ingredient.of()
-                    : Ingredient.of(candidates.toArray(ItemStack[]::new)));
+                    : Ingredient.of(candidates.stream().map(ItemStack::getItem)));
         }
-        return list;
+        return PlacementInfo.create(ingredients);
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
+    public RecipeBookCategory recipeBookCategory() {
+        return RecipeBookCategories.CRAFTING_MISC;
+    }
+
+    /** 配方书展示：产物与材料各占一格。 */
+    @Override
+    public List<RecipeDisplay> display() {
+        List<SlotDisplay> ingredientSlots = new java.util.ArrayList<>();
+        for (InlayMatcher matcher : inlays) {
+            List<ItemStack> candidates = matcher.candidates();
+            ingredientSlots.add(candidates.isEmpty()
+                    ? SlotDisplay.Empty.INSTANCE
+                    : new SlotDisplay.Composite(candidates.stream()
+                            .map(stack -> new SlotDisplay.ItemSlotDisplay(stack.typeHolder()))
+                            .map(SlotDisplay.class::cast)
+                            .toList()));
+        }
+        ItemStack result = getResultItem();
+        SlotDisplay resultSlot = result.isEmpty()
+                ? SlotDisplay.Empty.INSTANCE
+                : new SlotDisplay.ItemSlotDisplay(result.typeHolder());
+        return List.of(new ShapelessCraftingRecipeDisplay(
+                ingredientSlots,
+                resultSlot,
+                SlotDisplay.Empty.INSTANCE));
+    }
+
+    @Override
+    public String group() {
+        return "";
+    }
+
+    @Override
+    public boolean showNotification() {
         return true;
     }
 

@@ -7,6 +7,7 @@ import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import dev.anvilcraft.gtouming.doge_plus.init.ModRecipeTypes;
 import dev.anvilcraft.gtouming.doge_plus.recipe.inlay_crafting.InlayCraftingRecipe;
 import dev.anvilcraft.gtouming.doge_plus.recipe.inlay_crafting.InlayMatcher;
+import dev.anvilcraft.gtouming.doge_plus.util.RecipeLookup;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.AbstractProcessRecipe;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -97,12 +98,10 @@ public class InlayRecipe extends AbstractProcessRecipe<InlayRecipe> {
      */
     @Nullable
     public static InlayRecipe find(Level level, ItemStack inlayStack, ItemStack baseStack) {
-        List<RecipeHolder<InlayRecipe>> recipes = level.recipeAccess()
-                .getAllRecipesFor(ModRecipeTypes.INLAY_TYPE.get());
-
-        for (RecipeHolder<InlayRecipe> holder : recipes) {
-            if (holder.value().matches(inlayStack, baseStack)) {
-                return holder.value();
+        for (RecipeHolder<InlayRecipe> holder : RecipeLookup.allOfType(level, ModRecipeTypes.INLAY_TYPE.get())) {
+            InlayRecipe recipe = holder.value();
+            if (recipe.matches(inlayStack, baseStack)) {
+                return recipe;
             }
         }
         return null;
@@ -122,12 +121,11 @@ public class InlayRecipe extends AbstractProcessRecipe<InlayRecipe> {
         if (inlayStack.isEmpty() || baseStack.isEmpty()) return false;
         if (!MaterialManager.hasSocket(baseStack)) return false;
 
-        List<RecipeHolder<InlayCraftingRecipe>> recipes = level.recipeAccess()
-                .getAllRecipesFor(ModRecipeTypes.INLAY_CRAFTING_TYPE.get());
-        for (RecipeHolder<InlayCraftingRecipe> holder : recipes) {
-            InlayCraftingRecipe crafting = holder.value();
-            if (!baseStack.is(crafting.getBaseItem())) continue;
-            for (InlayMatcher matcher : crafting.inlays()) {
+        for (RecipeHolder<InlayCraftingRecipe> holder : RecipeLookup.allOfType(
+                level, ModRecipeTypes.INLAY_CRAFTING_TYPE.get())) {
+            InlayCraftingRecipe recipe = holder.value();
+            if (!baseStack.is(recipe.getBaseItem())) continue;
+            for (InlayMatcher matcher : recipe.inlays()) {
                 if (matcher.test(inlayStack)) return true;
             }
         }

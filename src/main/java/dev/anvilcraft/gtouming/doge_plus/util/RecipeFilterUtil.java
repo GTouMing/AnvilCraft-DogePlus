@@ -38,18 +38,9 @@ public final class RecipeFilterUtil {
     /**
      * 26.1 的 RecipeManager 不再提供 getAllRecipesFor，改为取全部配方后按类型过滤。
      */
-    @SuppressWarnings("unchecked")
     private static <T extends Recipe<?>> java.util.List<RecipeHolder<T>> recipesOfType(
             Level level, RecipeType<T> type) {
-        java.util.List<RecipeHolder<T>> result = new java.util.ArrayList<>();
-        // 客户端只有同步过来的配方子集；按类型全量查询只在服务端可用。
-        if (!(level.recipeAccess() instanceof RecipeManager manager)) return result;
-        for (RecipeHolder<?> holder : manager.getRecipes()) {
-            if (holder.value().getType() == type) {
-                result.add((RecipeHolder<T>) holder);
-            }
-        }
-        return result;
+        return RecipeLookup.allOfType(level, type);
     }
 
     /** 是否为 AnvilCraft 的过滤器物品。 */
