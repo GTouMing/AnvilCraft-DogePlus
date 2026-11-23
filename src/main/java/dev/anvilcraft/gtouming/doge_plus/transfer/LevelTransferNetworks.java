@@ -32,7 +32,10 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -236,7 +239,7 @@ final class LevelTransferNetworks {
         for (LongIterator it = network.nodes.keySet().iterator(); it.hasNext(); ) {
             long packed = it.nextLong();
             this.byNode.put(packed, network);
-            long chunkPos = ChunkPos.asLong(BlockPos.getX(packed) >> 4, BlockPos.getZ(packed) >> 4);
+            long chunkPos = ChunkPos.pack(BlockPos.getX(packed) >> 4, BlockPos.getZ(packed) >> 4);
             if (network.chunks.add(chunkPos)) {
                 // 同一区块可能有大量节点，反向索引只登记一次网络对象。
                 this.byChunk.computeIfAbsent(chunkPos, key -> new ObjectOpenHashSet<>()).add(network);
@@ -291,7 +294,7 @@ final class LevelTransferNetworks {
             this.removeRemoteMembership(packed);
             // 正在卸载的区块不再排进重建种子：它的方块已经读不到了，等它重新加载时再由
             // chunkLoaded 重新播种（否则会把已卸载的位置当成节点重新建进网络里）。
-            long nodeChunk = ChunkPos.asLong(BlockPos.getX(packed) >> 4, BlockPos.getZ(packed) >> 4);
+            long nodeChunk = ChunkPos.pack(BlockPos.getX(packed) >> 4, BlockPos.getZ(packed) >> 4);
             if (nodeChunk != excludedChunk) {
                 rebuildSeeds.add(packed);
             }
@@ -482,10 +485,10 @@ final class LevelTransferNetworks {
         // ---- 收集本轮所有「存入」面及其（先近后远的）货源 ----
         List<RoundFace> faces = new ArrayList<>();
         for (int i = 0; i < network.servicePositions.size(); i++) {
-            long packed = network.servicePositions.getLongOr(i, 0L);
+            long packed = network.servicePositions.getLong(i);
             Direction face = Direction.values()[network.serviceFaces.getByte(i)];
             BlockPos pos = BlockPos.of(packed);
-            IItemHandler target = this.containerAt(pos, face);
+            ResourceHandler<ItemResource> target = this.containerAt(pos, face);
             if (target == null) continue;
 
             // 候选货源按需缓存：没算过就现算一次（空结果也缓存成负缓存），端点 / 拓扑变化时整体作废。
@@ -518,7 +521,7 @@ final class LevelTransferNetworks {
         if (faces.isEmpty()) return false;
 
         // 本轮内源容器 / 物品总数的快照（搬运前同轮不变）。
-        Object2ObjectOpenHashMap<TransferSource, IItemHandler> handlers = new Object2ObjectOpenHashMap<>();
+        Object2ObjectOpenHashMap<TransferSource, ResourceHandler<ItemResource>> handlers = new Object2ObjectOpenHashMap<>();
         Object2ObjectOpenHashMap<TransferSource, Integer> totals = new Object2ObjectOpenHashMap<>();
 
         // ---- 合成存入：把该面可达的多个取出源当作材料池，先合成；成功则该面本轮不再走普通存入 ----
@@ -535,7 +538,7 @@ final class LevelTransferNetworks {
             for (SourceRoute route : rf.sources) {
                 BlockPos sourcePos = route.source().containerPos();
                 if (!seenSources.add(sourcePos)) continue;
-                IItemHandler source = this.sourceHandler(handlers, route.source());
+                ResourceHandler<ItemResource> source = this.sourceHandler(handlers, route.source());
                 if (source == null) continue;
                 refs.add(new CraftInsertHelper.SourceRef(source, sourcePos));
                 chain.addAll(route.chainFilters());
@@ -561,7 +564,7 @@ final class LevelTransferNetworks {
                 // 跳过搬不出货的取出源：既要求货能通过（服务面 + 沿途）过滤，也要求目标容器确实收得下。
                 while (rf.pointer < rf.sources.size()) {
                     SourceRoute route = rf.sources.get(rf.pointer);
-                    IItemHandler handler = this.sourceHandler(handlers, route.source());
+                    ResourceHandler<ItemResource> handler = this.sourceHandler(handlers, route.source());
                     if (handler != null
                             && canSupply(this.level, handler, rf.target, rf.limit, rf.filter, route.chainFilters())) break;
                     rf.pointer++;
@@ -572,7 +575,7 @@ final class LevelTransferNetworks {
             }
             for (Object2ObjectMap.Entry<TransferSource, List<RoundFace>> entry : groups.object2ObjectEntrySet()) {
                 List<RoundFace> group = entry.getValue();
-                IItemHandler handler = this.sourceHandler(handlers, entry.getKey());
+                ResourceHandler<ItemResource> handler = this.sourceHandler(handlers, entry.getKey());
                 long sum = 0;
                 for (RoundFace rf : group) sum += rf.limit;
                 int pool = (int) Math.min(this.sourceTotal(totals, entry.getKey(), handler, cap), sum);
@@ -596,7 +599,7 @@ final class LevelTransferNetworks {
         }
 
         for (Object2ObjectMap.Entry<TransferSource, List<RoundFace>> entry : finalGroups.object2ObjectEntrySet()) {
-            IItemHandler handler = this.sourceHandler(handlers, entry.getKey());
+            ResourceHandler<ItemResource> handler = this.sourceHandler(handlers, entry.getKey());
             if (handler == null) continue;
             List<RoundFace> group = entry.getValue();
             long sum = 0;
@@ -635,11 +638,11 @@ final class LevelTransferNetworks {
 
     /** 取出源的物品处理器（本轮内缓存非空结果；源不存在则返回 {@code null}）。 */
     @Nullable
-    private IItemHandler sourceHandler(
-            Object2ObjectOpenHashMap<TransferSource, IItemHandler> cache, TransferSource source) {
-        IItemHandler cached = cache.get(source);
+    private ResourceHandler<ItemResource> sourceHandler(
+            Object2ObjectOpenHashMap<TransferSource, ResourceHandler<ItemResource>> cache, TransferSource source) {
+        ResourceHandler<ItemResource> cached = cache.get(source);
         if (cached != null) return cached;
-        IItemHandler handler = this.handlerAt(source.containerPos(), source.containerSide());
+        ResourceHandler<ItemResource> handler = this.handlerAt(source.containerPos(), source.containerSide());
         if (handler != null) cache.put(source, handler);
         return handler;
     }
@@ -647,7 +650,7 @@ final class LevelTransferNetworks {
     /** 取出源的物品总数（本轮内缓存，封顶 {@code cap}）。 */
     private int sourceTotal(
             Object2ObjectOpenHashMap<TransferSource, Integer> cache, TransferSource source,
-            @Nullable IItemHandler handler, int cap) {
+            @Nullable ResourceHandler<ItemResource> handler, int cap) {
         if (handler == null) return 0;
         Integer cached = cache.get(source);
         if (cached != null) return cached;
@@ -657,12 +660,12 @@ final class LevelTransferNetworks {
     }
 
     /** 源容器物品总数，封顶 {@code cap}。 */
-    private static int countItems(IItemHandler handler, int cap) {
+    private static int countItems(ResourceHandler<ItemResource> handler, int cap) {
         int total = 0;
-        for (int slot = 0; slot < handler.getSlots(); slot++) {
-            ItemStack stack = handler.getStackInSlot(slot);
-            if (stack.isEmpty()) continue;
-            total += stack.getCount();
+        for (int slot = 0; slot < handler.size(); slot++) {
+            ItemResource resource = handler.getResource(slot);
+            if (resource.isEmpty()) continue;
+            total += (int) handler.getAmountAsLong(slot);
             if (total >= cap) return cap;
         }
         return total;
@@ -677,14 +680,18 @@ final class LevelTransferNetworks {
      * 表现为「一个取不到货的近端源把远端源全都挡住」。这里直接跳过这类源，顺延到下一个。</p>
      */
     private static boolean canSupply(
-            Level level, IItemHandler source, IItemHandler target, int limit,
+            Level level, ResourceHandler<ItemResource> source, ResourceHandler<ItemResource> target, int limit,
             ItemStack serviceFilter, List<ItemStack> chain) {
-        for (int slot = 0; slot < source.getSlots(); slot++) {
-            ItemStack available = source.extractItem(slot, limit, true);
-            if (available.isEmpty()) continue;
-            if (!passesAll(level, available, serviceFilter, chain)) continue;
-            ItemStack leftover = ItemHandlerUtil.insertItem(target, available, true);
-            if (leftover.getCount() < available.getCount()) return true;
+        try (Transaction transaction = Transaction.openRoot()) {
+            for (int slot = 0; slot < source.size(); slot++) {
+                ItemResource resource = source.getResource(slot);
+                if (resource.isEmpty()) continue;
+                ItemStack available = resource.toStack((int) Math.min(limit, source.getAmountAsLong(slot)));
+                if (available.isEmpty()) continue;
+                if (!passesAll(level, available, serviceFilter, chain)) continue;
+                ItemStack leftover = ItemUtil.insertItemReturnRemaining(target, available, true, transaction);
+                if (leftover.getCount() < available.getCount()) return true;
+            }
         }
         return false;
     }
@@ -701,7 +708,7 @@ final class LevelTransferNetworks {
 
     /** 本轮里一个参与搬运的「存入」面：目标容器、物流量（权重）、过滤与货源游标。 */
     private static final class RoundFace {
-        final IItemHandler target;
+        final ResourceHandler<ItemResource> target;
         final int limit;
         final ItemStack filter;
         final ObjectArrayList<SourceRoute> sources;
@@ -709,7 +716,7 @@ final class LevelTransferNetworks {
         int pointer;
         boolean handled;
 
-        RoundFace(IItemHandler target, int limit, ItemStack filter,
+        RoundFace(ResourceHandler<ItemResource> target, int limit, ItemStack filter,
                   ObjectArrayList<SourceRoute> sources, FaceMode mode) {
             this.target = target;
             this.limit = limit;
@@ -738,28 +745,35 @@ final class LevelTransferNetworks {
      * @return 是否真的搬动了物品
      */
     private static boolean moveItems(
-            Level level, IItemHandler source, IItemHandler target, int limit,
+            Level level, ResourceHandler<ItemResource> source, ResourceHandler<ItemResource> target, int limit,
             ItemStack serviceFilter, List<ItemStack> chainFilters) {
         int remaining = limit;
         boolean moved = false;
-        for (int slot = 0; slot < source.getSlots() && remaining > 0; slot++) {
-            ItemStack available = source.extractItem(slot, remaining, true);
-            if (available.isEmpty()) continue;
-            if (!passesAll(level, available, serviceFilter, chainFilters)) continue;
-            ItemStack simulatedLeftover = ItemHandlerUtil.insertItem(target, available, true);
-            int accepted = available.getCount() - simulatedLeftover.getCount();
-            if (accepted <= 0) continue;
-            ItemStack taken = source.extractItem(slot, accepted, false);
-            if (taken.isEmpty()) continue;
-            // 模拟与实际可能不一致（抽屉类容器尤其如此）：实际塞不下的余量回灌源容器，不静默丢弃。
-            ItemStack actualLeftover = ItemHandlerUtil.insertItem(target, taken, false);
-            if (!actualLeftover.isEmpty()) {
-                source.insertItem(slot, actualLeftover, false);
+        try (Transaction transaction = Transaction.openRoot()) {
+            for (int slot = 0; slot < source.size() && remaining > 0; slot++) {
+                ItemResource resource = source.getResource(slot);
+                if (resource.isEmpty()) continue;
+                int availableCount = (int) Math.min(remaining, source.getAmountAsLong(slot));
+                ItemStack available = resource.toStack(availableCount);
+                if (available.isEmpty()) continue;
+                if (!passesAll(level, available, serviceFilter, chainFilters)) continue;
+                ItemStack simulatedLeftover = ItemUtil.insertItemReturnRemaining(target, available, true, transaction);
+                int accepted = available.getCount() - simulatedLeftover.getCount();
+                if (accepted <= 0) continue;
+                int taken = source.extract(slot, resource, accepted, transaction);
+                if (taken <= 0) continue;
+                // 模拟与实际可能不一致（抽屉类容器尤其如此）：实际塞不下的余量回灌源容器，不静默丢弃。
+                ItemStack actualLeftover = ItemUtil.insertItemReturnRemaining(
+                        target, resource.toStack(taken), false, transaction);
+                if (!actualLeftover.isEmpty()) {
+                    ItemUtil.insertItemReturnRemaining(source, slot, actualLeftover, false, transaction);
+                }
+                int actuallyMoved = taken - actualLeftover.getCount();
+                if (actuallyMoved <= 0) continue;
+                remaining -= actuallyMoved;
+                moved = true;
             }
-            int actuallyMoved = taken.getCount() - actualLeftover.getCount();
-            if (actuallyMoved <= 0) continue;
-            remaining -= actuallyMoved;
-            moved = true;
+            transaction.commit();
         }
         return moved;
     }
@@ -770,7 +784,7 @@ final class LevelTransferNetworks {
      * <p>查询的是容器朝向本方块的那一面（{@code face.getOpposite()}），与溜槽的取法一致。</p>
      */
     @Nullable
-    private IItemHandler containerAt(BlockPos pos, Direction face) {
+    private ResourceHandler<ItemResource> containerAt(BlockPos pos, Direction face) {
         return this.handlerAt(pos.relative(face), face.getOpposite());
     }
 
@@ -782,10 +796,10 @@ final class LevelTransferNetworks {
      * 故这里再做一次不看空满的实体查找。</p>
      */
     @Nullable
-    private IItemHandler handlerAt(BlockPos containerPos, Direction side) {
+    private ResourceHandler<ItemResource> handlerAt(BlockPos containerPos, Direction side) {
         // 未加载时不强制加载区块：等它加载后由 chunkLoaded 重算记录。
         if (!this.level.hasChunkAt(containerPos)) return null;
-        IItemHandler handler = ItemHandlerUtil.getSourceItemHandler(containerPos, side, this.level);
+        ResourceHandler<ItemResource> handler = ItemHandlerUtil.getSourceItemHandler(containerPos, side, this.level);
         if (handler != null) return handler;
         return this.entityContainerAt(containerPos, side);
     }
@@ -793,7 +807,7 @@ final class LevelTransferNetworks {
     /**
      * 与 {@code pos} 关联的实体容器的物品处理器；没有则返回 {@code null}。
      *
-     * <p>只认明确声明支持自动化的实体（{@link Capabilities.ItemHandler#ENTITY_AUTOMATION}），
+     * <p>只认明确声明支持自动化的实体（{@link Capabilities.Item#ENTITY_AUTOMATION}），
      * 避免碰到玩家或生物的背包；且不要求容器非空——空容器同样算端点，否则空的「存入」目标
      * （例如空箱子矿车）根本登记不上，而空的「取出」源也要能登记、等它被装进东西后再取。</p>
      *
@@ -801,10 +815,11 @@ final class LevelTransferNetworks {
      * 方块上边界附近，这样容器两侧（{@code pos} 与其上一层）的实体都能命中。</p>
      */
     @Nullable
-    private IItemHandler entityContainerAt(BlockPos pos, Direction side) {
+    private ResourceHandler<ItemResource> entityContainerAt(BlockPos pos, Direction side) {
         AABB box = new AABB(pos).setMaxY(pos.getY() + 1.1);
         for (Entity entity : this.level.getEntitiesOfClass(Entity.class, box, Entity::isAlive)) {
-            IItemHandler handler = entity.getCapability(Capabilities.ItemHandler.ENTITY_AUTOMATION, side);
+            ResourceHandler<ItemResource> handler =
+                    entity.getCapability(Capabilities.Item.ENTITY_AUTOMATION, side);
             if (handler != null) return handler;
         }
         return null;
@@ -886,7 +901,7 @@ final class LevelTransferNetworks {
             }
         }
         // 端点的容器可能就在这个区块里，紧邻的网络需要重算记录。
-        this.markNetworksAroundChunkDirty(chunkPos.toLong());
+        this.markNetworksAroundChunkDirty(chunkPos.pack());
     }
 
     /** 该位置的镶嵌记录是否含传输面（不需要再查一次 SavedData）。 */
@@ -918,7 +933,7 @@ final class LevelTransferNetworks {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 ObjectOpenHashSet<TransferNetwork> chunkNetworks =
-                        this.byChunk.get(ChunkPos.asLong(centerX + dx, centerZ + dz));
+                        this.byChunk.get(ChunkPos.pack(centerX + dx, centerZ + dz));
                 if (chunkNetworks == null) continue;
                 this.dirtyRecords.addAll(chunkNetworks);
             }
@@ -928,7 +943,7 @@ final class LevelTransferNetworks {
     private static void removeChunkPositions(LongOpenHashSet positions, long chunkPos) {
         for (LongIterator it = positions.iterator(); it.hasNext(); ) {
             long packed = it.nextLong();
-            if (ChunkPos.asLong(BlockPos.getX(packed) >> 4, BlockPos.getZ(packed) >> 4) == chunkPos) {
+            if (ChunkPos.pack(BlockPos.getX(packed) >> 4, BlockPos.getZ(packed) >> 4) == chunkPos) {
                 it.remove();
             }
         }

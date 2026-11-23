@@ -12,10 +12,15 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -39,7 +44,7 @@ final class CraftInsertHelper {
     private static final int MAX_CRAFTS = 64;
 
     /** 一个可选材料来源：容器处理器 + 容器位置（掉落兜底用）。 */
-    record SourceRef(IItemHandler handler, BlockPos pos) {
+    record SourceRef(ResourceHandler<ItemResource> handler, BlockPos pos) {
     }
 
     private CraftInsertHelper() {
@@ -48,14 +53,26 @@ final class CraftInsertHelper {
     /** 构建「产物物品 → 候选合成配方」索引；跳过特殊配方与空产物。 */
     static Map<Item, List<RecipeHolder<CraftingRecipe>>> buildIndex(Level level) {
         Map<Item, List<RecipeHolder<CraftingRecipe>>> index = new HashMap<>();
-        for (RecipeHolder<CraftingRecipe> holder : level.recipeAccess().getAllRecipesFor(RecipeType.CRAFTING)) {
-            CraftingRecipe recipe = holder.value();
+        if (!(level.recipeAccess() instanceof RecipeManager manager)) return index;
+        for (RecipeHolder<?> holder : manager.getRecipes()) {
+            if (!(holder.value() instanceof CraftingRecipe recipe)) continue;
             if (recipe.isSpecial()) continue;
-            ItemStack result = recipe.getResultItem(level.registryAccess());
+            ItemStack result = resultOf(recipe, level);
             if (result.isEmpty()) continue;
-            index.computeIfAbsent(result.getItem(), key -> new ArrayList<>()).add(holder);
+            @SuppressWarnings("unchecked")
+            RecipeHolder<CraftingRecipe> typed = (RecipeHolder<CraftingRecipe>) holder;
+            index.computeIfAbsent(result.getItem(), key -> new ArrayList<>()).add(typed);
         }
         return index;
+    }
+
+    /** 26.1 起配方产物只能从 display() 的 result 槽解析。 */
+    private static ItemStack resultOf(CraftingRecipe recipe, Level level) {
+        for (RecipeDisplay display : recipe.display()) {
+            ItemStack stack = display.result().resolveForFirstStack(SlotDisplayContext.fromLevel(level));
+            if (!stack.isEmpty()) return stack;
+        }
+        return ItemStack.EMPTY;
     }
 
     /**
@@ -68,7 +85,7 @@ final class CraftInsertHelper {
     static int craft(
             Level level,
             List<SourceRef> sources,
-            IItemHandler target,
+            ResourceHandler<ItemResource> target,
             ItemStack filter,
             int throughput,
             List<ItemStack> chain,
@@ -79,7 +96,7 @@ final class CraftInsertHelper {
 
         for (RecipeHolder<CraftingRecipe> holder : candidates) {
             CraftingRecipe recipe = holder.value();
-            ItemStack result = recipe.getResultItem(level.registryAccess());
+            ItemStack result = resultOf(recipe, level);
             if (result.isEmpty()) continue;
             if (!ItemStack.isSameItemSameComponents(result, filter)) continue;
             if (!passesChain(level, result, chain)) continue;
@@ -109,9 +126,10 @@ final class CraftInsertHelper {
         return true;
     }
 
+    /** 26.1 起材料清单统一由 placementInfo() 提供，与有序 / 无序配方无关。 */
     private static List<Ingredient> nonEmptyIngredients(CraftingRecipe recipe) {
         List<Ingredient> result = new ArrayList<>();
-        for (Ingredient ingredient : recipe.getIngredients()) {
+        for (Ingredient ingredient : recipe.placementInfo().ingredients()) {
             if (!ingredient.isEmpty()) result.add(ingredient);
         }
         return result;
@@ -121,10 +139,10 @@ final class CraftInsertHelper {
     private static int[][] snapshot(List<SourceRef> sources) {
         int[][] counts = new int[sources.size()][];
         for (int s = 0; s < sources.size(); s++) {
-            IItemHandler handler = sources.get(s).handler();
-            counts[s] = new int[handler.getSlots()];
+            ResourceHandler<ItemResource> handler = sources.get(s).handler();
+            counts[s] = new int[handler.size()];
             for (int slot = 0; slot < counts[s].length; slot++) {
-                counts[s][slot] = handler.getStackInSlot(slot).getCount();
+                counts[s][slot] = (int) handler.getAmountAsLong(slot);
             }
         }
         return counts;
@@ -133,10 +151,10 @@ final class CraftInsertHelper {
     /** 在全局材料池里找一个匹配该材料的槽位并扣 1；返回是否成功。近源优先。 */
     private static boolean consumeOne(List<SourceRef> sources, int[][] remaining, Ingredient ingredient) {
         for (int s = 0; s < sources.size(); s++) {
-            IItemHandler handler = sources.get(s).handler();
+            ResourceHandler<ItemResource> handler = sources.get(s).handler();
             for (int slot = 0; slot < remaining[s].length; slot++) {
                 if (remaining[s][slot] <= 0) continue;
-                if (!ingredient.test(handler.getStackInSlot(slot))) continue;
+                if (!ingredient.test(ItemUtil.getStack(handler, slot))) continue;
                 remaining[s][slot]--;
                 return true;
             }
@@ -169,7 +187,7 @@ final class CraftInsertHelper {
     private static int cook(
             Level level,
             List<SourceRef> sources,
-            IItemHandler target,
+            ResourceHandler<ItemResource> target,
             CraftingRecipe recipe,
             List<Ingredient> ingredients,
             int maxCrafts) {
@@ -192,20 +210,20 @@ final class CraftInsertHelper {
             int[][] remaining = snapshot(sources);
 
             boolean built = true;
-            List<Ingredient> recipeIngredients = recipe.getIngredients();
+            List<Ingredient> recipeIngredients = nonEmptyIngredients(recipe);
             for (int i = 0; i < recipeIngredients.size() && i < gridSize; i++) {
                 Ingredient ingredient = recipeIngredients.get(i);
                 if (ingredient.isEmpty()) continue;
                 boolean matched = false;
                 for (int s = 0; s < sources.size() && !matched; s++) {
-                    IItemHandler handler = sources.get(s).handler();
+                    ResourceHandler<ItemResource> handler = sources.get(s).handler();
                     for (int slot = 0; slot < remaining[s].length; slot++) {
                         if (remaining[s][slot] <= 0) continue;
-                        if (!ingredient.test(handler.getStackInSlot(slot))) continue;
+                        if (!ingredient.test(ItemUtil.getStack(handler, slot))) continue;
                         remaining[s][slot]--;
                         sourceOf[i] = s;
                         slotOf[i] = slot;
-                        grid[i] = handler.getStackInSlot(slot).copyWithCount(1);
+                        grid[i] = ItemUtil.getStack(handler, slot).copyWithCount(1);
                         matched = true;
                         break;
                     }
@@ -218,7 +236,7 @@ final class CraftInsertHelper {
             if (!built) break;
 
             CraftingInput input = CraftingInput.of(width, height, Arrays.asList(grid));
-            ItemStack result = recipe.assemble(input, level.registryAccess()).copy();
+            ItemStack result = recipe.assemble(input).copy();
             if (result.isEmpty()) break;
 
             // 目标收不下完整产物就不消耗材料。
@@ -230,7 +248,7 @@ final class CraftInsertHelper {
             // 按 (源, 槽) 汇总需要扣的数量。
             int[][] need = new int[sources.size()][];
             for (int s = 0; s < sources.size(); s++) {
-                need[s] = new int[sources.get(s).handler().getSlots()];
+                need[s] = new int[sources.get(s).handler().size()];
             }
             for (int i = 0; i < gridSize; i++) {
                 if (sourceOf[i] >= 0) need[sourceOf[i]][slotOf[i]]++;
@@ -241,10 +259,16 @@ final class CraftInsertHelper {
             List<Integer> takenSources = new ArrayList<>();
             boolean extracted = true;
             for (int s = 0; s < sources.size() && extracted; s++) {
-                IItemHandler handler = sources.get(s).handler();
+                ResourceHandler<ItemResource> handler = sources.get(s).handler();
                 for (int slot = 0; slot < need[s].length; slot++) {
                     if (need[s][slot] <= 0) continue;
-                    ItemStack taken = handler.extractItem(slot, need[s][slot], false);
+                    ItemResource resource = handler.getResource(slot);
+                    ItemStack taken;
+                    try (Transaction transaction = Transaction.openRoot()) {
+                        int amount = handler.extract(slot, resource, need[s][slot], transaction);
+                        transaction.commit();
+                        taken = amount > 0 ? resource.toStack(amount) : ItemStack.EMPTY;
+                    }
                     if (!taken.isEmpty()) {
                         takenStacks.add(taken);
                         takenSources.add(s);

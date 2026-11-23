@@ -66,7 +66,7 @@ public final class ItemTransferNetworkManager {
     public static void chunkUnloaded(ServerLevel level, ChunkPos chunkPos) {
         LevelTransferNetworks state = LEVELS.get(level);
         if (state != null) {
-            state.chunkUnloaded(chunkPos.toLong());
+            state.chunkUnloaded(chunkPos.pack());
         }
     }
 
