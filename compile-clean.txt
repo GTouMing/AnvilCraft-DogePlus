@@ -1,0 +1,1140 @@
+﻿.\gradlew.bat : Picked up JAVA_TOOL_OPTIONS: -Duser.language=en -Duser.country=US
+所在位置 行:2 字符: 93
++ ... ountry=US'; .\gradlew.bat clean compileJava --console=plain 2>&1 | Ou ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Picked up JAVA_...user.country=US:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by net.rubygrapefruit.platform.internal.NativeLibraryLoader in an unnamed module (file:/E:/.gradle/wrapper/dists/gradle-8.14.5-bin/3w1tvbe412g1z3jsd16ketrw6/gradle-8.14.5/lib/native-platform-0.22-milestone-28.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+Calculating task graph as configuration cache cannot be reused because file 'build.gradle' has changed.
+> Task :clean
+> Task :generateEffectiveLombokConfig
+
+> Task :createMinecraftArtifacts
+Picked up JAVA_TOOL_OPTIONS: -Duser.language=en -Duser.country=US
+Loaded 141 artifacts from E:\Projects\AnvilCraft-DogePlus\build\tmp\createMinecraftArtifacts\nfrt_artifact_manifest.properties
+[1m*** Started working on [4mdownloadManifest[23;0m[23;0m
+Waiting for lock on downloadManifest_271487b88a13cbe35ef8f66d7fe7972b4b9fd6be...  DL    https://piston-meta.mojang.com/mc/game/version_manifest_v2.json
+ [1m[92mDONE [23;0m Completed [4mdownloadManifest[23;0m in 4.75s
+[1m*** Started working on [4mdownloadJson[23;0m[23;0m
+ [1m[92mDONE [23;0m Completed [4mdownloadJson[23;0m in 0.01s
+[1m*** Started working on [4mdownloadClient[23;0m[23;0m
+[1m*** Started working on [4mdownloadServer[23;0m[23;0m
+ [1m[92mDONE [23;0m Completed [4mdownloadServer[23;0m in 0.05s
+ [1m[92mDONE [23;0m Completed [4mdownloadClient[23;0m in 0.05s
+[1m*** Started working on [4mpreProcessJar[23;0m[23;0m
+ [1m[92mREUSE[23;0m Used cache of [4mpreProcessJar[23;0m in 0.00s
+[1m*** Started working on [4mdecompile[23;0m[23;0m
+ [1m[92mREUSE[23;0m Used cache of [4mdecompile[23;0m in 0.00s
+[1m*** Started working on [4mpatch[23;0m[23;0m
+ [1m[92mREUSE[23;0m Used cache of [4mpatch[23;0m in 0.00s
+[1m*** Started working on [4mapplyNeoforgePatches[23;0m[23;0m
+ [1m[92mREUSE[23;0m Used cache of [4mapplyNeoforgePatches[23;0m in 0.00s
+[1m*** Started working on [4mtransformSources[23;0m[23;0m
+ [1m[92mREUSE[23;0m Used cache of [4mtransformSources[23;0m in 0.00s
+[1m*** Started working on [4mrecompile[23;0m[23;0m
+ [1m[92mREUSE[23;0m Used cache of [4mrecompile[23;0m in 0.00s
+[1m*** Started working on [4mmergeWithSources[23;0m[23;0m
+ [1m[92mREUSE[23;0m Used cache of [4mmergeWithSources[23;0m in 0.00s
+Total runtime: 15.54s
+
+
+> Task :compileJava
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\chain\GateChainGesture.java:55: warning: Not generating isActive(): A method with that name already exists
+    @Getter
+    ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\data\InlayEntry.java:211: error: no suitable constructor found for PotionContents(Optional<Reference<Potion>>,Optional<Object>,List<Object>)
+        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(Optional.of(holder), Optional.empty(), List.of()));
+                                                  ^
+    constructor PotionContents.PotionContents(Holder<Potion>) is not applicable
+      (actual and formal argument lists differ in length)
+    constructor PotionContents.PotionContents(Optional<Holder<Potion>>,Optional<Integer>,List<MobEffectInstance>,Optional<String>) is not applicable
+      (actual and formal argument lists differ in length)
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\entity\AbstractProcessingTableBlockEntity.java:139: error: stacks has protected access in StacksResourceHandler
+        return isValidSlot(slot) ? input.stacks.get(slot) : ItemStack.EMPTY;
+                                        ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\entity\AbstractProcessingTableBlockEntity.java:149: error: cannot find symbol
+        return ItemUtil.insertItemReturnRemaining(input, slot, stack, simulate, null);
+               ^
+  symbol:   variable ItemUtil
+  location: class AbstractProcessingTableBlockEntity
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\chute\AbstractChuteDispenserBlock.java:42: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\chute\AbstractChuteDropperBlock.java:35: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\entity\chute\AbstractChuteBlockEntity.java:53: error: incompatible types: incompatible parameter types in lambda expression
+                    resetCD |= ItemHandlerUtil.importFromTarget(getItemHandler(), 64, stack -> true, source);
+                                                                                      ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\entity\InlayCarrierBlockEntity.java:86: error: no suitable method found for store(Codec<CompoundTag>,CompoundTag)
+        output.store(CompoundTag.CODEC, tag);
+              ^
+    method ValueOutput.<T#1>store(String,Codec<T#1>,T#1) is not applicable
+      (cannot infer type-variable(s) T#1
+        (actual and formal argument lists differ in length))
+    method ValueOutput.<T#2>store(MapCodec<T#2>,T#2) is not applicable
+      (cannot infer type-variable(s) T#2
+        (argument mismatch; Codec<CompoundTag> cannot be converted to MapCodec<T#2>))
+  where T#1,T#2 are type-variables:
+    T#1 extends Object declared in method <T#1>store(String,Codec<T#1>,T#1)
+    T#2 extends Object declared in method <T#2>store(MapCodec<T#2>,T#2)
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\entity\InlayCarrierBlockEntity.java:98: error: no suitable method found for read(Codec<CompoundTag>)
+        CompoundTag tag = input.read(CompoundTag.CODEC).orElse(null);
+                               ^
+    method ValueInput.<T#1>read(String,Codec<T#1>) is not applicable
+      (cannot infer type-variable(s) T#1
+        (actual and formal argument lists differ in length))
+    method ValueInput.<T#2>read(MapCodec<T#2>) is not applicable
+      (cannot infer type-variable(s) T#2
+        (argument mismatch; Codec<CompoundTag> cannot be converted to MapCodec<T#2>))
+  where T#1,T#2 are type-variables:
+    T#1 extends Object declared in method <T#1>read(String,Codec<T#1>)
+    T#2 extends Object declared in method <T#2>read(MapCodec<T#2>)
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\entity\InlayCraftingTableBlockEntity.java:254: error: cannot find symbol
+                .getAllRecipesFor(ModRecipeTypes.INLAY_CRAFTING_TYPE.get());
+                ^
+  symbol:   method getAllRecipesFor(RecipeType<InlayCraftingRecipe>)
+  location: interface RecipeAccess
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\recipe\inlay_crafting\InlayOutput.java:299: error: cannot find symbol
+            Optional<Holder.Reference<TrimPattern>> pattern = TrimPatterns.getFromTemplate(registries, template);
+                                                                          ^
+  symbol:   method getFromTemplate(RegistryAccess,ItemStack)
+  location: class TrimPatterns
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\recipe\inlay_crafting\InlayOutput.java:300: error: cannot find symbol
+            Optional<Holder.Reference<TrimMaterial>> trimMaterial = TrimMaterials.getFromIngredient(registries, material);
+                                                                                 ^
+  symbol:   method getFromIngredient(RegistryAccess,ItemStack)
+  location: class TrimMaterials
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\GiantDogeAnvil.java:177: error: incompatible types: Level cannot be converted to ServerLevel
+            new AnvilEvent.GiantOnLand(level, pos, (FallingGiantAnvilEntity) fallingBlock, fallDistance));
+                                       ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\GiantDogeAnvil.java:181: error: incompatible types: Level cannot be converted to ServerLevel
+                NeoForge.EVENT_BUS.post(new AnvilEvent.OnLand(level, pos1, fallingBlock, fallDistance));
+                                                              ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\InlayCarrierBlock.java:1165: error: cannot find symbol
+            double distance = hit.location().distanceToSqr(from);
+                                 ^
+  symbol:   method location()
+  location: variable hit of type BlockHitResult
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\InlayCarrierBlock.java:1177: error: cannot find symbol
+            double distance = hit.location().distanceToSqr(from);
+                                 ^
+  symbol:   method location()
+  location: variable hit of type BlockHitResult
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\InlayCarrierBlock.java:1188: error: cannot find symbol
+        if (centerHit != null && centerHit.location().distanceToSqr(from) < bestDistance) {
+                                          ^
+  symbol:   method location()
+  location: variable centerHit of type BlockHitResult
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\data\BlockInlays.java:73: error: incompatible types: inference variable O has incompatible bounds
+            Identifier.STREAM_CODEC.map(BuiltInRegistries.BLOCK::get, BuiltInRegistries.BLOCK::getKey);
+                                       ^
+    upper bounds: Block,Object
+    lower bounds: Optional<Reference<Block>>
+  where O,V,B are type-variables:
+    O extends Object declared in method <O>map(Function<? super V,? extends O>,Function<? super O,? extends V>)
+    V extends Object declared in interface StreamCodec
+    B extends Object declared in interface StreamCodec
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\LogisticsCarrierBlock.java:85: error: cannot find symbol
+        if (level.getCapability(Capabilities.ItemHandler.BLOCK, neighborPos, side) != null) return true;
+                                            ^
+  symbol:   variable ItemHandler
+  location: class Capabilities
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\LogisticsCarrierBlock.java:88: error: cannot find symbol
+            if (entity.getCapability(Capabilities.ItemHandler.ENTITY_AUTOMATION, side) != null) return true;
+                                                 ^
+  symbol:   variable ItemHandler
+  location: class Capabilities
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\chain\GateChainGeometry.java:153: error: no suitable method found for getNearest(double,double,double)
+        Direction direction = Direction.getNearest(look.x, look.y, look.z);
+                                       ^
+    method Direction.getNearest(int,int,int,@org.jspecify.annotations.Nullable Direction) is not applicable
+      (actual and formal argument lists differ in length)
+    method Direction.getNearest(Vec3i,@org.jspecify.annotations.Nullable Direction) is not applicable
+      (actual and formal argument lists differ in length)
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\chain\GateChainGesture.java:94: error: cannot find symbol
+        if (player == null || level == null || !isControlDown()) return false;
+                                                ^
+  symbol:   method isControlDown()
+  location: class GateChainGesture
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\chain\GateChainGesture.java:205: error: cannot find symbol
+        if (!isControlDown()) finish(minecraft);
+             ^
+  symbol:   method isControlDown()
+  location: class GateChainGesture
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\tooltip\ClientInlayTooltip.java:22: error: ClientInlayTooltip is not abstract and does not override abstract method getHeight(Font) in ClientTooltipComponent
+public class ClientInlayTooltip implements ClientTooltipComponent {
+       ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\tooltip\ClientInlayTooltip.java:49: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\tooltip\ClientInlayTooltip.java:59: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\tooltip\ClientInlayTooltip.java:66: error: no suitable method found for blitSprite(Identifier,int,int,int,int)
+            guiGraphics.blitSprite(SLOT_SPRITE, slotX, slotY, SLOT_SIZE, SLOT_SIZE);
+                       ^
+    method GuiGraphicsExtractor.blitSprite(RenderPipeline,Identifier,int,int,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+    method GuiGraphicsExtractor.blitSprite(RenderPipeline,Identifier,int,int,int,int,float) is not applicable
+      (actual and formal argument lists differ in length)
+    method GuiGraphicsExtractor.blitSprite(RenderPipeline,Identifier,int,int,int,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+    method GuiGraphicsExtractor.blitSprite(RenderPipeline,Identifier,int,int,int,int,int,int,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+    method GuiGraphicsExtractor.blitSprite(RenderPipeline,Identifier,int,int,int,int,int,int,int,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+    method GuiGraphicsExtractor.blitSprite(RenderPipeline,TextureAtlasSprite,int,int,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+    method GuiGraphicsExtractor.blitSprite(RenderPipeline,TextureAtlasSprite,int,int,int,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+    method GuiGraphicsExtractor.blitSprite(RenderPipeline,TextureAtlasSprite,int,int,int,int,int,int,int,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\tooltip\ClientInlayTooltip.java:70: error: cannot find symbol
+                guiGraphics.renderItem(renderStack, slotX + 1, slotY + 1);
+                           ^
+  symbol:   method renderItem(ItemStack,int,int)
+  location: variable guiGraphics of type GuiGraphicsExtractor
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\tooltip\ClientInlayTooltip.java:71: error: cannot find symbol
+                guiGraphics.renderItemDecorations(font, renderStack, slotX + 1, slotY + 1);
+                           ^
+  symbol:   method renderItemDecorations(Font,ItemStack,int,int)
+  location: variable guiGraphics of type GuiGraphicsExtractor
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\wheel\CarrierWheelModel.java:34: error: cannot find symbol
+                    (graphics, pose, width, height) -> graphics.renderItem(option.icon(), -8, -8),
+                                                               ^
+  symbol:   method renderItem(ItemStack,int,int)
+  location: variable graphics of type GuiGraphicsExtractor
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\widget\MobileSilencerButton.java:21: error: MobileSilencerButton is not abstract and does not override abstract method extractContents(GuiGraphicsExtractor,int,int,float) in AbstractButton
+public class MobileSilencerButton extends Button {
+       ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\widget\MobileSilencerButton.java:42: error: extractWidgetRenderState(GuiGraphicsExtractor,int,int,float) in MobileSilencerButton cannot override extractWidgetRenderState(GuiGraphicsExtractor,int,int,float) in AbstractButton
+        protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+                       ^
+  overridden method is final
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\widget\MobileSilencerButton.java:54: error: cannot find symbol
+            this.renderString(guiGraphics, Minecraft.getInstance().font, 16777215 | Mth.ceil(this.alpha * 255.0F) << 24);
+                ^
+  symbol: method renderString(GuiGraphicsExtractor,Font,int)
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\widget\MobileSilencerButton.java:57: error: cannot find symbol
+                guiGraphics.renderTooltip(Minecraft.getInstance().font, List.of(message.getVisualOrderText(), soundIdText.getVisualOrderText()), mouseX, mouseY);
+                           ^
+  symbol:   method renderTooltip(Font,List<FormattedCharSequence>,int,int)
+  location: variable guiGraphics of type GuiGraphicsExtractor
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\widget\MobileSilencerButton.java:79: error: cannot find symbol
+            RenderSystem.enableDepthTest();
+                        ^
+  symbol:   method enableDepthTest()
+  location: class RenderSystem
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\InlayIconDecorator.java:90: error: cannot find symbol
+        graphics.pose().pushPose();
+                       ^
+  symbol:   method pushPose()
+  location: class Matrix3x2fStack
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\InlayIconDecorator.java:91: error: incompatible types: float cannot be converted to Matrix3x2f
+        graphics.pose().translate(0.0F, 0.0F, OVERLAY_Z);
+                                              ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\InlayIconDecorator.java:131: error: cannot find symbol
+            graphics.pose().popPose();
+                           ^
+  symbol:   method popPose()
+  location: class Matrix3x2fStack
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\markdown\recipe\MDInlayCraftingRecipeComponent.java:58: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\markdown\recipe\MDInlayCraftingRecipeComponent.java:70: error: no suitable method found for renderBlock(MDRenderContext,BlockState,float,float,int,int,int)
+        AgeratumUtil.renderBlock(
+                    ^
+    method AgeratumUtil.renderBlock(MDRenderContext,BlockStatePredicate,float,float,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+    method AgeratumUtil.renderBlock(MDRenderContext,WeightedChanceBlockStates,float,float,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+    method AgeratumUtil.renderBlock(MDRenderContext,ChanceBlockState,float,float,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+    method AgeratumUtil.renderBlock(MDRenderContext,BlockState,float,float,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\markdown\recipe\MDInlayCraftingRecipeComponent.java:78: error: no suitable method found for renderBlock(MDRenderContext,BlockState,float,float,int,int,int)
+        AgeratumUtil.renderBlock(
+                    ^
+    method AgeratumUtil.renderBlock(MDRenderContext,BlockStatePredicate,float,float,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+    method AgeratumUtil.renderBlock(MDRenderContext,WeightedChanceBlockStates,float,float,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+    method AgeratumUtil.renderBlock(MDRenderContext,ChanceBlockState,float,float,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+    method AgeratumUtil.renderBlock(MDRenderContext,BlockState,float,float,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\markdown\recipe\MDInlayRecipeComponent.java:55: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\markdown\recipe\MDInlayRecipeComponent.java:72: error: no suitable method found for renderBlock(MDRenderContext,BlockState,float,float,int,int,int)
+        AgeratumUtil.renderBlock(
+                    ^
+    method AgeratumUtil.renderBlock(MDRenderContext,BlockStatePredicate,float,float,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+    method AgeratumUtil.renderBlock(MDRenderContext,WeightedChanceBlockStates,float,float,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+    method AgeratumUtil.renderBlock(MDRenderContext,ChanceBlockState,float,float,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+    method AgeratumUtil.renderBlock(MDRenderContext,BlockState,float,float,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\markdown\recipe\MDInlayRecipeComponent.java:80: error: no suitable method found for renderBlock(MDRenderContext,BlockState,float,float,int,int,int)
+        AgeratumUtil.renderBlock(
+                    ^
+    method AgeratumUtil.renderBlock(MDRenderContext,BlockStatePredicate,float,float,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+    method AgeratumUtil.renderBlock(MDRenderContext,WeightedChanceBlockStates,float,float,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+    method AgeratumUtil.renderBlock(MDRenderContext,ChanceBlockState,float,float,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+    method AgeratumUtil.renderBlock(MDRenderContext,BlockState,float,float,int,int) is not applicable
+      (actual and formal argument lists differ in length)
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\markdown\recipe\MDInlayRecipeComponent.java:92: error: cannot find symbol
+        ItemStack[] items = ingredient.getItems();
+                                      ^
+  symbol:   method getItems()
+  location: variable ingredient of type Ingredient
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\curios\CuriosExist.java:39: warning: [removal] CuriosRendererRegistry in top.theillusivec4.curios.api.client has been deprecated and marked for removal
+                () -> CuriosRendererRegistry.register(ModItems.MOBILE_SILENCER.get(), CuriosRenderer::new));
+                      ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\curios\CuriosExist.java:39: warning: [removal] register(Item,Supplier<ICurioRenderer>) in CuriosRendererRegistry has been deprecated and marked for removal
+                () -> CuriosRendererRegistry.register(ModItems.MOBILE_SILENCER.get(), CuriosRenderer::new));
+                                            ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\datagen\recipe\AnvilcraftSmithingRecipes.java:64: error: no suitable method found for of(TagKey<Item>)
+            return this.item != null ? Ingredient.of(this.item) : Ingredient.of(this.tag);
+                                                                            ^
+    method Ingredient.of(ItemLike) is not applicable
+      (argument mismatch; TagKey<Item> cannot be converted to ItemLike)
+    method Ingredient.of(ItemLike...) is not applicable
+      (varargs mismatch; TagKey<Item> cannot be converted to ItemLike)
+    method Ingredient.of(Stream<? extends ItemLike>) is not applicable
+      (argument mismatch; TagKey<Item> cannot be converted to Stream<? extends ItemLike>)
+    method Ingredient.of(HolderSet<Item>) is not applicable
+      (argument mismatch; TagKey<Item> cannot be converted to HolderSet<Item>)
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\event\ClientEventHandler.java:140: error: incompatible types: int cannot be converted to MouseButtonEvent
+        if (!client.options.keyUse.matchesMouse(event.getButton())) return;
+                                                               ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\event\ClientEventHandler.java:367: error: package GiantDogeAnvilRenderer does not exist
+        event.register(GiantDogeAnvilRenderer.LIGHT_MODEL.getKey(), GiantDogeAnvilRenderer.LIGHT_MODEL.getValue());
+                                             ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\event\ClientEventHandler.java:367: error: package GiantDogeAnvilRenderer does not exist
+        event.register(GiantDogeAnvilRenderer.LIGHT_MODEL.getKey(), GiantDogeAnvilRenderer.LIGHT_MODEL.getValue());
+                                                                                          ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\event\DogePlusDataPackEvent.java:18: error: method addListener in class SortedReloadListenerEvent cannot be applied to given types;
+        event.addListener(MaterialManager.INSTANCE);
+             ^
+  required: Identifier,PreparableReloadListener
+  found:    MaterialManager
+  reason: actual and formal argument lists differ in length
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\event\DogePlusDataPackEvent.java:19: error: method addListener in class SortedReloadListenerEvent cannot be applied to given types;
+        event.addListener(AttributeManager.INSTANCE);
+             ^
+  required: Identifier,PreparableReloadListener
+  found:    AttributeManager
+  reason: actual and formal argument lists differ in length
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\recipe\inlay\InlayPropertyIngredient.java:31: error: InlayPropertyIngredient is not abstract and does not override abstract method items() in ICustomIngredient
+public record InlayPropertyIngredient(List<InlayProperty> properties) implements ICustomIngredient {
+       ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\recipe\inlay\InlayPropertyIngredient.java:59: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\Ae2PatternTransfer.java:73: warning: [removal] transferRecipe(C,R,IRecipeSlotsView,Player,boolean,boolean) in IRecipeTransferHandler has been deprecated and marked for removal
+        public IRecipeTransferError transferRecipe(
+                                    ^
+  where C,R are type-variables:
+    C extends AbstractContainerMenu declared in interface IRecipeTransferHandler
+    R extends Object declared in interface IRecipeTransferHandler
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\Ae2PatternTransfer.java:50: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+        private final RecipeType<R> recipeType;
+                      ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\Ae2PatternTransfer.java:50: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+        private final RecipeType<R> recipeType;
+                      ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\Ae2PatternTransfer.java:50: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+        private final RecipeType<R> recipeType;
+                      ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\Ae2PatternTransfer.java:50: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+        private final RecipeType<R> recipeType;
+                      ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\Ae2PatternTransfer.java:50: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+        private final RecipeType<R> recipeType;
+                      ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\Ae2PatternTransfer.java:52: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+        private PatternTransfer(RecipeType<R> recipeType) {
+                                ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\Ae2PatternTransfer.java:52: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+        private PatternTransfer(RecipeType<R> recipeType) {
+                                ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\Ae2PatternTransfer.java:52: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+        private PatternTransfer(RecipeType<R> recipeType) {
+                                ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\Ae2PatternTransfer.java:52: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+        private PatternTransfer(RecipeType<R> recipeType) {
+                                ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\Ae2PatternTransfer.java:52: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+        private PatternTransfer(RecipeType<R> recipeType) {
+                                ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\Ae2PatternTransfer.java:67: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+        public RecipeType<R> getRecipeType() {
+               ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\Ae2PatternTransfer.java:67: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+        public RecipeType<R> getRecipeType() {
+               ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\Ae2PatternTransfer.java:67: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+        public RecipeType<R> getRecipeType() {
+               ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\Ae2PatternTransfer.java:67: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+        public RecipeType<R> getRecipeType() {
+               ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\Ae2PatternTransfer.java:67: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+        public RecipeType<R> getRecipeType() {
+               ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:36: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public static final RecipeType<RecipeHolder<InlayRecipe>> INLAY =
+                        ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:36: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public static final RecipeType<RecipeHolder<InlayRecipe>> INLAY =
+                        ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:36: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public static final RecipeType<RecipeHolder<InlayRecipe>> INLAY =
+                        ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:36: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public static final RecipeType<RecipeHolder<InlayRecipe>> INLAY =
+                        ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:36: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public static final RecipeType<RecipeHolder<InlayRecipe>> INLAY =
+                        ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:37: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+            RecipeType.createRecipeHolderType(AnvilCraftDogePlus.of("inlay"));
+            ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:37: warning: [removal] <R>createRecipeHolderType(Identifier) in RecipeType has been deprecated and marked for removal
+            RecipeType.createRecipeHolderType(AnvilCraftDogePlus.of("inlay"));
+                      ^
+  where R is a type-variable:
+    R extends Recipe<?> declared in method <R>createRecipeHolderType(Identifier)
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:38: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public static final RecipeType<RecipeHolder<InlayCraftingRecipe>> INLAY_CRAFTING =
+                        ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:38: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public static final RecipeType<RecipeHolder<InlayCraftingRecipe>> INLAY_CRAFTING =
+                        ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:38: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public static final RecipeType<RecipeHolder<InlayCraftingRecipe>> INLAY_CRAFTING =
+                        ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:38: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public static final RecipeType<RecipeHolder<InlayCraftingRecipe>> INLAY_CRAFTING =
+                        ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:38: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public static final RecipeType<RecipeHolder<InlayCraftingRecipe>> INLAY_CRAFTING =
+                        ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:39: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+            RecipeType.createRecipeHolderType(AnvilCraftDogePlus.of("inlay_crafting"));
+            ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:39: warning: [removal] <R>createRecipeHolderType(Identifier) in RecipeType has been deprecated and marked for removal
+            RecipeType.createRecipeHolderType(AnvilCraftDogePlus.of("inlay_crafting"));
+                      ^
+  where R is a type-variable:
+    R extends Recipe<?> declared in method <R>createRecipeHolderType(Identifier)
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:41: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public static final RecipeType<RecipeHolder<InlayCraftingRecipe>> INLAY_SMITHING =
+                        ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:41: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public static final RecipeType<RecipeHolder<InlayCraftingRecipe>> INLAY_SMITHING =
+                        ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:41: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public static final RecipeType<RecipeHolder<InlayCraftingRecipe>> INLAY_SMITHING =
+                        ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:41: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public static final RecipeType<RecipeHolder<InlayCraftingRecipe>> INLAY_SMITHING =
+                        ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:41: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public static final RecipeType<RecipeHolder<InlayCraftingRecipe>> INLAY_SMITHING =
+                        ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:42: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+            RecipeType.createRecipeHolderType(AnvilCraftDogePlus.of("inlay_smithing"));
+            ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:42: warning: [removal] <R>createRecipeHolderType(Identifier) in RecipeType has been deprecated and marked for removal
+            RecipeType.createRecipeHolderType(AnvilCraftDogePlus.of("inlay_smithing"));
+                      ^
+  where R is a type-variable:
+    R extends Recipe<?> declared in method <R>createRecipeHolderType(Identifier)
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:63: error: cannot find symbol
+                .getAllRecipesFor(ModRecipeTypes.INLAY_TYPE.get()));
+                ^
+  symbol:   method getAllRecipesFor(RecipeType<InlayRecipe>)
+  location: interface RecipeAccess
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:66: error: cannot find symbol
+                .getAllRecipesFor(ModRecipeTypes.INLAY_CRAFTING_TYPE.get());
+                ^
+  symbol:   method getAllRecipesFor(RecipeType<InlayCraftingRecipe>)
+  location: interface RecipeAccess
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:86: warning: [removal] addRecipeCatalyst(ItemLike,IRecipeType<?>...) in IRecipeCatalystRegistration has been deprecated and marked for removal
+        registration.addRecipeCatalyst(ModBlocks.INLAY_TABLE.get(), INLAY);
+                    ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:88: warning: [removal] addRecipeCatalyst(ItemLike,IRecipeType<?>...) in IRecipeCatalystRegistration has been deprecated and marked for removal
+        registration.addRecipeCatalyst(ModBlocks.INLAY_TABLE.get(), INLAY_CRAFTING);
+                    ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:89: warning: [removal] addRecipeCatalyst(ItemLike,IRecipeType<?>...) in IRecipeCatalystRegistration has been deprecated and marked for removal
+        registration.addRecipeCatalyst(ModBlocks.INLAY_CRAFTING_TABLE.get(), INLAY_CRAFTING);
+                    ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:90: warning: [removal] addRecipeCatalyst(ItemLike,IRecipeType<?>...) in IRecipeCatalystRegistration has been deprecated and marked for removal
+        registration.addRecipeCatalyst(ModBlocks.INLAY_TABLE.get(), INLAY_SMITHING);
+                    ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:91: warning: [removal] addRecipeCatalyst(ItemLike,IRecipeType<?>...) in IRecipeCatalystRegistration has been deprecated and marked for removal
+        registration.addRecipeCatalyst(ModBlocks.INLAY_CRAFTING_TABLE.get(), INLAY_SMITHING);
+                    ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:94: warning: [removal] addRecipeCatalyst(ItemLike,IRecipeType<?>...) in IRecipeCatalystRegistration has been deprecated and marked for removal
+        registration.addRecipeCatalyst(ModBlocks.GIANT_DOGE_ANVIL.get(), AnvilCraftJeiPlugin.MULTIBLOCK_CONVERSION);
+                    ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:95: warning: [removal] addRecipeCatalyst(ItemLike,IRecipeType<?>...) in IRecipeCatalystRegistration has been deprecated and marked for removal
+        registration.addRecipeCatalyst(ModBlocks.GIANT_DOGE_ANVIL.get(), AnvilCraftJeiPlugin.MULTIBLOCK_CRAFTING);
+                    ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:59: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    private final RecipeType<RecipeHolder<InlayCraftingRecipe>> recipeType;
+                  ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:59: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    private final RecipeType<RecipeHolder<InlayCraftingRecipe>> recipeType;
+                  ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:59: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    private final RecipeType<RecipeHolder<InlayCraftingRecipe>> recipeType;
+                  ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:59: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    private final RecipeType<RecipeHolder<InlayCraftingRecipe>> recipeType;
+                  ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:59: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    private final RecipeType<RecipeHolder<InlayCraftingRecipe>> recipeType;
+                  ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:76: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+            RecipeType<RecipeHolder<InlayCraftingRecipe>> recipeType,
+            ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:76: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+            RecipeType<RecipeHolder<InlayCraftingRecipe>> recipeType,
+            ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:76: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+            RecipeType<RecipeHolder<InlayCraftingRecipe>> recipeType,
+            ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:76: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+            RecipeType<RecipeHolder<InlayCraftingRecipe>> recipeType,
+            ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:76: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+            RecipeType<RecipeHolder<InlayCraftingRecipe>> recipeType,
+            ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:91: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public RecipeType<RecipeHolder<InlayCraftingRecipe>> getRecipeType() {
+           ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:91: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public RecipeType<RecipeHolder<InlayCraftingRecipe>> getRecipeType() {
+           ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:91: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public RecipeType<RecipeHolder<InlayCraftingRecipe>> getRecipeType() {
+           ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:91: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public RecipeType<RecipeHolder<InlayCraftingRecipe>> getRecipeType() {
+           ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:91: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public RecipeType<RecipeHolder<InlayCraftingRecipe>> getRecipeType() {
+           ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:138: warning: [removal] addItemStack(ItemStack) in IIngredientAcceptor has been deprecated and marked for removal
+                .addItemStack(baseStack)
+                ^
+  where THIS is a type-variable:
+    THIS extends IIngredientAcceptor<THIS> declared in interface IIngredientAcceptor
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:167: warning: [removal] addItemStack(ItemStack) in IIngredientAcceptor has been deprecated and marked for removal
+                    .addItemStack(preview.stack())
+                    ^
+  where THIS is a type-variable:
+    THIS extends IIngredientAcceptor<THIS> declared in interface IIngredientAcceptor
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:313: warning: [removal] addItemStack(ItemStack) in IIngredientAcceptor has been deprecated and marked for removal
+            recipeSlots.get(outputStart + i).createDisplayOverrides().addItemStack(previews.get(i).stack());
+                                                                     ^
+  where THIS is a type-variable:
+    THIS extends IIngredientAcceptor<THIS> declared in interface IIngredientAcceptor
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:332: error: cannot find symbol
+                RenderSupport.SINGLE_BLOCK);
+                             ^
+  symbol:   variable SINGLE_BLOCK
+  location: class RenderSupport
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:340: error: cannot find symbol
+                RenderSupport.SINGLE_BLOCK);
+                             ^
+  symbol:   variable SINGLE_BLOCK
+  location: class RenderSupport
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayRecipeCategory.java:47: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public RecipeType<RecipeHolder<InlayRecipe>> getRecipeType() {
+           ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayRecipeCategory.java:47: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public RecipeType<RecipeHolder<InlayRecipe>> getRecipeType() {
+           ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayRecipeCategory.java:47: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public RecipeType<RecipeHolder<InlayRecipe>> getRecipeType() {
+           ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayRecipeCategory.java:47: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public RecipeType<RecipeHolder<InlayRecipe>> getRecipeType() {
+           ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayRecipeCategory.java:47: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+    public RecipeType<RecipeHolder<InlayRecipe>> getRecipeType() {
+           ^
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayRecipeCategory.java:92: warning: [removal] addItemStack(ItemStack) in IIngredientAcceptor has been deprecated and marked for removal
+            baseSlot.createDisplayOverrides().addItemStack(base);
+                                             ^
+  where THIS is a type-variable:
+    THIS extends IIngredientAcceptor<THIS> declared in interface IIngredientAcceptor
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayRecipeCategory.java:98: warning: [removal] addItemStack(ItemStack) in IIngredientAcceptor has been deprecated and marked for removal
+        outputSlot.createDisplayOverrides().addItemStack(output);
+                                           ^
+  where THIS is a type-variable:
+    THIS extends IIngredientAcceptor<THIS> declared in interface IIngredientAcceptor
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayRecipeCategory.java:138: error: cannot find symbol
+        List<ItemStack> inlays = Arrays.asList(inlayMaterial.ingredient().getItems());
+                                                                         ^
+  symbol:   method getItems()
+  location: class Ingredient
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayRecipeCategory.java:149: error: cannot find symbol
+        List<ItemStack> bases = Arrays.asList(baseMaterial.ingredient().getItems());
+                                                                       ^
+  symbol:   method getItems()
+  location: class Ingredient
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayRecipeCategory.java:173: error: cannot find symbol
+                RenderSupport.SINGLE_BLOCK);
+                             ^
+  symbol:   variable SINGLE_BLOCK
+  location: class RenderSupport
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayRecipeCategory.java:175: error: cannot find symbol
+                guiGraphics, ModBlocks.INLAY_TABLE.getDefaultState(), 81, 40, 0, 12, RenderSupport.SINGLE_BLOCK);
+                                                                                                  ^
+  symbol:   variable SINGLE_BLOCK
+  location: class RenderSupport
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayRecipeCategory.java:179: error: cannot find symbol
+        this.arrowOutputFromBelow.draw(guiGraphics, 92, 29);
+            ^
+  symbol: variable arrowOutputFromBelow
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\mixin\SoundEngineMixin.java:22: error: cannot find symbol
+                sound.location(),
+                     ^
+  symbol:   method location()
+  location: variable sound of type SoundInstance
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\util\DogeNodeUtil.java:43: error: no suitable method found for addCooldown(Item,int)
+                player.getCooldowns().addCooldown(item, 5);
+                                     ^
+    method ItemCooldowns.addCooldown(ItemStack,int) is not applicable
+      (argument mismatch; Item cannot be converted to ItemStack)
+    method ItemCooldowns.addCooldown(Identifier,int) is not applicable
+      (argument mismatch; Item cannot be converted to Identifier)
+E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\util\DogeNodeUtil.java:53: error: no suitable method found for addCooldown(Item,int)
+        player.getCooldowns().addCooldown(item, 5);
+                             ^
+    method ItemCooldowns.addCooldown(ItemStack,int) is not applicable
+      (argument mismatch; Item cannot be converted to ItemStack)
+    method ItemCooldowns.addCooldown(Identifier,int) is not applicable
+      (argument mismatch; Item cannot be converted to Identifier)
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+64 errors
+72 warnings
+
+> Task :compileJava FAILED
+
+[Incubating] Problems report is available at: file:///E:/Projects/AnvilCraft-DogePlus/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler output below.
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\event\DogePlusDataPackEvent.java:18: error: method addListener in class SortedReloadListenerEvent cannot be applied to given types;
+          event.addListener(MaterialManager.INSTANCE);
+               ^
+    required: Identifier,PreparableReloadListener
+    found:    MaterialManager
+    reason: actual and formal argument lists differ in length
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\event\DogePlusDataPackEvent.java:19: error: method addListener in class SortedReloadListenerEvent cannot be applied to given types;
+          event.addListener(AttributeManager.INSTANCE);
+               ^
+    required: Identifier,PreparableReloadListener
+    found:    AttributeManager
+    reason: actual and formal argument lists differ in length
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\data\InlayEntry.java:211: error: no suitable constructor found for PotionContents(Optional<Reference<Potion>>,Optional<Object>,List<Object>)
+          stack.set(DataComponents.POTION_CONTENTS, new PotionContents(Optional.of(holder), Optional.empty(), List.of()));
+                                                    ^
+      constructor PotionContents.PotionContents(Holder<Potion>) is not applicable
+        (actual and formal argument lists differ in length)
+      constructor PotionContents.PotionContents(Optional<Holder<Potion>>,Optional<Integer>,List<MobEffectInstance>,Optional<String>) is not applicable
+        (actual and formal argument lists differ in length)
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\entity\InlayCarrierBlockEntity.java:86: error: no suitable method found for store(Codec<CompoundTag>,CompoundTag)
+          output.store(CompoundTag.CODEC, tag);
+                ^
+      method ValueOutput.<T#1>store(String,Codec<T#1>,T#1) is not applicable
+        (cannot infer type-variable(s) T#1
+          (actual and formal argument lists differ in length))
+      method ValueOutput.<T#2>store(MapCodec<T#2>,T#2) is not applicable
+        (cannot infer type-variable(s) T#2
+          (argument mismatch; Codec<CompoundTag> cannot be converted to MapCodec<T#2>))
+    where T#1,T#2 are type-variables:
+      T#1 extends Object declared in method <T#1>store(String,Codec<T#1>,T#1)
+      T#2 extends Object declared in method <T#2>store(MapCodec<T#2>,T#2)
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\entity\InlayCarrierBlockEntity.java:98: error: no suitable method found for read(Codec<CompoundTag>)
+          CompoundTag tag = input.read(CompoundTag.CODEC).orElse(null);
+                                 ^
+      method ValueInput.<T#1>read(String,Codec<T#1>) is not applicable
+        (cannot infer type-variable(s) T#1
+          (actual and formal argument lists differ in length))
+      method ValueInput.<T#2>read(MapCodec<T#2>) is not applicable
+        (cannot infer type-variable(s) T#2
+          (argument mismatch; Codec<CompoundTag> cannot be converted to MapCodec<T#2>))
+    where T#1,T#2 are type-variables:
+      T#1 extends Object declared in method <T#1>read(String,Codec<T#1>)
+      T#2 extends Object declared in method <T#2>read(MapCodec<T#2>)
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\chain\GateChainGeometry.java:153: error: no suitable method found for getNearest(double,double,double)
+          Direction direction = Direction.getNearest(look.x, look.y, look.z);
+                                         ^
+      method Direction.getNearest(int,int,int,@org.jspecify.annotations.Nullable Direction) is not applicable
+        (actual and formal argument lists differ in length)
+      method Direction.getNearest(Vec3i,@org.jspecify.annotations.Nullable Direction) is not applicable
+        (actual and formal argument lists differ in length)
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\tooltip\ClientInlayTooltip.java:66: error: no suitable method found for blitSprite(Identifier,int,int,int,int)
+              guiGraphics.blitSprite(SLOT_SPRITE, slotX, slotY, SLOT_SIZE, SLOT_SIZE);
+                         ^
+      method GuiGraphicsExtractor.blitSprite(RenderPipeline,Identifier,int,int,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+      method GuiGraphicsExtractor.blitSprite(RenderPipeline,Identifier,int,int,int,int,float) is not applicable
+        (actual and formal argument lists differ in length)
+      method GuiGraphicsExtractor.blitSprite(RenderPipeline,Identifier,int,int,int,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+      method GuiGraphicsExtractor.blitSprite(RenderPipeline,Identifier,int,int,int,int,int,int,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+      method GuiGraphicsExtractor.blitSprite(RenderPipeline,Identifier,int,int,int,int,int,int,int,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+      method GuiGraphicsExtractor.blitSprite(RenderPipeline,TextureAtlasSprite,int,int,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+      method GuiGraphicsExtractor.blitSprite(RenderPipeline,TextureAtlasSprite,int,int,int,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+      method GuiGraphicsExtractor.blitSprite(RenderPipeline,TextureAtlasSprite,int,int,int,int,int,int,int,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\markdown\recipe\MDInlayCraftingRecipeComponent.java:70: error: no suitable method found for renderBlock(MDRenderContext,BlockState,float,float,int,int,int)
+          AgeratumUtil.renderBlock(
+                      ^
+      method AgeratumUtil.renderBlock(MDRenderContext,BlockStatePredicate,float,float,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+      method AgeratumUtil.renderBlock(MDRenderContext,WeightedChanceBlockStates,float,float,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+      method AgeratumUtil.renderBlock(MDRenderContext,ChanceBlockState,float,float,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+      method AgeratumUtil.renderBlock(MDRenderContext,BlockState,float,float,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\markdown\recipe\MDInlayCraftingRecipeComponent.java:78: error: no suitable method found for renderBlock(MDRenderContext,BlockState,float,float,int,int,int)
+          AgeratumUtil.renderBlock(
+                      ^
+      method AgeratumUtil.renderBlock(MDRenderContext,BlockStatePredicate,float,float,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+      method AgeratumUtil.renderBlock(MDRenderContext,WeightedChanceBlockStates,float,float,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+      method AgeratumUtil.renderBlock(MDRenderContext,ChanceBlockState,float,float,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+      method AgeratumUtil.renderBlock(MDRenderContext,BlockState,float,float,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\markdown\recipe\MDInlayRecipeComponent.java:72: error: no suitable method found for renderBlock(MDRenderContext,BlockState,float,float,int,int,int)
+          AgeratumUtil.renderBlock(
+                      ^
+      method AgeratumUtil.renderBlock(MDRenderContext,BlockStatePredicate,float,float,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+      method AgeratumUtil.renderBlock(MDRenderContext,WeightedChanceBlockStates,float,float,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+      method AgeratumUtil.renderBlock(MDRenderContext,ChanceBlockState,float,float,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+      method AgeratumUtil.renderBlock(MDRenderContext,BlockState,float,float,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\markdown\recipe\MDInlayRecipeComponent.java:80: error: no suitable method found for renderBlock(MDRenderContext,BlockState,float,float,int,int,int)
+          AgeratumUtil.renderBlock(
+                      ^
+      method AgeratumUtil.renderBlock(MDRenderContext,BlockStatePredicate,float,float,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+      method AgeratumUtil.renderBlock(MDRenderContext,WeightedChanceBlockStates,float,float,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+      method AgeratumUtil.renderBlock(MDRenderContext,ChanceBlockState,float,float,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+      method AgeratumUtil.renderBlock(MDRenderContext,BlockState,float,float,int,int) is not applicable
+        (actual and formal argument lists differ in length)
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\datagen\recipe\AnvilcraftSmithingRecipes.java:64: error: no suitable method found for of(TagKey<Item>)
+              return this.item != null ? Ingredient.of(this.item) : Ingredient.of(this.tag);
+                                                                              ^
+      method Ingredient.of(ItemLike) is not applicable
+        (argument mismatch; TagKey<Item> cannot be converted to ItemLike)
+      method Ingredient.of(ItemLike...) is not applicable
+        (varargs mismatch; TagKey<Item> cannot be converted to ItemLike)
+      method Ingredient.of(Stream<? extends ItemLike>) is not applicable
+        (argument mismatch; TagKey<Item> cannot be converted to Stream<? extends ItemLike>)
+      method Ingredient.of(HolderSet<Item>) is not applicable
+        (argument mismatch; TagKey<Item> cannot be converted to HolderSet<Item>)
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\util\DogeNodeUtil.java:43: error: no suitable method found for addCooldown(Item,int)
+                  player.getCooldowns().addCooldown(item, 5);
+                                       ^
+      method ItemCooldowns.addCooldown(ItemStack,int) is not applicable
+        (argument mismatch; Item cannot be converted to ItemStack)
+      method ItemCooldowns.addCooldown(Identifier,int) is not applicable
+        (argument mismatch; Item cannot be converted to Identifier)
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\util\DogeNodeUtil.java:53: error: no suitable method found for addCooldown(Item,int)
+          player.getCooldowns().addCooldown(item, 5);
+                               ^
+      method ItemCooldowns.addCooldown(ItemStack,int) is not applicable
+        (argument mismatch; Item cannot be converted to ItemStack)
+      method ItemCooldowns.addCooldown(Identifier,int) is not applicable
+        (argument mismatch; Item cannot be converted to Identifier)
+  Note: Recompile with -Xlint:deprecation for details.
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\entity\AbstractProcessingTableBlockEntity.java:149: error: cannot find symbol
+          return ItemUtil.insertItemReturnRemaining(input, slot, stack, simulate, null);
+                 ^
+    symbol:   variable ItemUtil
+    location: class AbstractProcessingTableBlockEntity
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\LogisticsCarrierBlock.java:85: error: cannot find symbol
+          if (level.getCapability(Capabilities.ItemHandler.BLOCK, neighborPos, side) != null) return true;
+                                              ^
+    symbol:   variable ItemHandler
+    location: class Capabilities
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\LogisticsCarrierBlock.java:88: error: cannot find symbol
+              if (entity.getCapability(Capabilities.ItemHandler.ENTITY_AUTOMATION, side) != null) return true;
+                                                   ^
+    symbol:   variable ItemHandler
+    location: class Capabilities
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:332: error: cannot find symbol
+                  RenderSupport.SINGLE_BLOCK);
+                               ^
+    symbol:   variable SINGLE_BLOCK
+    location: class RenderSupport
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:340: error: cannot find symbol
+                  RenderSupport.SINGLE_BLOCK);
+                               ^
+    symbol:   variable SINGLE_BLOCK
+    location: class RenderSupport
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayRecipeCategory.java:173: error: cannot find symbol
+                  RenderSupport.SINGLE_BLOCK);
+                               ^
+    symbol:   variable SINGLE_BLOCK
+    location: class RenderSupport
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayRecipeCategory.java:175: error: cannot find symbol
+                  guiGraphics, ModBlocks.INLAY_TABLE.getDefaultState(), 81, 40, 0, 12, RenderSupport.SINGLE_BLOCK);
+                                                                                                    ^
+    symbol:   variable SINGLE_BLOCK
+    location: class RenderSupport
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\entity\AbstractProcessingTableBlockEntity.java:139: error: stacks has protected access in StacksResourceHandler
+          return isValidSlot(slot) ? input.stacks.get(slot) : ItemStack.EMPTY;
+                                          ^
+  Note: Recompile with -Xlint:unchecked for details.
+  Note: Some input files use or override a deprecated API.
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\chute\AbstractChuteDispenserBlock.java:42: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\chute\AbstractChuteDropperBlock.java:35: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\tooltip\ClientInlayTooltip.java:49: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\tooltip\ClientInlayTooltip.java:59: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\markdown\recipe\MDInlayCraftingRecipeComponent.java:58: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\markdown\recipe\MDInlayRecipeComponent.java:55: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\recipe\inlay\InlayPropertyIngredient.java:59: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\curios\CuriosExist.java:39: warning: [removal] CuriosRendererRegistry in top.theillusivec4.curios.api.client has been deprecated and marked for removal
+                  () -> CuriosRendererRegistry.register(ModItems.MOBILE_SILENCER.get(), CuriosRenderer::new));
+                        ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\curios\CuriosExist.java:39: warning: [removal] register(Item,Supplier<ICurioRenderer>) in CuriosRendererRegistry has been deprecated and marked for removal
+                  () -> CuriosRendererRegistry.register(ModItems.MOBILE_SILENCER.get(), CuriosRenderer::new));
+                                              ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\Ae2PatternTransfer.java:73: warning: [removal] transferRecipe(C,R,IRecipeSlotsView,Player,boolean,boolean) in IRecipeTransferHandler has been deprecated and marked for removal
+          public IRecipeTransferError transferRecipe(
+                                      ^
+    where C,R are type-variables:
+      C extends AbstractContainerMenu declared in interface IRecipeTransferHandler
+      R extends Object declared in interface IRecipeTransferHandler
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\Ae2PatternTransfer.java:50: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+          private final RecipeType<R> recipeType;
+                        ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\Ae2PatternTransfer.java:52: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+          private PatternTransfer(RecipeType<R> recipeType) {
+                                  ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\Ae2PatternTransfer.java:67: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+          public RecipeType<R> getRecipeType() {
+                 ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:36: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+      public static final RecipeType<RecipeHolder<InlayRecipe>> INLAY =
+                          ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:37: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+              RecipeType.createRecipeHolderType(AnvilCraftDogePlus.of("inlay"));
+              ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:37: warning: [removal] <R>createRecipeHolderType(Identifier) in RecipeType has been deprecated and marked for removal
+              RecipeType.createRecipeHolderType(AnvilCraftDogePlus.of("inlay"));
+                        ^
+    where R is a type-variable:
+      R extends Recipe<?> declared in method <R>createRecipeHolderType(Identifier)
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:38: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+      public static final RecipeType<RecipeHolder<InlayCraftingRecipe>> INLAY_CRAFTING =
+                          ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:39: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+              RecipeType.createRecipeHolderType(AnvilCraftDogePlus.of("inlay_crafting"));
+              ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:39: warning: [removal] <R>createRecipeHolderType(Identifier) in RecipeType has been deprecated and marked for removal
+              RecipeType.createRecipeHolderType(AnvilCraftDogePlus.of("inlay_crafting"));
+                        ^
+    where R is a type-variable:
+      R extends Recipe<?> declared in method <R>createRecipeHolderType(Identifier)
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:41: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+      public static final RecipeType<RecipeHolder<InlayCraftingRecipe>> INLAY_SMITHING =
+                          ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:42: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+              RecipeType.createRecipeHolderType(AnvilCraftDogePlus.of("inlay_smithing"));
+              ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:42: warning: [removal] <R>createRecipeHolderType(Identifier) in RecipeType has been deprecated and marked for removal
+              RecipeType.createRecipeHolderType(AnvilCraftDogePlus.of("inlay_smithing"));
+                        ^
+    where R is a type-variable:
+      R extends Recipe<?> declared in method <R>createRecipeHolderType(Identifier)
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:86: warning: [removal] addRecipeCatalyst(ItemLike,IRecipeType<?>...) in IRecipeCatalystRegistration has been deprecated and marked for removal
+          registration.addRecipeCatalyst(ModBlocks.INLAY_TABLE.get(), INLAY);
+                      ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:88: warning: [removal] addRecipeCatalyst(ItemLike,IRecipeType<?>...) in IRecipeCatalystRegistration has been deprecated and marked for removal
+          registration.addRecipeCatalyst(ModBlocks.INLAY_TABLE.get(), INLAY_CRAFTING);
+                      ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:89: warning: [removal] addRecipeCatalyst(ItemLike,IRecipeType<?>...) in IRecipeCatalystRegistration has been deprecated and marked for removal
+          registration.addRecipeCatalyst(ModBlocks.INLAY_CRAFTING_TABLE.get(), INLAY_CRAFTING);
+                      ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:90: warning: [removal] addRecipeCatalyst(ItemLike,IRecipeType<?>...) in IRecipeCatalystRegistration has been deprecated and marked for removal
+          registration.addRecipeCatalyst(ModBlocks.INLAY_TABLE.get(), INLAY_SMITHING);
+                      ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:91: warning: [removal] addRecipeCatalyst(ItemLike,IRecipeType<?>...) in IRecipeCatalystRegistration has been deprecated and marked for removal
+          registration.addRecipeCatalyst(ModBlocks.INLAY_CRAFTING_TABLE.get(), INLAY_SMITHING);
+                      ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:94: warning: [removal] addRecipeCatalyst(ItemLike,IRecipeType<?>...) in IRecipeCatalystRegistration has been deprecated and marked for removal
+          registration.addRecipeCatalyst(ModBlocks.GIANT_DOGE_ANVIL.get(), AnvilCraftJeiPlugin.MULTIBLOCK_CONVERSION);
+                      ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:95: warning: [removal] addRecipeCatalyst(ItemLike,IRecipeType<?>...) in IRecipeCatalystRegistration has been deprecated and marked for removal
+          registration.addRecipeCatalyst(ModBlocks.GIANT_DOGE_ANVIL.get(), AnvilCraftJeiPlugin.MULTIBLOCK_CRAFTING);
+                      ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:59: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+      private final RecipeType<RecipeHolder<InlayCraftingRecipe>> recipeType;
+                    ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:76: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+              RecipeType<RecipeHolder<InlayCraftingRecipe>> recipeType,
+              ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:91: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+      public RecipeType<RecipeHolder<InlayCraftingRecipe>> getRecipeType() {
+             ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:138: warning: [removal] addItemStack(ItemStack) in IIngredientAcceptor has been deprecated and marked for removal
+                  .addItemStack(baseStack)
+                  ^
+    where THIS is a type-variable:
+      THIS extends IIngredientAcceptor<THIS> declared in interface IIngredientAcceptor
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:167: warning: [removal] addItemStack(ItemStack) in IIngredientAcceptor has been deprecated and marked for removal
+                      .addItemStack(preview.stack())
+                      ^
+    where THIS is a type-variable:
+      THIS extends IIngredientAcceptor<THIS> declared in interface IIngredientAcceptor
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayCraftingRecipeCategory.java:313: warning: [removal] addItemStack(ItemStack) in IIngredientAcceptor has been deprecated and marked for removal
+              recipeSlots.get(outputStart + i).createDisplayOverrides().addItemStack(previews.get(i).stack());
+                                                                       ^
+    where THIS is a type-variable:
+      THIS extends IIngredientAcceptor<THIS> declared in interface IIngredientAcceptor
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayRecipeCategory.java:47: warning: [removal] RecipeType in mezz.jei.api.recipe has been deprecated and marked for removal
+      public RecipeType<RecipeHolder<InlayRecipe>> getRecipeType() {
+             ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayRecipeCategory.java:92: warning: [removal] addItemStack(ItemStack) in IIngredientAcceptor has been deprecated and marked for removal
+              baseSlot.createDisplayOverrides().addItemStack(base);
+                                               ^
+    where THIS is a type-variable:
+      THIS extends IIngredientAcceptor<THIS> declared in interface IIngredientAcceptor
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayRecipeCategory.java:98: warning: [removal] addItemStack(ItemStack) in IIngredientAcceptor has been deprecated and marked for removal
+          outputSlot.createDisplayOverrides().addItemStack(output);
+                                             ^
+    where THIS is a type-variable:
+      THIS extends IIngredientAcceptor<THIS> declared in interface IIngredientAcceptor
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\entity\InlayCraftingTableBlockEntity.java:254: error: cannot find symbol
+                  .getAllRecipesFor(ModRecipeTypes.INLAY_CRAFTING_TYPE.get());
+                  ^
+    symbol:   method getAllRecipesFor(RecipeType<InlayCraftingRecipe>)
+    location: interface RecipeAccess
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\recipe\inlay_crafting\InlayOutput.java:299: error: cannot find symbol
+              Optional<Holder.Reference<TrimPattern>> pattern = TrimPatterns.getFromTemplate(registries, template);
+                                                                            ^
+    symbol:   method getFromTemplate(RegistryAccess,ItemStack)
+    location: class TrimPatterns
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\recipe\inlay_crafting\InlayOutput.java:300: error: cannot find symbol
+              Optional<Holder.Reference<TrimMaterial>> trimMaterial = TrimMaterials.getFromIngredient(registries, material);
+                                                                                   ^
+    symbol:   method getFromIngredient(RegistryAccess,ItemStack)
+    location: class TrimMaterials
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\InlayCarrierBlock.java:1165: error: cannot find symbol
+              double distance = hit.location().distanceToSqr(from);
+                                   ^
+    symbol:   method location()
+    location: variable hit of type BlockHitResult
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\InlayCarrierBlock.java:1177: error: cannot find symbol
+              double distance = hit.location().distanceToSqr(from);
+                                   ^
+    symbol:   method location()
+    location: variable hit of type BlockHitResult
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\InlayCarrierBlock.java:1188: error: cannot find symbol
+          if (centerHit != null && centerHit.location().distanceToSqr(from) < bestDistance) {
+                                            ^
+    symbol:   method location()
+    location: variable centerHit of type BlockHitResult
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\chain\GateChainGesture.java:94: error: cannot find symbol
+          if (player == null || level == null || !isControlDown()) return false;
+                                                  ^
+    symbol:   method isControlDown()
+    location: class GateChainGesture
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\chain\GateChainGesture.java:205: error: cannot find symbol
+          if (!isControlDown()) finish(minecraft);
+               ^
+    symbol:   method isControlDown()
+    location: class GateChainGesture
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\tooltip\ClientInlayTooltip.java:70: error: cannot find symbol
+                  guiGraphics.renderItem(renderStack, slotX + 1, slotY + 1);
+                             ^
+    symbol:   method renderItem(ItemStack,int,int)
+    location: variable guiGraphics of type GuiGraphicsExtractor
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\tooltip\ClientInlayTooltip.java:71: error: cannot find symbol
+                  guiGraphics.renderItemDecorations(font, renderStack, slotX + 1, slotY + 1);
+                             ^
+    symbol:   method renderItemDecorations(Font,ItemStack,int,int)
+    location: variable guiGraphics of type GuiGraphicsExtractor
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\wheel\CarrierWheelModel.java:34: error: cannot find symbol
+                      (graphics, pose, width, height) -> graphics.renderItem(option.icon(), -8, -8),
+                                                                 ^
+    symbol:   method renderItem(ItemStack,int,int)
+    location: variable graphics of type GuiGraphicsExtractor
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\widget\MobileSilencerButton.java:57: error: cannot find symbol
+                  guiGraphics.renderTooltip(Minecraft.getInstance().font, List.of(message.getVisualOrderText(), soundIdText.getVisualOrderText()), mouseX, mouseY);
+                             ^
+    symbol:   method renderTooltip(Font,List<FormattedCharSequence>,int,int)
+    location: variable guiGraphics of type GuiGraphicsExtractor
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\widget\MobileSilencerButton.java:79: error: cannot find symbol
+              RenderSystem.enableDepthTest();
+                          ^
+    symbol:   method enableDepthTest()
+    location: class RenderSystem
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\InlayIconDecorator.java:90: error: cannot find symbol
+          graphics.pose().pushPose();
+                         ^
+    symbol:   method pushPose()
+    location: class Matrix3x2fStack
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\InlayIconDecorator.java:131: error: cannot find symbol
+              graphics.pose().popPose();
+                             ^
+    symbol:   method popPose()
+    location: class Matrix3x2fStack
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\markdown\recipe\MDInlayRecipeComponent.java:92: error: cannot find symbol
+          ItemStack[] items = ingredient.getItems();
+                                        ^
+    symbol:   method getItems()
+    location: variable ingredient of type Ingredient
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:63: error: cannot find symbol
+                  .getAllRecipesFor(ModRecipeTypes.INLAY_TYPE.get()));
+                  ^
+    symbol:   method getAllRecipesFor(RecipeType<InlayRecipe>)
+    location: interface RecipeAccess
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java:66: error: cannot find symbol
+                  .getAllRecipesFor(ModRecipeTypes.INLAY_CRAFTING_TYPE.get());
+                  ^
+    symbol:   method getAllRecipesFor(RecipeType<InlayCraftingRecipe>)
+    location: interface RecipeAccess
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayRecipeCategory.java:138: error: cannot find symbol
+          List<ItemStack> inlays = Arrays.asList(inlayMaterial.ingredient().getItems());
+                                                                           ^
+    symbol:   method getItems()
+    location: class Ingredient
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayRecipeCategory.java:149: error: cannot find symbol
+          List<ItemStack> bases = Arrays.asList(baseMaterial.ingredient().getItems());
+                                                                         ^
+    symbol:   method getItems()
+    location: class Ingredient
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\mixin\SoundEngineMixin.java:22: error: cannot find symbol
+                  sound.location(),
+                       ^
+    symbol:   method location()
+    location: variable sound of type SoundInstance
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\chain\GateChainGesture.java:55: warning: Not generating isActive(): A method with that name already exists
+      @Getter
+      ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\widget\MobileSilencerButton.java:42: error: extractWidgetRenderState(GuiGraphicsExtractor,int,int,float) in MobileSilencerButton cannot override extractWidgetRenderState(GuiGraphicsExtractor,int,int,float) in AbstractButton
+          protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+                         ^
+    overridden method is final
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\widget\MobileSilencerButton.java:54: error: cannot find symbol
+              this.renderString(guiGraphics, Minecraft.getInstance().font, 16777215 | Mth.ceil(this.alpha * 255.0F) << 24);
+                  ^
+    symbol: method renderString(GuiGraphicsExtractor,Font,int)
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\tooltip\ClientInlayTooltip.java:22: error: ClientInlayTooltip is not abstract and does not override abstract method getHeight(Font) in ClientTooltipComponent
+  public class ClientInlayTooltip implements ClientTooltipComponent {
+         ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\gui\widget\MobileSilencerButton.java:21: error: MobileSilencerButton is not abstract and does not override abstract method extractContents(GuiGraphicsExtractor,int,int,float) in AbstractButton
+  public class MobileSilencerButton extends Button {
+         ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\recipe\inlay\InlayPropertyIngredient.java:31: error: InlayPropertyIngredient is not abstract and does not override abstract method items() in ICustomIngredient
+  public record InlayPropertyIngredient(List<InlayProperty> properties) implements ICustomIngredient {
+         ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\entity\chute\AbstractChuteBlockEntity.java:53: error: incompatible types: incompatible parameter types in lambda expression
+                      resetCD |= ItemHandlerUtil.importFromTarget(getItemHandler(), 64, stack -> true, source);
+                                                                                        ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\GiantDogeAnvil.java:177: error: incompatible types: Level cannot be converted to ServerLevel
+              new AnvilEvent.GiantOnLand(level, pos, (FallingGiantAnvilEntity) fallingBlock, fallDistance));
+                                         ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\block\GiantDogeAnvil.java:181: error: incompatible types: Level cannot be converted to ServerLevel
+                  NeoForge.EVENT_BUS.post(new AnvilEvent.OnLand(level, pos1, fallingBlock, fallDistance));
+                                                                ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\data\BlockInlays.java:73: error: incompatible types: inference variable O has incompatible bounds
+              Identifier.STREAM_CODEC.map(BuiltInRegistries.BLOCK::get, BuiltInRegistries.BLOCK::getKey);
+                                         ^
+      upper bounds: Block,Object
+      lower bounds: Optional<Reference<Block>>
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+4 actionable tasks: 4 executed
+Configuration cache entry stored.
+    where O,V,B are type-variables:
+      O extends Object declared in method <O>map(Function<? super V,? extends O>,Function<? super O,? extends V>)
+      V extends Object declared in interface StreamCodec
+      B extends Object declared in interface StreamCodec
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\client\InlayIconDecorator.java:91: error: incompatible types: float cannot be converted to Matrix3x2f
+          graphics.pose().translate(0.0F, 0.0F, OVERLAY_Z);
+                                                ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\event\ClientEventHandler.java:140: error: incompatible types: int cannot be converted to MouseButtonEvent
+          if (!client.options.keyUse.matchesMouse(event.getButton())) return;
+                                                                 ^
+  Note: E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\AnvilCraftDogePlusJeiPlugin.java uses unchecked or unsafe operations.
+  Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\integration\jei\category\InlayRecipeCategory.java:179: error: cannot find symbol
+          this.arrowOutputFromBelow.draw(guiGraphics, 92, 29);
+              ^
+    symbol: variable arrowOutputFromBelow
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\event\ClientEventHandler.java:367: error: package GiantDogeAnvilRenderer does not exist
+          event.register(GiantDogeAnvilRenderer.LIGHT_MODEL.getKey(), GiantDogeAnvilRenderer.LIGHT_MODEL.getValue());
+                                               ^
+  E:\Projects\AnvilCraft-DogePlus\src\main\java\dev\anvilcraft\gtouming\doge_plus\event\ClientEventHandler.java:367: error: package GiantDogeAnvilRenderer does not exist
+          event.register(GiantDogeAnvilRenderer.LIGHT_MODEL.getKey(), GiantDogeAnvilRenderer.LIGHT_MODEL.getValue());
+                                                                                            ^
+  64 errors
+  72 warnings
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights.
+
+BUILD FAILED in 31s

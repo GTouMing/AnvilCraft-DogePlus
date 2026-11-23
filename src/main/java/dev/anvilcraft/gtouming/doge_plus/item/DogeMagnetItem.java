@@ -68,7 +68,7 @@ public class DogeMagnetItem extends Item {
         }
 
         // 3. 吸引附近物品/经验
-        return MagnetUtil.magnetizeItems(this, level, player, usedHand);
+        return MagnetUtil.magnetizeItems(level, player, usedHand);
     }
 
     // ==================== 右键实体 ====================
@@ -104,24 +104,18 @@ public class DogeMagnetItem extends Item {
     }
 
     @Override
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
-        if (level.isClientSide()) return;
-        if (!MagnetHandler.hasAnvil(stack)) return;
-        if (!(entity instanceof Player player)) return;
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
+        if (level.isClientSide()) return false;
+        if (!MagnetHandler.hasAnvil(stack)) return false;
+        if (!(entity instanceof Player player)) return false;
         Identifier anvilId = MagnetHandler.getAnvilId(stack);
-        if (anvilId == null) return;
+        if (anvilId == null) return false;
 
         FlyingAnvilEntity anvil = new FlyingAnvilEntity(level);
         anvil.init(player, anvilId);
         level.addFreshEntity(anvil);
         MagnetHandler.clearAnvilId(stack);
         player.getCooldowns().addCooldown(stack, 10);
-    }
-
-    // ==================== 其它 ====================
-
-    @Override
-    public boolean isValidRepairItem(ItemStack stack, ItemStack repairCandidate) {
-        return repairCandidate.is(ModItems.DOGE_STEEL_INGOT.get());
+        return true;
     }
 }

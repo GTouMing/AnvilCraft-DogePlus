@@ -8,17 +8,18 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.IItemDecorator;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
-import net.neoforged.neoforge.model.data.ModelData;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -170,9 +171,15 @@ public final class InlayIconDecorator implements IItemDecorator {
         if (material.isEmpty()) return FALLBACK_COLOR;
 
         Minecraft minecraft = Minecraft.getInstance();
-        BakedModel model = minecraft.getItemRenderer().getModel(
-                material, minecraft.level, minecraft.player, 0);
-        TextureAtlasSprite sprite = model.getParticleIcon(ModelData.EMPTY);
+        // 26.1 移除了 ItemRenderer#getModel：改为先用 ItemModelResolver 解析，
+        // 再从渲染状态里挑出粒子材质。
+        ItemModelResolver resolver = minecraft.getItemModelResolver();
+        ItemStackRenderState renderState = new ItemStackRenderState();
+        resolver.updateForTopItem(renderState, material, ItemDisplayContext.GUI,
+                minecraft.level, minecraft.player, 0);
+        var baked = renderState.pickParticleMaterial(net.minecraft.util.RandomSource.create());
+        if (baked == null) return FALLBACK_COLOR;
+        TextureAtlasSprite sprite = baked.sprite();
         int width = sprite.contents().width();
         int height = sprite.contents().height();
         if (width <= 0 || height <= 0) return FALLBACK_COLOR;

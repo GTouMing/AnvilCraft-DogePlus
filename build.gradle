@@ -52,5 +52,7 @@ idea {
 }
 
 lombok {
-    version = "1.18.34"
+    // JDK 25 需要 lombok >= 1.18.40（1.18.34 在 clean 构建时会因
+    // TypeTag.UNKNOWN 字段缺失抛 ExceptionInInitializerError）。
+    version = "1.18.44"
 }

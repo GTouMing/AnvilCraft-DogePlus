@@ -4,7 +4,6 @@ import com.mojang.math.Quadrant;
 import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import dev.anvilcraft.gtouming.doge_plus.block.InlayCarrierBlock;
 import dev.anvilcraft.gtouming.doge_plus.data.CarrierWire;
-import dev.anvilcraft.gtouming.doge_plus.mixin.SimpleBakedModelRenderTypeMixin;
 import dev.anvilcraft.lib.v2.registrum.providers.DataGenContext;
 import dev.anvilcraft.lib.v2.registrum.providers.generators.RegistrumBlockModelGenerator;
 import net.minecraft.client.data.models.BlockModelGenerators;
@@ -207,7 +206,7 @@ public final class InlayCarrierBlockStateGenerator {
      * <p>两者贴图不同、渲染层也不同（{@code cutout} / {@code translucent}），但几何位置完全重合，
      * 因此朝向与条件必须完全一致；面板传 {@code null} 表示该通道没有半透明部分。</p>
      *
-     * <p>Sodium 的 multipart 会对渲染类型并集逐层重复发射子模型。{@link SimpleBakedModelRenderTypeMixin}
+     * <p>Sodium 的 multipart 会对渲染类型并集逐层重复发射子模型。{@code SimpleBakedModelRenderTypeMixin}
      * 让 {@code SimpleBakedModel} 按 {@code renderType} 过滤，避免面板在 cutout 趟被画成不透明。</p>
      */
     private static void addWireParts(

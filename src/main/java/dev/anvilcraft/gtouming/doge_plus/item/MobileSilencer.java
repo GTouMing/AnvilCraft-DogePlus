@@ -4,16 +4,14 @@ import dev.anvilcraft.gtouming.doge_plus.init.ModCurios;
 import dev.anvilcraft.gtouming.doge_plus.init.ModDataComponentTypes;
 import dev.anvilcraft.gtouming.doge_plus.init.ModItems;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-public class MobileSilencer extends Item implements Equippable {
+public class MobileSilencer extends Item {
 
     public MobileSilencer(Properties properties) {
         super(properties);
@@ -33,10 +31,5 @@ public class MobileSilencer extends Item implements Equippable {
     }
     public static ItemStack findMobileSilencer(Player player) {
         return ModCurios.ICURIOS.findMobileSilencer(player);
-    }
-
-    @Override
-    public EquipmentSlot getEquipmentSlot() {
-        return EquipmentSlot.HEAD;
     }
 }

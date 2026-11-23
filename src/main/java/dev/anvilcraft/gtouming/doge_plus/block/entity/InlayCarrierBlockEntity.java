@@ -77,14 +77,13 @@ public class InlayCarrierBlockEntity extends BlockEntity implements IDiskCloneab
 
     // ==================== 磁盘复制 ====================
 
-    /**
-     * 把该坐标的镶嵌材料与各面编程（门种 / 设定值 / 物流量 / 过滤 / 信道）写入磁盘数据。
-     */
     @Override
-    public void storeDiskData(CompoundTag tag) {
+    public void storeDiskData(ValueOutput output) {
         if (this.level == null) return;
+        CompoundTag tag = new CompoundTag();
         BlockInlayManager.writeInlays(
                 tag, BlockInlayManager.get(this.level, this.worldPosition), this.level.registryAccess());
+        output.store(CompoundTag.CODEC, tag);
     }
 
     /**
@@ -94,8 +93,10 @@ public class InlayCarrierBlockEntity extends BlockEntity implements IDiskCloneab
      * 保证（只有同为逻辑载体 / 物流载体 / 普通载体的磁盘才会被套用）。</p>
      */
     @Override
-    public void applyDiskData(CompoundTag tag) {
+    public void applyDiskData(ValueInput input) {
         if (this.level == null) return;
+        CompoundTag tag = input.read(CompoundTag.CODEC).orElse(null);
+        if (tag == null) return;
         InlayCarrierBlock.replaceInlays(
                 this.level, this.worldPosition,
                 BlockInlayManager.readInlays(tag, this.level.registryAccess()));
