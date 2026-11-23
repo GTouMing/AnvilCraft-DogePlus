@@ -128,8 +128,11 @@ server/
 /src/main/resources/assets/.assets/
 /libs/
 
-# ±àÒëÈÕÖ¾
+# ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¾
 compile-en.txt
 compile-log.txt
 errs.txt
 errs-full.txt
+
+# æœ¬åœ°ç¼–è¯‘æ—¥å¿—
+compile-*.txt
