@@ -1,5 +1,7 @@
 package dev.anvilcraft.gtouming.doge_plus.data;
 
+import com.mojang.serialization.Codec;
+import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import dev.anvilcraft.gtouming.doge_plus.network.BlockInlaySyncPacket;
 import dev.anvilcraft.gtouming.doge_plus.recipe.inlay.InlayProperty;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
@@ -8,6 +10,7 @@ import it.unimi.dsi.fastutil.longs.LongIterator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -25,6 +28,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nullable;
@@ -46,8 +50,24 @@ public class BlockInlayManager extends SavedData {
 
     private static final String DATA_NAME = "doge_plus_inlaid_blocks";
 
-    private static final SavedData.Factory<BlockInlayManager> FACTORY =
-            new SavedData.Factory<>(BlockInlayManager::new, BlockInlayManager::load);
+    private static final Identifier DATA_ID = AnvilCraftDogePlus.of("doge_plus_inlaid_blocks");
+
+    /** 存档里的物品 / 方块都只引用静态注册表，用内置注册表构建的 provider 足够。 */
+    private static final HolderLookup.Provider REGISTRIES =
+            RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+
+    /**
+     * 26.1 的 SavedData 改为 Codec 驱动。
+     *
+     * <p>这里沿用原先的 NBT 结构：Codec 只是把 CompoundTag 原样透传给 {@link #load} / {@link #save}，
+     * 存档格式与 1.21.1 保持一致。</p>
+     */
+    private static final Codec<BlockInlayManager> CODEC = CompoundTag.CODEC.xmap(
+            tag -> BlockInlayManager.load(tag, REGISTRIES),
+            manager -> manager.save(new CompoundTag(), REGISTRIES));
+
+    private static final SavedDataType<BlockInlayManager> TYPE =
+            new SavedDataType<>(DATA_ID, BlockInlayManager::new, CODEC);
 
     /** 按 ServerLevel 对象身份缓存，避免热路径每次 new Factory + computeIfAbsent。 */
     private static final Map<ServerLevel, BlockInlayManager> CACHE = new IdentityHashMap<>();
@@ -60,7 +80,7 @@ public class BlockInlayManager extends SavedData {
         if (!(level instanceof ServerLevel server)) return null;
         BlockInlayManager cached = CACHE.get(server);
         if (cached != null) return cached;
-        BlockInlayManager manager = server.getDataStorage().computeIfAbsent(FACTORY, DATA_NAME);
+        BlockInlayManager manager = server.getDataStorage().computeIfAbsent(TYPE);
         CACHE.put(server, manager);
         return manager;
     }
@@ -125,7 +145,7 @@ public class BlockInlayManager extends SavedData {
     public static List<Map.Entry<BlockPos, BlockInlays>> purgeAndCollect(ServerLevel level, ChunkPos chunkPos) {
         BlockInlayManager manager = get(level);
         if (manager == null) return List.of();
-        long packedChunk = chunkPos.toLong();
+        long packedChunk = chunkPos.pack();
         List<Map.Entry<BlockPos, BlockInlays>> valid = new ArrayList<>();
         boolean changed = false;
         Iterator<Long2ObjectMap.Entry<BlockInlays>> it =
@@ -151,7 +171,7 @@ public class BlockInlayManager extends SavedData {
 
     /** 坐标打包值所在区块（避免为筛区块反复构造 BlockPos）。 */
     private static long chunkOf(long packedPos) {
-        return ChunkPos.asLong(BlockPos.getX(packedPos) >> 4, BlockPos.getZ(packedPos) >> 4);
+        return ChunkPos.pack(BlockPos.getX(packedPos) >> 4, BlockPos.getZ(packedPos) >> 4);
     }
 
     /** 清除坐标的镶嵌记录（幂等：无记录时无操作），并广播到客户端。 */
@@ -176,7 +196,7 @@ public class BlockInlayManager extends SavedData {
     public static void syncChunkToPlayer(ServerLevel level, ChunkPos chunkPos, ServerPlayer player) {
         BlockInlayManager manager = get(level);
         if (manager == null) return;
-        long packedChunk = chunkPos.toLong();
+        long packedChunk = chunkPos.pack();
         for (Long2ObjectMap.Entry<BlockInlays> entry : manager.INLAID_BLOCKS.long2ObjectEntrySet()) {
             long packed = entry.getLongKey();
             if (chunkOf(packed) == packedChunk) {
@@ -233,6 +253,18 @@ public class BlockInlayManager extends SavedData {
     }
 
 // ==================== 持久化 ====================
+
+    /** 26.1 移除了 ItemStack#save(Provider)，改为走 OPTIONAL_CODEC。 */
+    private static Tag saveStack(ItemStack stack, HolderLookup.Provider registries) {
+        return ItemStack.OPTIONAL_CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), stack)
+                .result().orElse(new CompoundTag());
+    }
+
+    /** 26.1 移除了 ItemStack.parseOptional，改为走 OPTIONAL_CODEC。 */
+    private static ItemStack loadStack(Tag tag, HolderLookup.Provider registries) {
+        return ItemStack.OPTIONAL_CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag)
+                .result().orElse(ItemStack.EMPTY);
+    }
 
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         ListTag list = new ListTag();
@@ -322,7 +354,7 @@ public class BlockInlayManager extends SavedData {
         for (Map.Entry<Direction, ItemStack> filterEntry : inlays.filters().entrySet()) {
             CompoundTag filterTag = new CompoundTag();
             filterTag.putString("dir", filterEntry.getKey().getName());
-            filterTag.put("item", filterEntry.getValue().save(registries));
+            filterTag.put("item", saveStack(filterEntry.getValue(), registries));
             filterList.add(filterTag);
         }
         tag.put("F", filterList);
@@ -332,7 +364,7 @@ public class BlockInlayManager extends SavedData {
         for (Map.Entry<Direction, RemoteChannel> channelEntry : inlays.channels().entrySet()) {
             CompoundTag channelTag = new CompoundTag();
             channelTag.putString("dir", channelEntry.getKey().getName());
-            channelTag.put("item", channelEntry.getValue().item().save(registries));
+            channelTag.put("item", saveStack(channelEntry.getValue().item(), registries));
             channelTag.putInt("number", channelEntry.getValue().number());
             channelList.add(channelTag);
         }
@@ -461,7 +493,7 @@ public class BlockInlayManager extends SavedData {
             CompoundTag filterTag = filterList.getCompoundOrEmpty(j);
             Direction dir = Direction.byName(filterTag.getStringOr("dir", ""));
             if (dir == null) continue;
-            ItemStack filter = ItemStack.parseOptional(registries, filterTag.getCompoundOrEmpty("item"));
+            ItemStack filter = loadStack(filterTag.getCompoundOrEmpty("item"), registries);
             if (!filter.isEmpty()) filters.put(dir, filter.copyWithCount(1));
         }
 
@@ -472,7 +504,7 @@ public class BlockInlayManager extends SavedData {
             CompoundTag channelTag = channelList.getCompoundOrEmpty(j);
             Direction dir = Direction.byName(channelTag.getStringOr("dir", ""));
             if (dir == null) continue;
-            ItemStack item = ItemStack.parseOptional(registries, channelTag.getCompoundOrEmpty("item"));
+            ItemStack item = loadStack(channelTag.getCompoundOrEmpty("item"), registries);
             RemoteChannel channel = new RemoteChannel(item, channelTag.getIntOr("number", 0)).normalized();
             if (!channel.isDefault()) channels.put(dir, channel);
         }

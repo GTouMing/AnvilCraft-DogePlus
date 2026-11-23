@@ -12,7 +12,10 @@ import dev.anvilcraft.gtouming.doge_plus.recipe.inlay_crafting.InlayOutput;
 import dev.dubhe.anvilcraft.init.item.ModItems;
 import dev.dubhe.anvilcraft.item.property.component.FilterContent;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,6 +33,23 @@ import org.jetbrains.annotations.Nullable;
 public final class RecipeFilterUtil {
 
     private RecipeFilterUtil() {
+    }
+
+    /**
+     * 26.1 的 RecipeManager 不再提供 getAllRecipesFor，改为取全部配方后按类型过滤。
+     */
+    @SuppressWarnings("unchecked")
+    private static <T extends Recipe<?>> java.util.List<RecipeHolder<T>> recipesOfType(
+            Level level, RecipeType<T> type) {
+        java.util.List<RecipeHolder<T>> result = new java.util.ArrayList<>();
+        // 客户端只有同步过来的配方子集；按类型全量查询只在服务端可用。
+        if (!(level.recipeAccess() instanceof RecipeManager manager)) return result;
+        for (RecipeHolder<?> holder : manager.getRecipes()) {
+            if (holder.value().getType() == type) {
+                result.add((RecipeHolder<T>) holder);
+            }
+        }
+        return result;
     }
 
     /** 是否为 AnvilCraft 的过滤器物品。 */
@@ -74,8 +94,7 @@ public final class RecipeFilterUtil {
     /** 该物品是否任意镶合配方的基材（数据包可定义未列入 material/base 的基材）。 */
     private static boolean isCraftingBase(ItemStack stack, @Nullable Level level) {
         if (level == null) return false;
-        for (RecipeHolder<InlayCraftingRecipe> holder : level.recipeAccess()
-                .getAllRecipesFor(ModRecipeTypes.INLAY_CRAFTING_TYPE.get())) {
+        for (RecipeHolder<InlayCraftingRecipe> holder : recipesOfType(level, ModRecipeTypes.INLAY_CRAFTING_TYPE.get())) {
             if (holder.value().getBaseItem() == stack.getItem()) return true;
         }
         return false;
@@ -96,8 +115,7 @@ public final class RecipeFilterUtil {
         if (filter.isEmpty() || isFilterItem(filter) || level == null) return remaining;
 
         int max = 0;
-        for (RecipeHolder<InlayCraftingRecipe> holder : level.recipeAccess()
-                .getAllRecipesFor(ModRecipeTypes.INLAY_CRAFTING_TYPE.get())) {
+        for (RecipeHolder<InlayCraftingRecipe> holder : recipesOfType(level, ModRecipeTypes.INLAY_CRAFTING_TYPE.get())) {
             InlayCraftingRecipe recipe = holder.value();
             if (!produces(recipe, filter)) continue;
             if (recipe.getBaseItem() != base.getItem()) continue;
@@ -138,8 +156,7 @@ public final class RecipeFilterUtil {
             return matchesAnyCraftingRecipeMaterial(base, stack, level);
         }
 
-        for (RecipeHolder<InlayCraftingRecipe> holder : level.recipeAccess()
-                .getAllRecipesFor(ModRecipeTypes.INLAY_CRAFTING_TYPE.get())) {
+        for (RecipeHolder<InlayCraftingRecipe> holder : recipesOfType(level, ModRecipeTypes.INLAY_CRAFTING_TYPE.get())) {
             InlayCraftingRecipe recipe = holder.value();
             if (!produces(recipe, filter)) continue;
             if (!base.isEmpty() && recipe.getBaseItem() != base.getItem()) continue;
@@ -171,8 +188,7 @@ public final class RecipeFilterUtil {
         if (isFilterItem(filter)) return FilterContent.filter(filter, stack, false);
         if (level == null || level.isClientSide()) return true;
 
-        for (RecipeHolder<InlayCraftingRecipe> holder : level.recipeAccess()
-                .getAllRecipesFor(ModRecipeTypes.INLAY_CRAFTING_TYPE.get())) {
+        for (RecipeHolder<InlayCraftingRecipe> holder : recipesOfType(level, ModRecipeTypes.INLAY_CRAFTING_TYPE.get())) {
             InlayCraftingRecipe recipe = holder.value();
             if (!produces(recipe, filter)) continue;
             if (materialIndex >= recipe.inlays().size()) continue;
@@ -183,8 +199,7 @@ public final class RecipeFilterUtil {
 
     /** 该物品是否出现在任意镶合配方的材料要求中（不限定基材）。 */
     private static boolean isAnyCraftingMaterial(ItemStack stack, Level level) {
-        for (RecipeHolder<InlayCraftingRecipe> holder : level.recipeAccess()
-                .getAllRecipesFor(ModRecipeTypes.INLAY_CRAFTING_TYPE.get())) {
+        for (RecipeHolder<InlayCraftingRecipe> holder : recipesOfType(level, ModRecipeTypes.INLAY_CRAFTING_TYPE.get())) {
             for (InlayMatcher matcher : holder.value().inlays()) {
                 if (matcher.testMaterial(stack)) return true;
             }
@@ -193,8 +208,7 @@ public final class RecipeFilterUtil {
     }
 
     private static boolean matchesAnyCraftingRecipeMaterial(ItemStack base, ItemStack stack, Level level) {
-        for (RecipeHolder<InlayCraftingRecipe> holder : level.recipeAccess()
-                .getAllRecipesFor(ModRecipeTypes.INLAY_CRAFTING_TYPE.get())) {
+        for (RecipeHolder<InlayCraftingRecipe> holder : recipesOfType(level, ModRecipeTypes.INLAY_CRAFTING_TYPE.get())) {
             InlayCraftingRecipe recipe = holder.value();
             if (recipe.getBaseItem() != base.getItem()) continue;
             for (InlayMatcher matcher : recipe.inlays()) {
@@ -218,8 +232,7 @@ public final class RecipeFilterUtil {
         if (level == null || level.isClientSide()) return true;
 
         boolean resolved = false;
-        for (RecipeHolder<InlayRecipe> holder : level.recipeAccess()
-                .getAllRecipesFor(ModRecipeTypes.INLAY_TYPE.get())) {
+        for (RecipeHolder<InlayRecipe> holder : recipesOfType(level, ModRecipeTypes.INLAY_TYPE.get())) {
             InlayRecipe recipe = holder.value();
             MaterialManager.BaseMaterial baseMaterial = recipe.getBaseMaterial();
             if (baseMaterial == null || !baseMaterial.ingredient().test(filterBase)) continue;
@@ -233,8 +246,7 @@ public final class RecipeFilterUtil {
     }
 
     private static boolean matchesRecipeProducing(ItemStack output, ItemStack stack, Level level) {
-        for (RecipeHolder<InlayCraftingRecipe> holder : level.recipeAccess()
-                .getAllRecipesFor(ModRecipeTypes.INLAY_CRAFTING_TYPE.get())) {
+        for (RecipeHolder<InlayCraftingRecipe> holder : recipesOfType(level, ModRecipeTypes.INLAY_CRAFTING_TYPE.get())) {
             InlayCraftingRecipe recipe = holder.value();
             // 重构后基材入槽时可能尚未镶满，只校验「配方基材物品」。
             if (produces(recipe, output) && recipe.getBaseItem() == stack.getItem()) return true;
@@ -261,13 +273,11 @@ public final class RecipeFilterUtil {
         for (InlayEntry entry : InlayUtil.getInlays(filter)) {
             if (!entry.isEmpty()) return true;
         }
-        for (RecipeHolder<InlayRecipe> holder : level.recipeAccess()
-                .getAllRecipesFor(ModRecipeTypes.INLAY_TYPE.get())) {
+        for (RecipeHolder<InlayRecipe> holder : recipesOfType(level, ModRecipeTypes.INLAY_TYPE.get())) {
             MaterialManager.BaseMaterial base = holder.value().getBaseMaterial();
             if (base != null && base.ingredient().test(filter)) return true;
         }
-        for (RecipeHolder<InlayCraftingRecipe> holder : level.recipeAccess()
-                .getAllRecipesFor(ModRecipeTypes.INLAY_CRAFTING_TYPE.get())) {
+        for (RecipeHolder<InlayCraftingRecipe> holder : recipesOfType(level, ModRecipeTypes.INLAY_CRAFTING_TYPE.get())) {
             if (filter.is(holder.value().getBaseItem())) return true;
         }
         return false;
@@ -276,8 +286,7 @@ public final class RecipeFilterUtil {
     /** 镶合台过滤是否可以设定：空（清除）/ 过滤器物品恒可；普通物品须是某条镶合配方的目标产物。 */
     public static boolean canSetCraftingTableFilter(ItemStack filter, Level level) {
         if (filter.isEmpty() || isFilterItem(filter)) return true;
-        for (RecipeHolder<InlayCraftingRecipe> holder : level.recipeAccess()
-                .getAllRecipesFor(ModRecipeTypes.INLAY_CRAFTING_TYPE.get())) {
+        for (RecipeHolder<InlayCraftingRecipe> holder : recipesOfType(level, ModRecipeTypes.INLAY_CRAFTING_TYPE.get())) {
             if (produces(holder.value(), filter)) return true;
         }
         return false;
