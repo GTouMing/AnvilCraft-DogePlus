@@ -5,20 +5,18 @@ import dev.anvilcraft.gtouming.doge_plus.init.ModEntities;
 import dev.anvilcraft.gtouming.doge_plus.transfer.ItemTransferNetworkManager;
 import dev.anvilcraft.lib.v2.util.Util;
 import dev.dubhe.anvilcraft.api.injection.entity.IItemEntityExtension;
-import dev.dubhe.anvilcraft.api.itemhandler.ItemHandlerUtil;
 import dev.dubhe.anvilcraft.block.workstation.FishTankBlock;
 import dev.dubhe.anvilcraft.block.LargeCauldronBlock;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtUtils;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
@@ -32,11 +30,15 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.piston.PistonMovingBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -106,106 +108,95 @@ public class DogeNodeEntity extends Entity {
     private record PendingCaptured(UUID uuid, ItemStack stack) {
     }
 
-    // ==================== IItemHandler 实现 ====================
+    // ==================== ResourceHandler 实现 ====================
 
     @Getter
-    private final IItemHandler itemHandler = new ItemStackHandler(MAX_CAPTURED) {
+    private final ResourceHandler<ItemResource> itemHandler = new ResourceHandler<>() {
         @Override
-        public ItemStack getStackInSlot(int slot) {
-            if (isSlotInvalid(slot)) return ItemStack.EMPTY;
-            if (slot >= capturedItems.size()) return ItemStack.EMPTY;
+        public int size() {
+            return MAX_CAPTURED;
+        }
 
+        @Override
+        public ItemResource getResource(int slot) {
+            if (isSlotInvalid(slot) || slot >= capturedItems.size()) return ItemResource.EMPTY;
             ItemEntity entity = capturedItems.get(slot);
-            if (isEntityInvalid(entity)) return ItemStack.EMPTY;
-
-            return entity.getItem().copy();
+            if (isEntityInvalid(entity)) return ItemResource.EMPTY;
+            return ItemResource.of(entity.getItem());
         }
 
         @Override
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            ItemStack remaining = stack.copy();
-            if (isSlotInvalid(slot)) return remaining;
-            if (isFull()) return remaining;
-
-            // 槽位未被占用 → 新建 ItemEntity
-            if (slot >= capturedItems.size()) {
-                if (simulate) return ItemStack.EMPTY;
-                ItemEntity entity = new ItemEntity(level(), position().x, position().y, position().z, remaining);
-                entity.setPos(position());
-                add(entity);
-                level().addFreshEntity(entity);
-                return ItemStack.EMPTY;
-            }
-
-            // 槽位已被占用 → 尝试合并
-            ItemEntity existing = capturedItems.get(slot);
-            if (isEntityInvalid(existing)) return remaining;
-
-            ItemStack existingStack = existing.getItem();
-            if (!ItemEntity.areMergable(existingStack, remaining)) return remaining;
-
-            int space = existingStack.getMaxStackSize() - existingStack.getCount();
-            if (space <= 0) return remaining;
-
-            int toInsert = Math.min(remaining.getCount(), space);
-            remaining.shrink(toInsert);
-
-            if (!simulate) {
-                existingStack.grow(toInsert);
-                existing.setItem(existingStack);
-            }
-
-            return remaining;
-        }
-
-        @Override
-        public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            if (isSlotInvalid(slot)) return ItemStack.EMPTY;
-            if (amount <= 0) return ItemStack.EMPTY;
-            if (slot >= capturedItems.size()) return ItemStack.EMPTY;
-
+        public long getAmountAsLong(int slot) {
+            if (isSlotInvalid(slot) || slot >= capturedItems.size()) return 0;
             ItemEntity entity = capturedItems.get(slot);
-            if (isEntityInvalid(entity)) return ItemStack.EMPTY;
-
-            ItemStack current = entity.getItem();
-            int extracted = Math.min(amount, current.getCount());
-            ItemStack result = current.copy();
-            result.setCount(extracted);
-
-            if (!simulate) {
-                current.shrink(extracted);
-                entity.setItem(current);
-            }
-
-            return result;
+            if (isEntityInvalid(entity)) return 0;
+            return entity.getItem().getCount();
         }
 
         @Override
-        public int getSlotLimit(int slot) {
+        public long getCapacityAsLong(int slot, ItemResource resource) {
             return MAX_STACK_SIZE;
         }
 
         @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
-            if (isSlotInvalid(slot)) return false;
-            if (stack.isEmpty()) return false;
-            if (isFull()) return false;
-
+        public boolean isValid(int slot, ItemResource resource) {
+            if (isSlotInvalid(slot) || resource.isEmpty() || isFull()) return false;
             // 槽位未被占用 → 有效
             if (slot >= capturedItems.size()) return true;
-
             // 槽位已被占用 → 检查是否可合并
             ItemEntity entity = capturedItems.get(slot);
             if (isEntityInvalid(entity)) return false;
-
             ItemStack existing = entity.getItem();
-            return ItemEntity.areMergable(existing, stack)
+            return ItemEntity.areMergable(existing, resource.toStack(1))
                     && existing.getCount() < existing.getMaxStackSize();
         }
 
         @Override
-        public int getSlots() {
-            return MAX_CAPTURED;
+        public int insert(int slot, ItemResource resource, int amount, TransactionContext transaction) {
+            if (isSlotInvalid(slot) || resource.isEmpty() || amount <= 0) return 0;
+            if (isFull()) return 0;
+
+            ItemStack remaining = resource.toStack(amount);
+
+            // 槽位未被占用 → 新建 ItemEntity
+            if (slot >= capturedItems.size()) {
+                ItemEntity entity = new ItemEntity(level(), position().x, position().y, position().z, remaining);
+                entity.setPos(position());
+                add(entity);
+                level().addFreshEntity(entity);
+                return amount;
+            }
+
+            // 槽位已被占用 → 尝试合并
+            ItemEntity existing = capturedItems.get(slot);
+            if (isEntityInvalid(existing)) return 0;
+            ItemStack existingStack = existing.getItem();
+            if (!ItemEntity.areMergable(existingStack, remaining)) return 0;
+
+            int space = existingStack.getMaxStackSize() - existingStack.getCount();
+            if (space <= 0) return 0;
+            int toInsert = Math.min(amount, space);
+
+            ItemStack merged = existingStack.copy();
+            merged.grow(toInsert);
+            existing.setItem(merged);
+            return toInsert;
+        }
+
+        @Override
+        public int extract(int slot, ItemResource resource, int amount, TransactionContext transaction) {
+            if (isSlotInvalid(slot) || amount <= 0) return 0;
+            if (slot >= capturedItems.size()) return 0;
+            ItemEntity entity = capturedItems.get(slot);
+            if (isEntityInvalid(entity)) return 0;
+
+            ItemStack current = entity.getItem();
+            if (!resource.matches(current)) return 0;
+            int extracted = Math.min(amount, current.getCount());
+            ItemStack updated = current.copy();
+            updated.shrink(extracted);
+            entity.setItem(updated);
+            return extracted;
         }
     };
 
@@ -237,56 +228,51 @@ public class DogeNodeEntity extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        this.blockPos = NbtUtils.readBlockPos(compoundTag, "BlockPos").orElse(BlockPos.ZERO);
-        this.blockState = NbtUtils.readBlockState(
-                this.level().holderLookup(Registries.BLOCK), compoundTag.getCompoundOrEmpty("BlockState"));
+    protected void readAdditionalSaveData(ValueInput input) {
+        this.blockPos = input.read("BlockPos", BlockPos.CODEC).orElse(BlockPos.ZERO);
+        this.blockState = input.read("BlockState", BlockState.CODEC)
+                .orElse(Blocks.AIR.defaultBlockState());
         this.getEntityData().set(DATA_BLOCK_POS, this.blockPos);
         this.getEntityData().set(DATA_BLOCK_STATE, this.blockState);
         if (this.level().isClientSide()) return;
 
         this.pendingCaptured.clear();
         this.pendingCapturedTicks = 0;
-        ListTag captured = compoundTag.getListOrEmpty("CapturedItems");
-        for (int i = 0; i < captured.size(); i++) {
-            CompoundTag entry = captured.getCompoundOrEmpty(i);
-            Tag uuidTag = entry.get("UUID");
-            if (uuidTag == null) continue;
-            ItemStack stack = ItemStack.parseOptional(this.registryAccess(), entry.getCompoundOrEmpty("Item"));
+        for (ValueInput entry : input.childrenListOrEmpty("CapturedItems")) {
+            UUID uuid = entry.read("UUID", UUIDUtil.CODEC).orElse(null);
+            if (uuid == null) continue;
+            ItemStack stack = entry.read("Item", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
             if (stack.isEmpty()) continue;
-            this.pendingCaptured.add(new PendingCaptured(NbtUtils.loadUUID(uuidTag), stack));
+            this.pendingCaptured.add(new PendingCaptured(uuid, stack));
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        compoundTag.put("BlockPos", NbtUtils.writeBlockPos(this.blockPos));
-        compoundTag.put("BlockState", NbtUtils.writeBlockState(this.blockState));
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.store("BlockPos", BlockPos.CODEC, this.blockPos);
+        output.store("BlockState", BlockState.CODEC, this.blockState);
 
-        ListTag captured = new ListTag();
+        ValueOutput.ValueOutputList captured = output.childrenList("CapturedItems");
         Set<UUID> saved = new HashSet<>();
         for (ItemEntity item : this.capturedItems) {
             if (item.isRemoved() || item.getItem().isEmpty() || !saved.add(item.getUUID())) continue;
-            captured.add(this.writeCaptured(item.getUUID(), item.getItem()));
+            this.writeCaptured(captured.addChild(), item.getUUID(), item.getItem());
         }
         for (PendingCaptured pending : this.pendingCaptured) {
             if (pending.stack().isEmpty() || !saved.add(pending.uuid())) continue;
-            captured.add(this.writeCaptured(pending.uuid(), pending.stack()));
+            this.writeCaptured(captured.addChild(), pending.uuid(), pending.stack());
         }
-        compoundTag.put("CapturedItems", captured);
     }
 
-    private CompoundTag writeCaptured(UUID uuid, ItemStack stack) {
-        CompoundTag entry = new CompoundTag();
-        entry.put("UUID", NbtUtils.createUUID(uuid));
-        entry.put("Item", stack.saveOptional(this.registryAccess()));
-        return entry;
+    private void writeCaptured(ValueOutput output, UUID uuid, ItemStack stack) {
+        output.store("UUID", UUIDUtil.CODEC, uuid);
+        output.store("Item", ItemStack.OPTIONAL_CODEC, stack);
     }
 
     @Override
-    protected AABB makeBoundingBox() {
+    protected AABB makeBoundingBox(Vec3 position) {
         // 节点本体为 1/16 格小方块
-        return EntityDimensions.scalable(1 / 16F, 1 / 16F).makeBoundingBox(this.position());
+        return EntityDimensions.scalable(1 / 16F, 1 / 16F).makeBoundingBox(position);
     }
 
     @Override
@@ -302,6 +288,12 @@ public class DogeNodeEntity extends Entity {
     @Override
     public PushReaction getPistonPushReaction() {
         return PushReaction.IGNORE;
+    }
+
+    /** 节点不可被伤害：26.1 把服务端伤害入口提为抽象方法。 */
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        return false;
     }
 
     // ==================== tick ====================
@@ -505,7 +497,7 @@ public class DogeNodeEntity extends Entity {
     private void captureNearby(AABB box) {
         // 节点位于鱼缸 / 大型炼药锅等物品容器内部时，优先把物品放行给容器；
         // 容器装不下（已满）才继续捕获。容器自身的 entityInside 会完成入料。
-        IItemHandler container = this.supportContainer();
+        ResourceHandler<ItemResource> container = this.supportContainer();
         for (ItemEntity entity : level().getEntitiesOfClass(ItemEntity.class, box)) {
             if (capturedItems.contains(entity)) continue;
 
@@ -514,7 +506,8 @@ public class DogeNodeEntity extends Entity {
 
             if (container != null
                     && entity.blockPosition().equals(this.blockPos)
-                    && ItemHandlerUtil.insertItem(container, stack.copy(), true).getCount() < stack.getCount()) {
+                    && ItemUtil.insertItemReturnRemaining(container, stack.copy(), true, null)
+                            .getCount() < stack.getCount()) {
                 continue;
             }
 
@@ -556,11 +549,11 @@ public class DogeNodeEntity extends Entity {
      * 放行给容器；从上方（UP）查询能力才能拿到可注入的输入槽（大型炼药锅底部是只读输出面）。</p>
      */
     @Nullable
-    private IItemHandler supportContainer() {
+    private ResourceHandler<ItemResource> supportContainer() {
         if (this.level().isClientSide()) return null;
         Block block = this.level().getBlockState(this.blockPos).getBlock();
         if (!(block instanceof FishTankBlock) && !(block instanceof LargeCauldronBlock)) return null;
-        return this.level().getCapability(Capabilities.ItemHandler.BLOCK, this.blockPos, Direction.UP);
+        return this.level().getCapability(Capabilities.Item.BLOCK, this.blockPos, Direction.UP);
     }
 
     private Vec3 above() {
