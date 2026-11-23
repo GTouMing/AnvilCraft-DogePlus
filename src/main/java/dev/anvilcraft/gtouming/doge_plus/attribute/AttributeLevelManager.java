@@ -1,6 +1,11 @@
 package dev.anvilcraft.gtouming.doge_plus.attribute;
 
+import com.mojang.serialization.Codec;
+import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -9,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 
 import javax.annotation.Nullable;
 import java.util.EnumSet;
@@ -37,24 +43,34 @@ public class AttributeLevelManager extends SavedData {
     /** 实体 UUID → (属性键 → 计数)。 */
     private final Map<UUID, Map<Identifier, Entry>> LEVELS = new HashMap<>();
 
+    /** 存档里的数据只引用静态注册表，用内置注册表构建的 provider 足够。 */
+    private static final HolderLookup.Provider REGISTRIES =
+            RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+
+    /** 26.1 的 SavedData 改为 Codec 驱动；沿用原 NBT 结构，存档格式不变。 */
+    private static final Codec<AttributeLevelManager> CODEC = CompoundTag.CODEC.xmap(
+            tag -> AttributeLevelManager.load(tag, REGISTRIES),
+            data -> data.save(new CompoundTag(), REGISTRIES));
+
+    private static final SavedDataType<AttributeLevelManager> TYPE =
+            new SavedDataType<>(AnvilCraftDogePlus.of("doge_plus_attribute_levels"),
+                    AttributeLevelManager::new, CODEC);
+
     @Nullable
     public static AttributeLevelManager get(Level level) {
         if (level instanceof ServerLevel server) {
-            return server.getDataStorage().computeIfAbsent(
-                    new SavedData.Factory<>(AttributeLevelManager::new, AttributeLevelManager::load),
-                    DATA_NAME);
+            return server.getDataStorage().computeIfAbsent(TYPE);
         }
         return null;
     }
 
     // ==================== 持久化 ====================
 
-    @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider provider) {
         ListTag entityList = new ListTag();
         for (Map.Entry<UUID, Map<Identifier, Entry>> entityEntry : LEVELS.entrySet()) {
             CompoundTag entityTag = new CompoundTag();
-            entityTag.putUUID("uuid", entityEntry.getKey());
+            entityTag.store("uuid", UUIDUtil.CODEC, entityEntry.getKey());
 
             ListTag entryList = new ListTag();
             for (Map.Entry<Identifier, Entry> e : entityEntry.getValue().entrySet()) {
@@ -83,7 +99,8 @@ public class AttributeLevelManager extends SavedData {
         ListTag entityList = tag.getListOrEmpty("entities");
         for (int i = 0; i < entityList.size(); i++) {
             CompoundTag entityTag = entityList.getCompoundOrEmpty(i);
-            UUID uuid = entityTag.getUUID("uuid");
+            UUID uuid = entityTag.read("uuid", UUIDUtil.CODEC).orElse(null);
+            if (uuid == null) continue;
 
             Map<Identifier, Entry> entries = new HashMap<>();
             ListTag entryList = entityTag.getListOrEmpty("entries");

@@ -1,15 +1,20 @@
 package dev.anvilcraft.gtouming.doge_plus.logic;
 
+import com.mojang.serialization.Codec;
+import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 
 import javax.annotation.Nullable;
 import java.util.IdentityHashMap;
@@ -27,8 +32,18 @@ public class LogicGateStateData extends SavedData {
     private static final String DATA_NAME = "doge_plus_logic_gate_state";
     private static final int DIRECTIONS = Direction.values().length;
 
-    private static final Factory<LogicGateStateData> FACTORY =
-            new Factory<>(LogicGateStateData::new, LogicGateStateData::load);
+    /** 存档里的数据只引用静态注册表，用内置注册表构建的 provider 足够。 */
+    private static final HolderLookup.Provider REGISTRIES =
+            RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+
+    /** 26.1 的 SavedData 改为 Codec 驱动；沿用原 NBT 结构，存档格式不变。 */
+    private static final Codec<LogicGateStateData> CODEC = CompoundTag.CODEC.xmap(
+            tag -> LogicGateStateData.load(tag, REGISTRIES),
+            data -> data.save(new CompoundTag(), REGISTRIES));
+
+    private static final SavedDataType<LogicGateStateData> TYPE =
+            new SavedDataType<>(AnvilCraftDogePlus.of("doge_plus_logic_gate_state"),
+                    LogicGateStateData::new, CODEC);
 
     /** 按 ServerLevel 对象身份缓存，避免热路径每次 new Factory + computeIfAbsent。 */
     private static final Map<ServerLevel, LogicGateStateData> CACHE = new IdentityHashMap<>();
@@ -46,7 +61,7 @@ public class LogicGateStateData extends SavedData {
         if (!(level instanceof ServerLevel server)) return null;
         LogicGateStateData cached = CACHE.get(server);
         if (cached != null) return cached;
-        LogicGateStateData data = server.getDataStorage().computeIfAbsent(FACTORY, DATA_NAME);
+        LogicGateStateData data = server.getDataStorage().computeIfAbsent(TYPE);
         CACHE.put(server, data);
         return data;
     }
@@ -130,7 +145,6 @@ public class LogicGateStateData extends SavedData {
 
     // ==================== 持久化 ====================
 
-    @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         ListTag list = new ListTag();
         for (Long2ObjectOpenHashMap.Entry<int[]> entry : states.long2ObjectEntrySet()) {
@@ -148,7 +162,7 @@ public class LogicGateStateData extends SavedData {
         ListTag list = tag.getListOrEmpty("States");
         for (int i = 0; i < list.size(); i++) {
             CompoundTag entry = list.getCompoundOrEmpty(i);
-            int[] values = entry.getIntArray("S");
+            int[] values = entry.getIntArray("S").orElse(new int[0]);
             if (values.length == DIRECTIONS) {
                 data.states.put(entry.getLongOr("P", 0L), values.clone());
             }

@@ -109,7 +109,7 @@ final class Network {
         // 计算区块归属
         for (LongIterator it = nodes.keySet().iterator(); it.hasNext();) {
             long pos = it.nextLong();
-            chunks.add(ChunkPos.asLong(BlockPos.getX(pos) >> 4, BlockPos.getZ(pos) >> 4));
+            chunks.add(ChunkPos.pack(BlockPos.getX(pos) >> 4, BlockPos.getZ(pos) >> 4));
         }
     }
 

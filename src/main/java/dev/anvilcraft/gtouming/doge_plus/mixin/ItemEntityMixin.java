@@ -110,9 +110,13 @@ public abstract class ItemEntityMixin extends Entity implements ICaptured {
     )
     private void doge_plus$redirectMove(ItemEntity itemEntity, MoverType moverType, Vec3 vec3) {
         if (!doge_plus$isCaptured()) itemEntity.move(moverType, vec3);
-        //move方法中热方块点燃原油锅的必要检测
-        if (!this.isRemoved()) this.tryCheckInsideBlocks();
+        // 26.1 用 applyEffectsFromBlocks 取代 tryCheckInsideBlocks：
+        // move 之后让物品重新触发所处方块的内部效果（热方块点燃原油锅等）。
+        if (!this.isRemoved()) this.applyEffectsFromBlocks();
     }
+
+    @Shadow
+    protected abstract void applyEffectsFromBlocks();
 
     @Inject(method = "tick", at = @At(value = "HEAD"))
     private void onTickRemove(CallbackInfo ci) {
@@ -291,7 +295,7 @@ public abstract class ItemEntityMixin extends Entity implements ICaptured {
         ItemStack stack = this.getItem();
         if (stack.isEmpty() || !InlayUtil.hasProperty(stack, InlayProperty.ETERNAL)) return;
         this.lifespan = Integer.MAX_VALUE;
-        if (this.getY() < this.level().getMinBuildHeight() + 5) {
+        if (this.getY() < this.level().getMinY() + 5) {
             this.addDeltaMovement(new Vec3(0.0, 0.05, 0.0));
         }
     }

@@ -895,7 +895,7 @@ final class LevelNetworks {
             long pos = it.nextLong();
             byGate.put(pos, network);
 
-            long chunkPos = ChunkPos.asLong(BlockPos.getX(pos) >> 4, BlockPos.getZ(pos) >> 4);
+            long chunkPos = ChunkPos.pack(BlockPos.getX(pos) >> 4, BlockPos.getZ(pos) >> 4);
             byChunk.computeIfAbsent(chunkPos, k -> new ObjectOpenHashSet<>()).add(network);
 
             // 只有 BFS 时判出带远程面的节点才需要登记信道；绝大多数节点不必再读一遍方块 / 镶嵌数据。
@@ -1629,7 +1629,7 @@ final class LevelNetworks {
         int centerZ = ChunkPos.getZ(chunkPos);
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
-                ObjectOpenHashSet<Network> networks = byChunk.get(ChunkPos.asLong(centerX + dx, centerZ + dz));
+                ObjectOpenHashSet<Network> networks = byChunk.get(ChunkPos.pack(centerX + dx, centerZ + dz));
                 if (networks == null) continue;
                 for (Network network : networks) {
                     if (network.valid && !network.overflow) markSignalDirty(network);
@@ -1639,7 +1639,7 @@ final class LevelNetworks {
     }
 
     private static long chunkOf(long packedPos) {
-        return ChunkPos.asLong(BlockPos.getX(packedPos) >> 4, BlockPos.getZ(packedPos) >> 4);
+        return ChunkPos.pack(BlockPos.getX(packedPos) >> 4, BlockPos.getZ(packedPos) >> 4);
     }
 
     private static long offsetPacked(long packedPos, Direction dir) {

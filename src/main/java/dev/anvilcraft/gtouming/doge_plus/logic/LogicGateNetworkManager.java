@@ -239,7 +239,7 @@ public final class LogicGateNetworkManager {
             }
         }
         // 未加载期间按 0 处理的外部输入，区块加载后要让相邻已建网络重新采样（只标脏，下一 tick 结算）。
-        state.markNetworksAroundChunkDirty(chunkPos.toLong());
+        state.markNetworksAroundChunkDirty(chunkPos.pack());
     }
 
     /** 该记录是否至少有一个非 NONE 的面（逻辑门 / 远程面）。 */
