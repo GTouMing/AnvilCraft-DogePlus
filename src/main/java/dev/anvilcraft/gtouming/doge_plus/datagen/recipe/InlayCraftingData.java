@@ -11,7 +11,7 @@ import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.item.ModItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -109,10 +109,10 @@ public record InlayCraftingData(
 
     /** 原版「可纹饰装备」物品标签。 */
     private static final TagKey<Item> TRIM_ARMOR =
-            TagKey.create(Registries.ITEM, ResourceLocation.withDefaultNamespace("trimmable_armor"));
+            TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("trimmable_armor"));
     /** 原版「纹饰材料」物品标签。 */
     private static final TagKey<Item> TRIM_MATERIAL =
-            TagKey.create(Registries.ITEM, ResourceLocation.withDefaultNamespace("trim_materials"));
+            TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("trim_materials"));
 
     /** 原版锻造：钻石装备 → 对应下界合金装备（钻石物品在前）。 */
     private static final List<Item[]> NETHERITE_UPGRADES = List.of(
@@ -322,7 +322,7 @@ public record InlayCraftingData(
     }
 
     private static Item item(String id) {
-        return BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+        return BuiltInRegistries.ITEM.get(Identifier.parse(id));
     }
 
     private static String itemName(Item item) {

@@ -43,7 +43,7 @@ public abstract class BlockItemMixin {
             BlockPlaceContext context, BlockState state, CallbackInfoReturnable<Boolean> cir) {
         if (!cir.getReturnValue()) return;
         Level level = context.getLevel();
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
         List<InlayEntry> inlays = InlayUtil.getInlays(context.getItemInHand());
         if (inlays.isEmpty()) return;
         BlockPos mainPos = context.getClickedPos();

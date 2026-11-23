@@ -2,7 +2,7 @@ package dev.anvilcraft.gtouming.doge_plus.api.sound;
 
 import dev.anvilcraft.gtouming.doge_plus.init.ModItems;
 import dev.anvilcraft.gtouming.doge_plus.item.MobileSilencer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -35,7 +35,7 @@ public class DogePlusSoundHelper {
      * @param sound 声音 id
      * @param pos   声源位置
      */
-    public boolean shouldMute(Level level, ResourceLocation sound, Vec3 pos) {
+    public boolean shouldMute(Level level, Identifier sound, Vec3 pos) {
         if (level == null || sound == null || pos == null) return false;
         for (Player player : level.players()) {
             if (player.isRemoved() || !player.isAlive()) continue;

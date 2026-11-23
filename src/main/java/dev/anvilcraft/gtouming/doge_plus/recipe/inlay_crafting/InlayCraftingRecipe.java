@@ -12,7 +12,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
@@ -62,7 +62,7 @@ import java.util.Optional;
  * @param kind    类别（只决定界面分类与数据包目录）
  */
 public record InlayCraftingRecipe(
-        ResourceLocation base,
+        Identifier base,
         List<InlayMatcher> inlays,
         List<InlayOutput> results,
         Kind kind
@@ -286,58 +286,50 @@ public record InlayCraftingRecipe(
 
     // ==================== 序列化 ====================
 
-    public static class Serializer implements RecipeSerializer<InlayCraftingRecipe> {
+    public static final MapCodec<InlayCraftingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            Identifier.CODEC.fieldOf("base").forGetter(InlayCraftingRecipe::base),
+            InlayMatcher.CODEC.listOf().fieldOf("inlays").forGetter(InlayCraftingRecipe::inlays),
+            InlayOutput.CODEC.listOf().fieldOf("results").forGetter(InlayCraftingRecipe::results),
+            Kind.CODEC.optionalFieldOf("kind", Kind.CRAFTING).forGetter(InlayCraftingRecipe::kind)
+    ).apply(instance, InlayCraftingRecipe::new));
 
-        public static final MapCodec<InlayCraftingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("base").forGetter(InlayCraftingRecipe::base),
-                InlayMatcher.CODEC.listOf().fieldOf("inlays").forGetter(InlayCraftingRecipe::inlays),
-                InlayOutput.CODEC.listOf().fieldOf("results").forGetter(InlayCraftingRecipe::results),
-                Kind.CODEC.optionalFieldOf("kind", Kind.CRAFTING).forGetter(InlayCraftingRecipe::kind)
-        ).apply(instance, InlayCraftingRecipe::new));
+    public static final StreamCodec<RegistryFriendlyByteBuf, InlayCraftingRecipe> STREAM_CODEC =
+            StreamCodec.of(InlayCraftingRecipe::toNetwork, InlayCraftingRecipe::fromNetwork);
 
-        public static final StreamCodec<RegistryFriendlyByteBuf, InlayCraftingRecipe> STREAM_CODEC =
-                StreamCodec.of(Serializer::toNetwork, Serializer::fromNetwork);
-
-        private static void toNetwork(RegistryFriendlyByteBuf buffer, InlayCraftingRecipe recipe) {
-            ResourceLocation.STREAM_CODEC.encode(buffer, recipe.base());
-            buffer.writeVarInt(recipe.inlays().size());
-            for (InlayMatcher matcher : recipe.inlays()) {
-                InlayMatcher.STREAM_CODEC.encode(buffer, matcher);
-            }
-            buffer.writeVarInt(recipe.results().size());
-            for (InlayOutput output : recipe.results()) {
-                InlayOutput.STREAM_CODEC.encode(buffer, output);
-            }
-            buffer.writeUtf(recipe.kind().getSerializedName());
+    private static void toNetwork(RegistryFriendlyByteBuf buffer, InlayCraftingRecipe recipe) {
+        Identifier.STREAM_CODEC.encode(buffer, recipe.base());
+        buffer.writeVarInt(recipe.inlays().size());
+        for (InlayMatcher matcher : recipe.inlays()) {
+            InlayMatcher.STREAM_CODEC.encode(buffer, matcher);
         }
-
-        private static InlayCraftingRecipe fromNetwork(RegistryFriendlyByteBuf buffer) {
-            ResourceLocation base = ResourceLocation.STREAM_CODEC.decode(buffer);
-            int inlayCount = buffer.readVarInt();
-            List<InlayMatcher> inlays = new ArrayList<>(inlayCount);
-            for (int i = 0; i < inlayCount; i++) {
-                inlays.add(InlayMatcher.STREAM_CODEC.decode(buffer));
-            }
-            int resultCount = buffer.readVarInt();
-            List<InlayOutput> results = new ArrayList<>(resultCount);
-            for (int i = 0; i < resultCount; i++) {
-                results.add(InlayOutput.STREAM_CODEC.decode(buffer));
-            }
-            Kind kind = switch (buffer.readUtf()) {
-                case "smithing" -> Kind.SMITHING;
-                default -> Kind.CRAFTING;
-            };
-            return new InlayCraftingRecipe(base, inlays, results, kind);
+        buffer.writeVarInt(recipe.results().size());
+        for (InlayOutput output : recipe.results()) {
+            InlayOutput.STREAM_CODEC.encode(buffer, output);
         }
+        buffer.writeUtf(recipe.kind().getSerializedName());
+    }
 
-        @Override
-        public MapCodec<InlayCraftingRecipe> codec() {
-            return CODEC;
+    private static InlayCraftingRecipe fromNetwork(RegistryFriendlyByteBuf buffer) {
+        Identifier base = Identifier.STREAM_CODEC.decode(buffer);
+        int inlayCount = buffer.readVarInt();
+        List<InlayMatcher> inlays = new ArrayList<>(inlayCount);
+        for (int i = 0; i < inlayCount; i++) {
+            inlays.add(InlayMatcher.STREAM_CODEC.decode(buffer));
         }
+        int resultCount = buffer.readVarInt();
+        List<InlayOutput> results = new ArrayList<>(resultCount);
+        for (int i = 0; i < resultCount; i++) {
+            results.add(InlayOutput.STREAM_CODEC.decode(buffer));
+        }
+        Kind kind = switch (buffer.readUtf()) {
+            case "smithing" -> Kind.SMITHING;
+            default -> Kind.CRAFTING;
+        };
+        return new InlayCraftingRecipe(base, inlays, results, kind);
+    }
 
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, InlayCraftingRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
+    /** 26.1 起 {@code RecipeSerializer} 是 record(MapCodec, StreamCodec)，不再需要实现类。 */
+    public static RecipeSerializer<InlayCraftingRecipe> serializer() {
+        return new RecipeSerializer<>(CODEC, STREAM_CODEC);
     }
 }

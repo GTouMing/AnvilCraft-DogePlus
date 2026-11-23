@@ -4,9 +4,9 @@ import dev.anvilcraft.gtouming.doge_plus.api.tooltip.InlayTooltipComponent;
 import dev.anvilcraft.gtouming.doge_plus.data.InlayEntry;
 import dev.anvilcraft.gtouming.doge_plus.recipe.inlay.InlayProperty;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -27,7 +27,7 @@ public class ClientInlayTooltip implements ClientTooltipComponent {
     /** 最多绘制的镶孔数（6 列 × 4 行）；超出部分不绘制，由调用方以文字说明。 */
     public static final int MAX_VISIBLE_SOCKETS = COLUMNS * 4;
     /** 原版槽位贴图（18×18，与 {@link #SLOT_SIZE} 一一对应）。 */
-    private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
+    private static final Identifier SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot");
 
     private final List<ItemStack> materialStacks;
     private final int sockets;
@@ -57,7 +57,7 @@ public class ClientInlayTooltip implements ClientTooltipComponent {
     }
 
     @Override
-    public void renderImage(Font font, int x, int y, GuiGraphics guiGraphics) {
+    public void renderImage(Font font, int x, int y, GuiGraphicsExtractor guiGraphics) {
         for (int i = 0; i < this.visible(); i++) {
             int slotX = x + (i % COLUMNS) * SLOT_SIZE;
             int slotY = y + (i / COLUMNS) * SLOT_SIZE;

@@ -24,7 +24,7 @@ public class DogeNodeEvent {
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (event.getHand() != InteractionHand.MAIN_HAND) return;
         Level level = event.getLevel();
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             event.setCancellationResult(InteractionResult.CONSUME);
             return;
         }

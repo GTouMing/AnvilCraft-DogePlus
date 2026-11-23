@@ -9,7 +9,7 @@ import dev.anvilcraft.gtouming.doge_plus.data.FaceMode;
 import dev.anvilcraft.gtouming.doge_plus.util.LogisticsFilterMatcher;
 import dev.dubhe.anvilcraft.api.itemhandler.ItemHandlerUtil;
 import dev.dubhe.anvilcraft.init.item.ModItems;
-import dev.dubhe.anvilcraft.item.FilterItem;
+import dev.dubhe.anvilcraft.item.property.component.FilterContent;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -732,7 +732,7 @@ final class LevelTransferNetworks {
      * 非轮询入口，避免搬运触发轮询副作用。个别容器（如储物抽屉）的模拟与实际容量可能不一致，故实际
      * 塞不下的余量回灌源容器，不静默丢弃。</p>
      *
-     * <p>过滤判定交给 {@link FilterItem#filter}，因此普通物品、内嵌 {@code FilterContent} 的前置过滤器
+     * <p>过滤判定交给 {@link FilterContent#filter}，因此普通物品、内嵌 {@code FilterContent} 的前置过滤器
      * 物品都成立；每一叠单独判定（不同槽位可以是不同物品）。</p>
      *
      * @return 是否真的搬动了物品

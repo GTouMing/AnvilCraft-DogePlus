@@ -1,6 +1,6 @@
 package dev.anvilcraft.gtouming.doge_plus.block.entity;
 
-import dev.dubhe.anvilcraft.api.itemhandler.IItemHandlerHolder;
+import dev.dubhe.anvilcraft.api.itemhandler.IItemResourceHandlerHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
@@ -32,7 +32,7 @@ import java.util.Arrays;
  * 顶部掉落物收集、产物掉落、音效粒子与 NBT 持久化。具体槽位规则与加工流程由子类实现。</p>
  */
 public abstract class AbstractProcessingTableBlockEntity extends BlockEntity
-        implements IItemHandlerHolder, RecipeFilterHost, AnvilStrikeProcessor {
+        implements IItemResourceHandlerHolder, RecipeFilterHost, AnvilStrikeProcessor {
 
     protected final ItemStack[] slots;
     protected ItemStack recipeFilter = ItemStack.EMPTY;
@@ -220,7 +220,7 @@ public abstract class AbstractProcessingTableBlockEntity extends BlockEntity
 
     protected void syncToClient() {
         setChanged();
-        if (level == null || level.isClientSide) return;
+        if (level == null || level.isClientSide()) return;
         level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
     }
 
@@ -239,7 +239,7 @@ public abstract class AbstractProcessingTableBlockEntity extends BlockEntity
     // ==================== Tick：收集投入的物品 ====================
 
     public final void tick() {
-        if (level == null || level.isClientSide) return;
+        if (level == null || level.isClientSide()) return;
 
         boolean changed = false;
         // 仅收集投进顶部凹槽内（水平 2..14/16、高度 10..16 像素）的掉落物；
@@ -286,7 +286,7 @@ public abstract class AbstractProcessingTableBlockEntity extends BlockEntity
 
     /** 在台体正下方生成 count 份掉落物；超出单堆上限时按堆叠上限分堆。 */
     protected void dropItem(ItemStack stack, int count) {
-        if (level == null || level.isClientSide || stack.isEmpty() || count <= 0) return;
+        if (level == null || level.isClientSide() || stack.isEmpty() || count <= 0) return;
         int max = stack.getMaxStackSize();
         while (count > 0) {
             int batch = Math.min(count, max);
@@ -297,7 +297,7 @@ public abstract class AbstractProcessingTableBlockEntity extends BlockEntity
 
     /** 在台体正下方生成一个掉落物（位于顶部收集 AABB 外，不会被自身 tick 吸回）。 */
     protected void dropItem(ItemStack stack) {
-        if (level == null || level.isClientSide || stack.isEmpty()) return;
+        if (level == null || level.isClientSide() || stack.isEmpty()) return;
         BlockPos pos = getBlockPos();
         ItemEntity item = new ItemEntity(
                 level,

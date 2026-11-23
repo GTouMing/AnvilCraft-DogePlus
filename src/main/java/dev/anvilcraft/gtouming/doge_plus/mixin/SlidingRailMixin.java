@@ -3,7 +3,7 @@ package dev.anvilcraft.gtouming.doge_plus.mixin;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import dev.anvilcraft.gtouming.doge_plus.data.BlockInlayManager;
-import dev.dubhe.anvilcraft.block.sliding.ISlidingRail;
+import dev.dubhe.anvilcraft.block.logistics.sliding.ISlidingRail;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;

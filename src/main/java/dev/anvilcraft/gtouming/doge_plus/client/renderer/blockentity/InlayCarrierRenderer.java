@@ -16,17 +16,17 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.block.model.ItemTransform;
+import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -842,7 +842,7 @@ public class InlayCarrierRenderer implements BlockEntityRenderer<InlayCarrierBlo
      * quad 顶点里烘的 {@code neoforge_data} 光照（{@code UV2} 槽）。
      *
      * <p>BER 这条路径不会替模型算光照，得自己把烘进去的那份读出来；没写 {@code neoforge_data}
-     * 的 quad 这里恒为 0（{@code LightTexture.pack(0, 0)}），此时回退到方块自身的光照。</p>
+     * 的 quad 这里恒为 0（{@code LightCoordsUtil.pack(0, 0)}），此时回退到方块自身的光照。</p>
      */
     private static int bakedLight(BakedQuad quad, int fallback) {
         int[] vertices = quad.getVertices();
@@ -874,6 +874,6 @@ public class InlayCarrierRenderer implements BlockEntityRenderer<InlayCarrierBlo
 
     private static ModelResourceLocation standalone(String path) {
         return ModelResourceLocation.standalone(
-                ResourceLocation.fromNamespaceAndPath(AnvilCraftDogePlus.MOD_ID, "block/" + path));
+                Identifier.fromNamespaceAndPath(AnvilCraftDogePlus.MOD_ID, "block/" + path));
     }
 }

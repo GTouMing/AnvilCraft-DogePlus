@@ -48,7 +48,7 @@ final class CraftInsertHelper {
     /** 构建「产物物品 → 候选合成配方」索引；跳过特殊配方与空产物。 */
     static Map<Item, List<RecipeHolder<CraftingRecipe>>> buildIndex(Level level) {
         Map<Item, List<RecipeHolder<CraftingRecipe>>> index = new HashMap<>();
-        for (RecipeHolder<CraftingRecipe> holder : level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
+        for (RecipeHolder<CraftingRecipe> holder : level.recipeAccess().getAllRecipesFor(RecipeType.CRAFTING)) {
             CraftingRecipe recipe = holder.value();
             if (recipe.isSpecial()) continue;
             ItemStack result = recipe.getResultItem(level.registryAccess());
@@ -73,7 +73,7 @@ final class CraftInsertHelper {
             int throughput,
             List<ItemStack> chain,
             Map<Item, List<RecipeHolder<CraftingRecipe>>> index) {
-        if (level.isClientSide || filter.isEmpty() || filter.is(ModItems.FILTER) || sources.isEmpty()) return 0;
+        if (level.isClientSide() || filter.isEmpty() || filter.is(ModItems.FILTER) || sources.isEmpty()) return 0;
         List<RecipeHolder<CraftingRecipe>> candidates = index.get(filter.getItem());
         if (candidates == null) return 0;
 

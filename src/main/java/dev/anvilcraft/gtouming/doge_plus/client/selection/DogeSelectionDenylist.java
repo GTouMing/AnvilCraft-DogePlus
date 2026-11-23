@@ -5,7 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
@@ -24,7 +24,7 @@ import java.util.Set;
  */
 public final class DogeSelectionDenylist {
     public static final String PATH = "model_selection_denylist.json";
-    public static final ResourceLocation LOCATION = AnvilCraftDogePlus.of(PATH);
+    public static final Identifier LOCATION = AnvilCraftDogePlus.of(PATH);
     /** 只在资源重载时才会被真正的名单替换。 */
     private static Set<Block> outline = Set.of();
 
@@ -54,7 +54,7 @@ public final class DogeSelectionDenylist {
         if (!json.has(name)) return Set.of();
         Set<Block> blocks = new HashSet<>();
         for (JsonElement entry : GsonHelper.getAsJsonArray(json, name)) {
-            ResourceLocation id = ResourceLocation.parse(GsonHelper.convertToString(entry, name));
+            Identifier id = Identifier.parse(GsonHelper.convertToString(entry, name));
             if (!AnvilCraftDogePlus.MOD_ID.equals(id.getNamespace())) {
                 throw new IllegalArgumentException("Model selection denylist only supports anvilcraft_doge_plus blocks: " + id);
             }

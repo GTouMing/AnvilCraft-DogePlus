@@ -1,5 +1,5 @@
 {
-	"loader": "anvilcraft_doge_plus:carrier_wire",
+	"type": "anvilcraft_doge_plus:carrier_wire",
 	"face": "north",
 	"normal": "anvilcraft_doge_plus:block/carrier/logic/wire_powered",
 	"port": "anvilcraft_doge_plus:block/carrier/logic/wire_port_powered",

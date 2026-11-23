@@ -8,7 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
@@ -109,7 +109,7 @@ public class ModRecipeHandler {
     // ==================== 辅助 ====================
 
     private static ItemLike anvilcraftItem(String path) {
-        Item item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("anvilcraft", path));
+        Item item = BuiltInRegistries.ITEM.get(Identifier.fromNamespaceAndPath("anvilcraft", path));
         return Objects.requireNonNull(item, "missing anvilcraft item: " + path);
     }
 }

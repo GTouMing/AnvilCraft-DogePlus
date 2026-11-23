@@ -13,7 +13,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import org.jetbrains.annotations.Nullable;
 
 public class ChuteDispenserBlockEntity extends AbstractChuteBlockEntity {
@@ -33,7 +33,7 @@ public class ChuteDispenserBlockEntity extends AbstractChuteBlockEntity {
     }
 
     @Override
-    protected DirectionProperty getFacingProperty() {
+    protected EnumProperty<Direction> getFacingProperty() {
         return ChuteDispenserBlock.FACING;
     }
 

@@ -40,7 +40,7 @@ public record AdjustLogisticsThroughputPacket(BlockPos pos, Direction face, int 
 
     @Override
     public void handleOnBothSide(Player player) {
-        if (player.level().isClientSide) return;
+        if (player.level().isClientSide()) return;
         Level level = player.level();
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof InlayCarrierBlock carrier)) return;

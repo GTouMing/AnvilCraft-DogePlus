@@ -44,7 +44,7 @@ public abstract class MagnetIngotMarkMixin {
                 e -> e instanceof LivingEntity && e.isAlive() && e != player);
         if (!(hit != null && hit.getEntity() instanceof IAnvilTarget target)) return;
         // 世界改动只在服务端；客户端只回成功做预测（两侧结果一致，才能正常挥臂）。
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             target.doge_plus$setMarks(target.doge_plus$getMarks() + 1);
             stack.shrink(1);
         }

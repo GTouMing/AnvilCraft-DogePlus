@@ -31,16 +31,17 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
-import static dev.dubhe.anvilcraft.block.ChuteBlock.getFacing;
-import static dev.dubhe.anvilcraft.block.ChuteBlock.isChuteBlock;
+import static dev.dubhe.anvilcraft.block.logistics.chute.ChuteBlock.getFacing;
+import static dev.dubhe.anvilcraft.block.logistics.chute.ChuteBlock.isChuteBlock;
 
 public abstract class AbstractChuteBlock extends BetterBaseEntityBlock
         implements IHammerRemovable, HammerRotateBehavior {
@@ -62,7 +63,7 @@ public abstract class AbstractChuteBlock extends BetterBaseEntityBlock
      * 变体自身的朝向属性：磁力变体为六向 {@link BlockStateProperties#FACING}，
      * 非磁力变体为不含朝上的 {@link BlockStateProperties#FACING_HOPPER}（与 anvilcraft 原版溜槽一致）。
      */
-    protected abstract DirectionProperty facingProperty();
+    protected abstract EnumProperty<Direction> facingProperty();
 
     /**
      * 磁力变体允许朝上放置（输出朝上），非磁力变体强制朝下。
@@ -148,7 +149,7 @@ public abstract class AbstractChuteBlock extends BetterBaseEntityBlock
             Player player,
             InteractionHand hand,
             BlockHitResult hit) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
         // 手持铁砧锤时由 change 方法处理旋转/爆炸，不打开 GUI
@@ -188,7 +189,7 @@ public abstract class AbstractChuteBlock extends BetterBaseEntityBlock
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
-        if (level.isClientSide) return null;
+        if (level.isClientSide()) return null;
         return (lvl, pos, st, be) -> {
             if (be instanceof AbstractChuteBlockEntity chute) {
                 chute.tick();

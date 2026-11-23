@@ -17,7 +17,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -115,7 +115,7 @@ public class ClientTooltipEvent {
             // 2.2 属性/提示文本
             boolean resonance = InlayUtil.hasProperty(stack, InlayProperty.RESONANCE);
             for (InlayEntry entry : inlays) {
-                for (ResourceLocation id : entry.attributes()) {
+                for (Identifier id : entry.attributes()) {
                     InlayProperty property = InlayProperty.get(id);
                     if (property == null) continue;
                     Component component = resonance ? enhancedTooltip(property) : property.getTooltip();
@@ -149,7 +149,7 @@ public class ClientTooltipEvent {
     @SubscribeEvent
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (!AnvilCraftDogePlus.MOD_ID.equals(id.getNamespace())) return;
         String key = "tooltip.%s.item.%s".formatted(id.getNamespace(), id.getPath());
         if (!I18n.exists(key)) return;

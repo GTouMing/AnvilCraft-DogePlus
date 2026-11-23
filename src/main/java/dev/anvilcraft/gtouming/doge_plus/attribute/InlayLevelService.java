@@ -6,7 +6,7 @@ import dev.anvilcraft.gtouming.doge_plus.recipe.inlay.InlayProperty;
 import dev.anvilcraft.gtouming.doge_plus.util.InlayUtil;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -58,12 +58,12 @@ public final class InlayLevelService {
         AttributeLevelManager manager = AttributeLevelManager.get(level);
         if (manager == null) return;
 
-        Map<ResourceLocation, AttributeLevelManager.Entry> fresh = count(entity);
-        Map<ResourceLocation, AttributeLevelManager.Entry> old = manager.get(entity.getUUID());
+        Map<Identifier, AttributeLevelManager.Entry> fresh = count(entity);
+        Map<Identifier, AttributeLevelManager.Entry> old = manager.get(entity.getUUID());
 
-        Set<ResourceLocation> keys = new HashSet<>(old.keySet());
+        Set<Identifier> keys = new HashSet<>(old.keySet());
         keys.addAll(fresh.keySet());
-        for (ResourceLocation key : keys) {
+        for (Identifier key : keys) {
             apply(entity, key, levelOf(fresh.get(key)));
         }
 
@@ -77,9 +77,9 @@ public final class InlayLevelService {
     // ==================== 统计 ====================
 
     /** 统计当前装备上各等级属性的数量与来源；共鸣物品的贡献翻倍。 */
-    private static Map<ResourceLocation, AttributeLevelManager.Entry> count(LivingEntity entity) {
-        Map<ResourceLocation, Integer> counts = new HashMap<>();
-        Map<ResourceLocation, Set<EquipmentSlot>> sources = new HashMap<>();
+    private static Map<Identifier, AttributeLevelManager.Entry> count(LivingEntity entity) {
+        Map<Identifier, Integer> counts = new HashMap<>();
+        Map<Identifier, Set<EquipmentSlot>> sources = new HashMap<>();
 
         for (EquipmentSlot slot : EQUIPMENT) {
             ItemStack stack = entity.getItemBySlot(slot);
@@ -95,24 +95,24 @@ public final class InlayLevelService {
                 }
                 // 效果类：用材料的真实药水效果，逐个 mob effect 计数
                 if (entry.containsAttributes(InlayProperty.EFFECT)) {
-                    for (ResourceLocation effectId : effectIdsOf(entry)) {
+                    for (Identifier effectId : effectIdsOf(entry)) {
                         add(counts, sources, effectId, weight, slot);
                     }
                 }
             }
         }
 
-        Map<ResourceLocation, AttributeLevelManager.Entry> result = new HashMap<>();
-        for (Map.Entry<ResourceLocation, Integer> e : counts.entrySet()) {
+        Map<Identifier, AttributeLevelManager.Entry> result = new HashMap<>();
+        for (Map.Entry<Identifier, Integer> e : counts.entrySet()) {
             result.put(e.getKey(), new AttributeLevelManager.Entry(e.getValue(), sources.get(e.getKey())));
         }
         return result;
     }
 
     private static void add(
-            Map<ResourceLocation, Integer> counts,
-            Map<ResourceLocation, Set<EquipmentSlot>> sources,
-            ResourceLocation key,
+            Map<Identifier, Integer> counts,
+            Map<Identifier, Set<EquipmentSlot>> sources,
+            Identifier key,
             int weight,
             EquipmentSlot slot) {
         counts.merge(key, weight, Integer::sum);
@@ -120,15 +120,15 @@ public final class InlayLevelService {
     }
 
     /** 镶嵌条目记录的药水所含的全部 mob effect id（不猜 id，直接用 {@code Potion.getEffects()}）。 */
-    private static List<ResourceLocation> effectIdsOf(InlayEntry entry) {
-        ResourceLocation potionId = entry.potion().orElse(null);
+    private static List<Identifier> effectIdsOf(InlayEntry entry) {
+        Identifier potionId = entry.potion().orElse(null);
         if (potionId == null) return List.of();
         var potion = BuiltInRegistries.POTION.getHolder(potionId).orElse(null);
         if (potion == null) return List.of();
 
-        List<ResourceLocation> ids = new ArrayList<>();
+        List<Identifier> ids = new ArrayList<>();
         for (MobEffectInstance instance : potion.value().getEffects()) {
-            ResourceLocation id = BuiltInRegistries.MOB_EFFECT.getKey(instance.getEffect().value());
+            Identifier id = BuiltInRegistries.MOB_EFFECT.getKey(instance.getEffect().value());
             if (id != null) ids.add(id);
         }
         return ids;
@@ -136,7 +136,7 @@ public final class InlayLevelService {
 
     // ==================== 施加 ====================
 
-    private static void apply(LivingEntity entity, ResourceLocation key, int level) {
+    private static void apply(LivingEntity entity, Identifier key, int level) {
         LeveledAttributes.Def def = LeveledAttributes.get(key);
         if (def != null && def.kind() == LeveledAttributes.Kind.ATTRIBUTE) {
             applyAttribute(entity, key, def, level);
@@ -149,12 +149,12 @@ public final class InlayLevelService {
     }
 
     /** 以固定 id 幂等地增删实体属性修饰器。 */
-    private static void applyAttribute(LivingEntity entity, ResourceLocation key, LeveledAttributes.Def def, int level) {
+    private static void applyAttribute(LivingEntity entity, Identifier key, LeveledAttributes.Def def, int level) {
         if (def.attribute() == null) return;
         AttributeInstance instance = entity.getAttribute(def.attribute());
         if (instance == null) return;
 
-        ResourceLocation modifierId = AnvilCraftDogePlus.of("inlay_" + def.property().id().getPath());
+        Identifier modifierId = AnvilCraftDogePlus.of("inlay_" + def.property().id().getPath());
         instance.removeModifier(modifierId);
 
         double value = AttributeManager.valueOf(key, level);
@@ -169,7 +169,7 @@ public final class InlayLevelService {
     }
 
     /** 等级 → 药水强度；等级 0 移除该效果。 */
-    private static void applyEffect(LivingEntity entity, ResourceLocation key, int level) {
+    private static void applyEffect(LivingEntity entity, Identifier key, int level) {
         Holder<MobEffect> effect = BuiltInRegistries.MOB_EFFECT.getHolder(key).orElse(null);
         if (effect == null) return;
 

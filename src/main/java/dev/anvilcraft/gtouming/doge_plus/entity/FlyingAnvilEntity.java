@@ -7,7 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityType;
@@ -67,7 +67,7 @@ public class FlyingAnvilEntity extends ThrowableProjectile {
      * @param owner   发射者
      * @param anvilId 铁砧方块 ID
      */
-    public void init(Player owner, ResourceLocation anvilId) {
+    public void init(Player owner, Identifier anvilId) {
         this.ownerUuid = owner.getUUID();
         this.getEntityData().set(BLOCK_ID, anvilId.toString());
         this.setPos(owner.getEyePosition());
@@ -78,7 +78,7 @@ public class FlyingAnvilEntity extends ThrowableProjectile {
     @Override
     public void tick() {
         super.tick();
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
         if (this.tickCount <= CONFIG.flyLifetime) return;
         this.dropAnvilItem();
         this.discard();
@@ -108,7 +108,7 @@ public class FlyingAnvilEntity extends ThrowableProjectile {
 
     /** 掉落铁砧物品。 */
     private void dropAnvilItem() {
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
         ItemStack anvilItem = new ItemStack(this.getAnvilBlockState().getBlock().asItem());
         if (!anvilItem.isEmpty()) {
             this.level().addFreshEntity(new ItemEntity(this.level(), this.getX(), this.getY(), this.getZ(), anvilItem));
@@ -118,12 +118,12 @@ public class FlyingAnvilEntity extends ThrowableProjectile {
     // ===== Getter =====
 
     @Nullable
-    public ResourceLocation getAnvilId() {
-        return ResourceLocation.tryParse(this.getEntityData().get(BLOCK_ID));
+    public Identifier getAnvilId() {
+        return Identifier.tryParse(this.getEntityData().get(BLOCK_ID));
     }
 
     public BlockState getAnvilBlockState() {
-        ResourceLocation id = this.getAnvilId();
+        Identifier id = this.getAnvilId();
         if (id != null) {
             Block block = BuiltInRegistries.BLOCK.get(id);
             if (block != Blocks.AIR) return block.defaultBlockState();

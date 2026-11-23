@@ -7,7 +7,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -36,7 +36,7 @@ public class AttributeManager extends SimpleJsonResourceReloadListener {
     public static final AttributeManager INSTANCE = new AttributeManager();
 
     /** 属性 id → 每级数值表。 */
-    private static final Map<ResourceLocation, AttributeValues> TABLES = new HashMap<>();
+    private static final Map<Identifier, AttributeValues> TABLES = new HashMap<>();
 
     private AttributeManager() {
         super(GSON, "attributes");
@@ -44,11 +44,11 @@ public class AttributeManager extends SimpleJsonResourceReloadListener {
 
     @Override
     protected void apply(
-            Map<ResourceLocation, JsonElement> map,
+            Map<Identifier, JsonElement> map,
             ResourceManager resourceManager,
             ProfilerFiller profiler) {
         TABLES.clear();
-        for (Map.Entry<ResourceLocation, JsonElement> entry : map.entrySet()) {
+        for (Map.Entry<Identifier, JsonElement> entry : map.entrySet()) {
             try {
                 AttributeValues values = AttributeValues.CODEC
                         .parse(JsonOps.INSTANCE, entry.getValue())
@@ -65,14 +65,14 @@ public class AttributeManager extends SimpleJsonResourceReloadListener {
      *
      * @return 等级 ≤0 或未定义该属性时返回 0；等级超出表长时取最后一档
      */
-    public static double valueOf(ResourceLocation id, int level) {
+    public static double valueOf(Identifier id, int level) {
         AttributeValues values = TABLES.get(id);
         if (values == null || level <= 0) return 0.0;
         return values.valueAt(level);
     }
 
     /** 是否定义了该属性的数值表。 */
-    public static boolean hasTable(ResourceLocation id) {
+    public static boolean hasTable(Identifier id) {
         return TABLES.containsKey(id);
     }
 

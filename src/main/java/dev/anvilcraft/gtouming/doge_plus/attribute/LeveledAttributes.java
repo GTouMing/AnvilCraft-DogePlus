@@ -2,7 +2,7 @@ package dev.anvilcraft.gtouming.doge_plus.attribute;
 
 import dev.anvilcraft.gtouming.doge_plus.recipe.inlay.InlayProperty;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
@@ -35,7 +35,7 @@ public final class LeveledAttributes {
      */
     public record Def(InlayProperty property, Kind kind, @Nullable Holder<Attribute> attribute) {}
 
-    private static final Map<ResourceLocation, Def> REGISTRY = new LinkedHashMap<>();
+    private static final Map<Identifier, Def> REGISTRY = new LinkedHashMap<>();
 
     /** 防御：每级按 attributes/defense.json 提升盔甲值。 */
     public static final Def DEFENSE = register(InlayProperty.DEFENSE, Kind.ATTRIBUTE, Attributes.ARMOR);
@@ -56,7 +56,7 @@ public final class LeveledAttributes {
 
     /** 按属性 id 查询；未纳入等级系统返回 null。 */
     @Nullable
-    public static Def get(ResourceLocation id) {
+    public static Def get(Identifier id) {
         return REGISTRY.get(id);
     }
 

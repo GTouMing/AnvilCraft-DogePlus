@@ -6,12 +6,12 @@ import dev.dubhe.anvilcraft.constant.SharedTextures;
 import lombok.Getter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 public class MobileSilencerButton extends Button {
-        private final ResourceLocation texture;
+        private final Identifier texture;
         @Getter
         private final int index;
         private final MobileSilencerScreen parent;
@@ -39,9 +39,9 @@ public class MobileSilencerButton extends Button {
         }
 
         @Override
-        public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
             String searchText = this.parent.getFilterText();
-            ResourceLocation soundId = this.parent.getSoundIdAt(this.index, this.variant);
+            Identifier soundId = this.parent.getSoundIdAt(this.index, this.variant);
             if (soundId == null) return;
             this.renderTexture(guiGraphics, this.texture, this.getX(), this.getY(), 0, 0, 15, this.width, this.height, 112, 30);
             Component message;
@@ -71,7 +71,7 @@ public class MobileSilencerButton extends Button {
             }
         }
 
-        public void renderTexture(GuiGraphics guiGraphics, ResourceLocation texture, int x, int y, int puOffset, int pvOffset, int textureDifference, int width, int height, int textureWidth, int textureHeight) {
+        public void renderTexture(GuiGraphicsExtractor guiGraphics, Identifier texture, int x, int y, int puOffset, int pvOffset, int textureDifference, int width, int height, int textureWidth, int textureHeight) {
             int i = pvOffset;
             if (this.isHovered()) {
                 i += textureDifference;

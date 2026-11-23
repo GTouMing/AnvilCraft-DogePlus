@@ -30,7 +30,7 @@ public class ModRecipeTypes {
                     }
             );
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<InlayRecipe>> INLAY_SERIALIZER =
-            RECIPE_SERIALIZERS.register("inlay", InlayRecipe.Serializer::new);
+            RECIPE_SERIALIZERS.register("inlay", InlayRecipe::serializer);
 
     /** 镶合配方类型：基材全部镶孔按序匹配 → 产物 + 空镶嵌基材。 */
     public static final DeferredHolder<RecipeType<?>, RecipeType<InlayCraftingRecipe>> INLAY_CRAFTING_TYPE =
@@ -43,7 +43,7 @@ public class ModRecipeTypes {
                     }
             );
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<InlayCraftingRecipe>> INLAY_CRAFTING_SERIALIZER =
-            RECIPE_SERIALIZERS.register("inlay_crafting", InlayCraftingRecipe.Serializer::new);
+            RECIPE_SERIALIZERS.register("inlay_crafting", InlayCraftingRecipe::serializer);
 
     public static void register(IEventBus bus) {
         RECIPE_TYPES.register(bus);

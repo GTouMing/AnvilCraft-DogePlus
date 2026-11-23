@@ -44,7 +44,7 @@ public record SetCarrierFacePacket(BlockPos pos, Direction face, FaceMode mode) 
 
     @Override
     public void handleOnBothSide(Player player) {
-        if (player.level().isClientSide) return;
+        if (player.level().isClientSide()) return;
         Level level = player.level();
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof InlayCarrierBlock carrier) || carrier.acceptsInlays()) return;

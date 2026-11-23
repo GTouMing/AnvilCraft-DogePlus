@@ -37,7 +37,7 @@ public record RemoveGateChainPacket(List<BlockPos> chain) implements IInsensitiv
 
     @Override
     public void handleOnBothSide(Player player) {
-        if (player.level().isClientSide) return;
+        if (player.level().isClientSide()) return;
         GateChainBuilder.remove(player, chain);
     }
 }

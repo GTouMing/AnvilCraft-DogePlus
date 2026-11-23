@@ -7,16 +7,15 @@ import dev.anvilcraft.gtouming.doge_plus.util.MagnetAnvilUtil;
 import dev.anvilcraft.gtouming.doge_plus.util.MagnetHandler;
 import dev.dubhe.anvilcraft.util.MagnetUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AnvilBlock;
@@ -36,10 +35,10 @@ public class DogeMagnetItem extends Item {
         // 铁砧收纳 / 放置：优先级高于放节点（点铁砧方块一律先收 / 放铁砧）。
         // 两侧返回一致（客户端 SUCCESS / 服务端 CONSUME），客户端才能正常挥臂。
         if (MagnetAnvilUtil.tryPickupAnvil(context)) {
-            return InteractionResult.sidedSuccess(context.getLevel().isClientSide());
+            return (context.getLevel().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         if (MagnetAnvilUtil.tryPlaceAnvil(context)) {
-            return InteractionResult.sidedSuccess(context.getLevel().isClientSide());
+            return (context.getLevel().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         // shift 右键放置 Doge 节点
         return DogeNodeUtil.placeDogeNode(this, context);
@@ -48,10 +47,10 @@ public class DogeMagnetItem extends Item {
     // ==================== 右键空气 ====================
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+    public InteractionResult use(Level level, Player player, InteractionHand usedHand) {
         ItemStack stack = player.getItemInHand(usedHand);
         // 客户端只做预测：世界改动（收纳另一只手的铁砧 / 磁吸）都在服务端跑，这里回成功即可。
-        if (level.isClientSide) return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
         ItemStack other = usedHand == InteractionHand.MAIN_HAND ? player.getOffhandItem() : player.getMainHandItem();
 
         // 1. 收纳另一只手上的铁砧（本磁铁未装铁砧、非潜行）
@@ -59,13 +58,13 @@ public class DogeMagnetItem extends Item {
                 && other.getItem() instanceof BlockItem bi && bi.getBlock() instanceof AnvilBlock) {
             MagnetHandler.setAnvil(stack, BuiltInRegistries.BLOCK.getKey(bi.getBlock()));
             other.shrink(1);
-            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+            return InteractionResult.SUCCESS;
         }
 
         // 2. 带铁砧：进入蓄力（拉弓）
         if (MagnetHandler.hasAnvil(stack) && !player.isShiftKeyDown()) {
             player.startUsingItem(usedHand);
-            return InteractionResultHolder.consume(stack);
+            return InteractionResult.CONSUME;
         }
 
         // 3. 吸引附近物品/经验
@@ -80,7 +79,7 @@ public class DogeMagnetItem extends Item {
         // 含铁砧时右键实体 = 蓄力（与右键空气同一套），松开即发射；否则放行给实体自身的交互。
         if (MagnetHandler.hasAnvil(stack) && !player.isShiftKeyDown()) {
             player.startUsingItem(hand);
-            return InteractionResult.sidedSuccess(player.level().isClientSide());
+            return (player.level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER);
         }
         return InteractionResult.PASS;
     }
@@ -94,8 +93,8 @@ public class DogeMagnetItem extends Item {
     }
 
     @Override
-    public UseAnim getUseAnimation(ItemStack stack) {
-        if (MagnetHandler.hasAnvil(stack)) return UseAnim.BOW;
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
+        if (MagnetHandler.hasAnvil(stack)) return ItemUseAnimation.BOW;
         return super.getUseAnimation(stack);
     }
 
@@ -106,10 +105,10 @@ public class DogeMagnetItem extends Item {
 
     @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
         if (!MagnetHandler.hasAnvil(stack)) return;
         if (!(entity instanceof Player player)) return;
-        ResourceLocation anvilId = MagnetHandler.getAnvilId(stack);
+        Identifier anvilId = MagnetHandler.getAnvilId(stack);
         if (anvilId == null) return;
 
         FlyingAnvilEntity anvil = new FlyingAnvilEntity(level);

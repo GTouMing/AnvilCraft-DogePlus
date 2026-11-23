@@ -2,7 +2,7 @@ package dev.anvilcraft.gtouming.doge_plus.util;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -46,7 +46,7 @@ public class MagnetAnvilUtil {
         ItemStack other = (magnet == off) ? main : off;
         if (!other.isEmpty() && !isAnvilItem(other)) return false;
 
-        if (level.isClientSide) return true;
+        if (level.isClientSide()) return true;
 
         MagnetHandler.setAnvil(magnet, BuiltInRegistries.BLOCK.getKey(block));
         level.removeBlock(pos, false);
@@ -67,7 +67,7 @@ public class MagnetAnvilUtil {
         ItemStack stack = context.getItemInHand();
         if (!MagnetHandler.isMagnet(stack) || !MagnetHandler.hasAnvil(stack)) return false;
         if (!player.mayBuild()) return false;
-        ResourceLocation location = MagnetHandler.getAnvilId(stack);
+        Identifier location = MagnetHandler.getAnvilId(stack);
         // 记录的铁砧方块可能没有对应的 BlockItem（异 id 的第三方铁砧）：这里兜底，别强转崩服。
         if (location == null
                 || !(BuiltInRegistries.ITEM.get(location) instanceof BlockItem item)
@@ -75,7 +75,7 @@ public class MagnetAnvilUtil {
             return false;
         }
 
-        if (level.isClientSide) return true;
+        if (level.isClientSide()) return true;
 
         if (item.place(new BlockPlaceContext(context)) != InteractionResult.FAIL) {
             // BlockItem.place 消耗的是手持物（这里是磁铁），补回以不消耗磁铁

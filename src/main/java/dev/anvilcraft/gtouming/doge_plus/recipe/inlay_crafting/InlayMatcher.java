@@ -12,7 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -105,18 +105,18 @@ public sealed interface InlayMatcher permits InlayMatcher.ByProperty, InlayMatch
                 buffer.writeUtf("properties");
                 buffer.writeVarInt(byProperty.properties().size());
                 for (InlayProperty property : byProperty.properties()) {
-                    ResourceLocation.STREAM_CODEC.encode(buffer, property.id());
+                    Identifier.STREAM_CODEC.encode(buffer, property.id());
                 }
             }
             case ByItem byItem -> {
                 buffer.writeUtf("item");
                 buffer.writeVarInt(byItem.items().size());
                 for (Item item : byItem.items()) {
-                    ResourceLocation.STREAM_CODEC.encode(buffer, BuiltInRegistries.ITEM.getKey(item));
+                    Identifier.STREAM_CODEC.encode(buffer, BuiltInRegistries.ITEM.getKey(item));
                 }
                 if (byItem.tag().isPresent()) {
                     buffer.writeBoolean(true);
-                    ResourceLocation.STREAM_CODEC.encode(buffer, byItem.tag().get().location());
+                    Identifier.STREAM_CODEC.encode(buffer, byItem.tag().get().location());
                 } else {
                     buffer.writeBoolean(false);
                 }
@@ -146,7 +146,7 @@ public sealed interface InlayMatcher permits InlayMatcher.ByProperty, InlayMatch
             int size = buffer.readVarInt();
             List<InlayProperty> properties = new ArrayList<>(size);
             for (int i = 0; i < size; i++) {
-                properties.add(InlayProperty.get(ResourceLocation.STREAM_CODEC.decode(buffer)));
+                properties.add(InlayProperty.get(Identifier.STREAM_CODEC.decode(buffer)));
             }
             return new ByProperty(properties);
         }
@@ -154,10 +154,10 @@ public sealed interface InlayMatcher permits InlayMatcher.ByProperty, InlayMatch
             int count = buffer.readVarInt();
             List<Item> items = new ArrayList<>(count);
             for (int i = 0; i < count; i++) {
-                items.add(BuiltInRegistries.ITEM.get(ResourceLocation.STREAM_CODEC.decode(buffer)));
+                items.add(BuiltInRegistries.ITEM.get(Identifier.STREAM_CODEC.decode(buffer)));
             }
             Optional<TagKey<Item>> tag = buffer.readBoolean()
-                    ? Optional.of(TagKey.create(Registries.ITEM, ResourceLocation.STREAM_CODEC.decode(buffer)))
+                    ? Optional.of(TagKey.create(Registries.ITEM, Identifier.STREAM_CODEC.decode(buffer)))
                     : Optional.empty();
             return new ByItem(items, tag, readRange(buffer), readRange(buffer), readRange(buffer));
         }

@@ -4,7 +4,7 @@ import dev.anvilcraft.gtouming.doge_plus.block.entity.AbstractProcessingTableBlo
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -40,7 +40,7 @@ public abstract class AbstractInlayTableBlock extends Block implements EntityBlo
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(
+    protected InteractionResult useItemOn(
             ItemStack stack,
             BlockState state,
             Level level,
@@ -48,25 +48,25 @@ public abstract class AbstractInlayTableBlock extends Block implements EntityBlo
             Player player,
             InteractionHand hand,
             BlockHitResult hit) {
-        if (hand != InteractionHand.MAIN_HAND) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 
         BlockEntity be = level.getBlockEntity(pos);
         if (!(be instanceof AbstractProcessingTableBlockEntity table)) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         boolean top = hit.getDirection() == Direction.UP;
         // 放入仅限顶面（输入区）
-        if (!stack.isEmpty() && !top) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!stack.isEmpty() && !top) return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 
-        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
 
         if (stack.isEmpty()) {
             retrieve(table, level, pos, player);
         } else {
             place(table, level, pos, player, stack);
         }
-        return ItemInteractionResult.sidedSuccess(false);
+        return InteractionResult.sidedSuccess(false);
     }
 
     /** 空手右键：取出槽位物品。 */

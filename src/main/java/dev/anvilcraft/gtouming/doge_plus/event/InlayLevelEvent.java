@@ -4,7 +4,7 @@ import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import dev.anvilcraft.gtouming.doge_plus.attribute.AttributeLevelManager;
 import dev.anvilcraft.gtouming.doge_plus.attribute.InlayLevelService;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -59,7 +59,7 @@ public class InlayLevelEvent {
         LivingEntity entity = event.getEntity();
         MobEffectInstance effect = event.getEffectInstance();
         if (effect == null) return;
-        ResourceLocation effectId = BuiltInRegistries.MOB_EFFECT.getKey(effect.getEffect().value());
+        Identifier effectId = BuiltInRegistries.MOB_EFFECT.getKey(effect.getEffect().value());
         if (effectId == null) return;
 
         AttributeLevelManager manager = AttributeLevelManager.get(entity.level());

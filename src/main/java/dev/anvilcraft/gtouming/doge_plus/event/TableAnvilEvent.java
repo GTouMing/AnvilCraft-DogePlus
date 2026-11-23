@@ -20,7 +20,7 @@ public class TableAnvilEvent {
     @SubscribeEvent
     public static void onAnvilLand(AnvilEvent.OnLand event) {
         Level level = event.getLevel();
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
 
         // OnLand.pos 是铁砧落点（台面正上方），台子在其下方
         BlockPos tablePos = event.getPos().below();

@@ -40,7 +40,7 @@ public record QuickEditCarrierPacket(BlockPos pos, Direction face, boolean inver
 
     @Override
     public void handleOnBothSide(Player player) {
-        if (player.level().isClientSide) return;
+        if (player.level().isClientSide()) return;
         Level level = player.level();
         if (player.distanceToSqr(Vec3.atCenterOf(pos)) > MAX_DISTANCE_SQR) return;
 

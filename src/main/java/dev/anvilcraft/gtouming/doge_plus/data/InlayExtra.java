@@ -11,7 +11,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -140,12 +140,12 @@ public sealed interface InlayExtra {
     }
 
     /** 药水效果：记录药水 id，取出镶嵌时据此还原药水。 */
-    record Potion(ResourceLocation potion) implements InlayExtra {
+    record Potion(Identifier potion) implements InlayExtra {
 
         public static final String TYPE = "potion";
 
         public static final MapCodec<Potion> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("potion").forGetter(Potion::potion)
+                Identifier.CODEC.fieldOf("potion").forGetter(Potion::potion)
         ).apply(instance, Potion::new));
 
         @Override
@@ -155,11 +155,11 @@ public sealed interface InlayExtra {
 
         @Override
         public void write(ByteBuf buffer) {
-            ResourceLocation.STREAM_CODEC.encode(buffer, potion);
+            Identifier.STREAM_CODEC.encode(buffer, potion);
         }
 
         private static Potion read(ByteBuf buffer) {
-            return new Potion(ResourceLocation.STREAM_CODEC.decode(buffer));
+            return new Potion(Identifier.STREAM_CODEC.decode(buffer));
         }
     }
 

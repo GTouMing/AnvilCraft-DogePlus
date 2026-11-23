@@ -9,9 +9,9 @@ import dev.dubhe.anvilcraft.block.state.GiantAnvilCube;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
@@ -257,7 +257,7 @@ public final class GiantDogeAnvilRenderer {
                         null,
                         Minecraft.getInstance().getModelManager().getModel(LIGHT),
                         1.0F, 1.0F, 1.0F,
-                        LightTexture.FULL_BLOCK,
+                        LightCoordsUtil.FULL_BRIGHT,
                         OverlayTexture.NO_OVERLAY
                 );
     }

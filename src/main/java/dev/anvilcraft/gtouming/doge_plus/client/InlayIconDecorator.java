@@ -6,11 +6,11 @@ import dev.anvilcraft.gtouming.doge_plus.recipe.inlay.InlayProperty;
 import dev.anvilcraft.gtouming.doge_plus.util.InlayUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -18,7 +18,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.IItemDecorator;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelData;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -58,7 +58,7 @@ public final class InlayIconDecorator implements IItemDecorator {
     private static final float OVERLAY_Z = 300.0F;
 
     /** 按材料物品缓存的材质代表色（ARGB）。 */
-    private static final Map<ResourceLocation, Integer> MATERIAL_COLORS = new HashMap<>();
+    private static final Map<Identifier, Integer> MATERIAL_COLORS = new HashMap<>();
 
     private static final InlayIconDecorator INSTANCE = new InlayIconDecorator();
 
@@ -73,7 +73,7 @@ public final class InlayIconDecorator implements IItemDecorator {
     }
 
     @Override
-    public boolean render(GuiGraphics graphics, Font font, ItemStack stack, int x, int y) {
+    public boolean render(GuiGraphicsExtractor graphics, Font font, ItemStack stack, int x, int y) {
         if (!AnvilCraftDogePlus.CLIENT_CONFIG.showInlayDots) return false;
 
         List<InlayEntry> materials = new ArrayList<>();
@@ -91,7 +91,7 @@ public final class InlayIconDecorator implements IItemDecorator {
         try {
             for (int materialIndex = 0; materialIndex < materialLimit; materialIndex++) {
                 InlayEntry entry = materials.get(materialIndex);
-                List<ResourceLocation> attributes = entry.attributes();
+                List<Identifier> attributes = entry.attributes();
                 int dotIndex = 0;
 
                 if (attributes.isEmpty()) {
@@ -137,7 +137,7 @@ public final class InlayIconDecorator implements IItemDecorator {
      * 2×2 点拆成四个 1px 象限：左上高光、右下阴影，形成轻微立体质感。
      * 只调明度与饱和度，保留属性色/材质色的色相。
      */
-    private static void fillDot(GuiGraphics graphics, int x, int y, int baseColor) {
+    private static void fillDot(GuiGraphicsExtractor graphics, int x, int y, int baseColor) {
         graphics.fill(x, y, x + 1, y + 1, shade(baseColor, 1.24F, 0.82F));
         graphics.fill(x + 1, y, x + 2, y + 1, shade(baseColor, 1.08F, 0.96F));
         graphics.fill(x, y + 1, x + 1, y + 2, shade(baseColor, 0.88F, 1.06F));
@@ -165,7 +165,7 @@ public final class InlayIconDecorator implements IItemDecorator {
         return MATERIAL_COLORS.computeIfAbsent(entry.id(), InlayIconDecorator::sampleMaterialColor);
     }
 
-    private static int sampleMaterialColor(ResourceLocation id) {
+    private static int sampleMaterialColor(Identifier id) {
         ItemStack material = new ItemStack(BuiltInRegistries.ITEM.get(id));
         if (material.isEmpty()) return FALLBACK_COLOR;
 

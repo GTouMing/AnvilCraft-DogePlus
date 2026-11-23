@@ -7,18 +7,18 @@ import dev.dubhe.anvilcraft.client.gui.screen.BaseMachineScreen;
 import dev.dubhe.anvilcraft.client.gui.screen.IFilterScreen;
 import dev.dubhe.anvilcraft.init.item.ModItems;
 import dev.dubhe.anvilcraft.inventory.BaseChuteMenu;
-import dev.dubhe.anvilcraft.item.FilterItem;
+import dev.dubhe.anvilcraft.item.property.component.FilterContent;
 import dev.dubhe.anvilcraft.network.SlotDisableChangePacket;
 import dev.dubhe.anvilcraft.network.SlotFilterChangePacket;
 import dev.dubhe.anvilcraft.network.SlotFilterMaxStackSizeChangePacket;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -27,8 +27,8 @@ import java.util.List;
 import java.util.function.BiFunction;
 
 public abstract class AbstractChuteScreen<T extends BaseChuteMenu<?>> extends BaseMachineScreen<T> implements IFilterScreen<T> {
-    private static final ResourceLocation CONTAINER_LOCATION =
-            ResourceLocation.parse("anvilcraft:textures/gui/machine/background/chute.png");
+    private static final Identifier CONTAINER_LOCATION =
+            Identifier.parse("anvilcraft:textures/gui/machine/background/chute.png");
     private final BiFunction<Integer, Integer, EnableFilterButton> enableFilterButtonSupplier =
             this.getEnableFilterButtonSupplier(134, 36);
     private EnableFilterButton enableFilterButton;
@@ -61,21 +61,21 @@ public abstract class AbstractChuteScreen<T extends BaseChuteMenu<?>> extends Ba
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
+    protected void extractContents(GuiGraphicsExtractor guiGraphics, float partialTick, int mouseX, int mouseY) {
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
         guiGraphics.blit(CONTAINER_LOCATION, i, j, 0, 0, this.imageWidth, this.imageHeight);
     }
 
     @Override
-    public void renderSlot(GuiGraphics guiGraphics, Slot slot) {
-        super.renderSlot(guiGraphics, slot);
-        IFilterScreen.super.renderSlot(guiGraphics, slot);
+    public void extractSlot(GuiGraphicsExtractor guiGraphics, Slot slot) {
+        super.extractSlot(guiGraphics, slot);
+        IFilterScreen.super.extractSlot(guiGraphics, slot);
     }
 
     @Override
-    protected void renderTooltip(GuiGraphics guiGraphics, int x, int y) {
-        super.renderTooltip(guiGraphics, x, y);
+    protected void extractTooltip(GuiGraphicsExtractor guiGraphics, int x, int y) {
+        super.extractTooltip(guiGraphics, x, y);
         this.renderSlotTooltip(guiGraphics, x, y);
     }
 
@@ -89,7 +89,7 @@ public abstract class AbstractChuteScreen<T extends BaseChuteMenu<?>> extends Ba
         return components;
     }
 
-    protected void renderSlotTooltip(GuiGraphics guiGraphics, int x, int y) {
+    protected void renderSlotTooltip(GuiGraphicsExtractor guiGraphics, int x, int y) {
         if (this.hoveredSlot == null) return;
         if (!(this.hoveredSlot instanceof SlotItemHandlerWithFilter)) return;
         if (!((SlotItemHandlerWithFilter) this.hoveredSlot).isFilter()) return;
@@ -109,7 +109,7 @@ public abstract class AbstractChuteScreen<T extends BaseChuteMenu<?>> extends Ba
     }
 
     @Override
-    protected void slotClicked(Slot slot, int slotId, int mouseButton, ClickType type) {
+    protected void slotClicked(Slot slot, int slotId, int mouseButton, ClickAction type) {
         if (slot instanceof SlotItemHandlerWithFilter && slot.getItem().isEmpty()) {
             ItemStack carriedItem = getMenu().getCarried().copy();
             int realSlotId = slot.getContainerSlot();
@@ -119,7 +119,7 @@ public abstract class AbstractChuteScreen<T extends BaseChuteMenu<?>> extends Ba
                     PacketDistributor.sendToServer(new SlotDisableChangePacket(realSlotId, false));
                     getMenu().setSlotDisabled(realSlotId, false);
                 }
-                if (carriedItem.is(ModItems.FILTER) && (filter.isEmpty() || !FilterItem.filter(filter, carriedItem))) return;
+                if (carriedItem.is(ModItems.FILTER) && (filter.isEmpty() || !FilterContent.filter(filter, carriedItem, false))) return;
                 PacketDistributor.sendToServer(new SlotFilterChangePacket(realSlotId, carriedItem));
                 getMenu().setFilter(realSlotId, carriedItem);
                 slot.set(carriedItem);

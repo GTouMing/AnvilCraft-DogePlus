@@ -6,7 +6,7 @@ import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import javax.annotation.Nullable;
 import java.util.Collection;
@@ -24,9 +24,9 @@ import java.util.Map;
  * @param descriptionKey 性质完整描述（tooltip 行）的翻译 key。
  * @param color          性质颜色（RGB 整数值，默认 0xFFFFFF 白色）。
  */
-public record InlayProperty(ResourceLocation id, String descriptionKey, int color) {
+public record InlayProperty(Identifier id, String descriptionKey, int color) {
 
-    private static final Map<ResourceLocation, InlayProperty> REGISTRY = new LinkedHashMap<>();
+    private static final Map<Identifier, InlayProperty> REGISTRY = new LinkedHashMap<>();
 
     // ==================== 本模组内置性质 ====================
     // 所有内置性质使用互不相同的颜色；像素点阵与 tooltip 文本都按此区分。
@@ -214,14 +214,14 @@ public record InlayProperty(ResourceLocation id, String descriptionKey, int colo
 
     /** 按 ID 查询性质；未注册返回 null。 */
     @Nullable
-    public static InlayProperty get(ResourceLocation id) {
+    public static InlayProperty get(Identifier id) {
         return REGISTRY.get(id);
     }
 
     /** 按名称查询：裸字符串按本模组命名空间解析（如 "fire_proof" → anvilcraft_doge_plus:fire_proof），也可写完整 ID。 */
     @Nullable
     public static InlayProperty fromPath(String name) {
-        ResourceLocation id = name.contains(":") ? ResourceLocation.parse(name) : AnvilCraftDogePlus.of(name);
+        Identifier id = name.contains(":") ? Identifier.parse(name) : AnvilCraftDogePlus.of(name);
         return get(id);
     }
 

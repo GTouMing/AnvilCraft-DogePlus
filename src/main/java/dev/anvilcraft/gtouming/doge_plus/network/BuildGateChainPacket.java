@@ -78,7 +78,7 @@ public record BuildGateChainPacket(
 
     @Override
     public void handleOnBothSide(Player player) {
-        if (player.level().isClientSide) return;
+        if (player.level().isClientSide()) return;
         GateChainBuilder.build(player, originPos, originFace, chain, gateType, finalFace);
     }
 }

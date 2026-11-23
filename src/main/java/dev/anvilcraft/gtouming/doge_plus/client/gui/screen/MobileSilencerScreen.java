@@ -6,14 +6,14 @@ import dev.anvilcraft.gtouming.doge_plus.network.SilencerUpdatePacket;
 import it.unimi.dsi.fastutil.Pair;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -44,9 +44,9 @@ public class MobileSilencerScreen extends Screen {
     private String filterText = "";
     private boolean isDraggingLeft;
     private boolean isDraggingRight;
-    private final List<Pair<ResourceLocation, Component>> allSounds = new ArrayList<>();
-    private final List<Pair<ResourceLocation, Component>> filteredSounds = new ArrayList<>();
-    private final List<Pair<ResourceLocation, Component>> mutedSounds = new ArrayList<>();
+    private final List<Pair<Identifier, Component>> allSounds = new ArrayList<>();
+    private final List<Pair<Identifier, Component>> filteredSounds = new ArrayList<>();
+    private final List<Pair<Identifier, Component>> mutedSounds = new ArrayList<>();
 
     private int leftPos;
     private int topPos;
@@ -95,7 +95,7 @@ public class MobileSilencerScreen extends Screen {
 
     private void loadMutedFromStack() {
         SoundManager manager = Minecraft.getInstance().getSoundManager();
-        for (ResourceLocation sound : MobileSilencer.getMutedSounds(stack)) {
+        for (Identifier sound : MobileSilencer.getMutedSounds(stack)) {
             WeighedSoundEvents events = manager.getSoundEvent(sound);
             if (events == null || events.getSubtitle() == null) continue;
             mutedSounds.add(Pair.of(sound, events.getSubtitle()));
@@ -105,7 +105,7 @@ public class MobileSilencerScreen extends Screen {
     @Override
     public void onClose() {
         // 关闭时同步到服务端
-        var sounds = new ArrayList<ResourceLocation>();
+        var sounds = new ArrayList<Identifier>();
         for (var pair : mutedSounds) {
             sounds.add(pair.left());
         }
@@ -162,7 +162,7 @@ public class MobileSilencerScreen extends Screen {
     private void onAllSoundButtonClick(int selectedIndex) {
         int idx = selectedIndex + leftScrollOff;
         if (idx >= filteredSounds.size()) return;
-        ResourceLocation sound = filteredSounds.get(idx).left();
+        Identifier sound = filteredSounds.get(idx).left();
         addMutedSound(sound);
         refreshSoundList();
     }
@@ -170,19 +170,19 @@ public class MobileSilencerScreen extends Screen {
     private void onMutedSoundButtonClick(int selectedIndex) {
         int idx = selectedIndex + rightScrollOff;
         if (idx >= mutedSounds.size()) return;
-        ResourceLocation sound = mutedSounds.get(idx).left();
+        Identifier sound = mutedSounds.get(idx).left();
         removeMutedSound(sound);
         refreshSoundList();
     }
 
-    void addMutedSound(ResourceLocation sound) {
+    void addMutedSound(Identifier sound) {
         SoundManager manager = Minecraft.getInstance().getSoundManager();
         WeighedSoundEvents event = manager.getSoundEvent(sound);
         if (event == null) return;
         mutedSounds.add(Pair.of(sound, event.getSubtitle() == null ? Component.empty() : event.getSubtitle()));
     }
 
-    void removeMutedSound(ResourceLocation sound) {
+    void removeMutedSound(Identifier sound) {
         mutedSounds.removeIf(it -> it.left().equals(sound));
     }
 
@@ -196,7 +196,7 @@ public class MobileSilencerScreen extends Screen {
     }
 
     @Nullable
-    public ResourceLocation getSoundIdAt(int index, int variant) {
+    public Identifier getSoundIdAt(int index, int variant) {
         int idx = index + (variant == SOUND_FILTERED ? leftScrollOff : rightScrollOff);
         var list = variant == SOUND_FILTERED ? filteredSounds : mutedSounds;
         if (idx >= list.size()) return null;
@@ -255,20 +255,20 @@ public class MobileSilencerScreen extends Screen {
     // ===== 渲染 =====
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
         renderScroller(guiGraphics, leftPos + SCROLL_BAR_LEFT_X, topPos + SCROLL_BAR_TOP, filteredSounds.size(), leftScrollOff);
         renderScroller(guiGraphics, leftPos + SCROLL_BAR_RIGHT_X, topPos + SCROLL_BAR_TOP, mutedSounds.size(), rightScrollOff);
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.blit(dev.dubhe.anvilcraft.constant.SharedTextures.bg("machine", "active_silencer"), leftPos, topPos, 0, 0, IMAGE_WIDTH, IMAGE_HEIGHT);
         guiGraphics.drawString(this.font, this.title, leftPos + (IMAGE_WIDTH - this.font.width(this.title)) / 2, dev.dubhe.anvilcraft.constant.Constant.SCREEN_TITLE_Y, 4210752, false);
     }
 
-    private void renderScroller(GuiGraphics guiGraphics, int posX, int posY, int totalCount, int scrollOff) {
+    private void renderScroller(GuiGraphicsExtractor guiGraphics, int posX, int posY, int totalCount, int scrollOff) {
         int items = totalCount + 1 - 8;
         if (items > 1) {
             int maxY = posY + SCROLL_BAR_HEIGHT - SCROLLER_HEIGHT;

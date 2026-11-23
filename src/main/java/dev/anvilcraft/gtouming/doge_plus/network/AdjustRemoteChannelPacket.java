@@ -41,7 +41,7 @@ public record AdjustRemoteChannelPacket(BlockPos pos, Direction face, int delta)
 
     @Override
     public void handleOnBothSide(Player player) {
-        if (player.level().isClientSide) return;
+        if (player.level().isClientSide()) return;
         Level level = player.level();
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof InlayCarrierBlock)) return;

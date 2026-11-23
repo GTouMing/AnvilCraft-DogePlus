@@ -10,9 +10,9 @@ import dev.anvilcraft.resource.ageratum.client.feat.markdown.MDRenderContext;
 import dev.anvilcraft.resource.ageratum.client.feat.markdown.component.extend.MDRecipeComponent;
 import dev.dubhe.anvilcraft.util.AgeratumUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
@@ -34,8 +34,8 @@ import java.util.List;
  */
 public class MDInlayCraftingRecipeComponent extends MDRecipeComponent {
     /** 与镶嵌组件共用同一张 256×128 底图。 */
-    public static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("anvilcraft", "textures/gui/ageratum/256back.png");
+    public static final Identifier TEXTURE =
+            Identifier.fromNamespaceAndPath("anvilcraft", "textures/gui/ageratum/256back.png");
 
     /** 输入 / 产物的物品组起点，以及中间那组铁砧 + 工作方块的位置（同前置 anvil 家族布局）。 */
     private static final int INPUT_X = 40;
@@ -60,7 +60,7 @@ public class MDInlayCraftingRecipeComponent extends MDRecipeComponent {
         ItemStack inlaidBase = inlaidBase();
         if (inlaidBase.isEmpty()) return;
 
-        GuiGraphics g = context.graphics();
+        GuiGraphicsExtractor g = context.graphics();
 
         // 输入：已镶满的基材
         AgeratumUtil.renderItems(context, List.of(inlaidBase), mouseX, mouseY, INPUT_X, INPUT_Y);

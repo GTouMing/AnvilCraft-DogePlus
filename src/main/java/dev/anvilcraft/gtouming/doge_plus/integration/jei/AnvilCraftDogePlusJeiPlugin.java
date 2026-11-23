@@ -19,7 +19,7 @@ import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.IRecipeTransferRegistration;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.neoforged.fml.ModList;
@@ -42,7 +42,7 @@ public class AnvilCraftDogePlusJeiPlugin implements IModPlugin {
             RecipeType.createRecipeHolderType(AnvilCraftDogePlus.of("inlay_smithing"));
 
     @Override
-    public ResourceLocation getPluginUid() {
+    public Identifier getPluginUid() {
         return AnvilCraftDogePlus.of("jei_plugin");
     }
 
@@ -59,10 +59,10 @@ public class AnvilCraftDogePlusJeiPlugin implements IModPlugin {
     public void registerRecipes(IRecipeRegistration registration) {
         Level level = Minecraft.getInstance().level;
         if (level == null) return;
-        registration.addRecipes(INLAY, level.getRecipeManager()
+        registration.addRecipes(INLAY, level.recipeAccess()
                 .getAllRecipesFor(ModRecipeTypes.INLAY_TYPE.get()));
         // 三类镶合共用同一个配方类型，按 kind 分到三个分类里
-        List<RecipeHolder<InlayCraftingRecipe>> inlayCrafting = level.getRecipeManager()
+        List<RecipeHolder<InlayCraftingRecipe>> inlayCrafting = level.recipeAccess()
                 .getAllRecipesFor(ModRecipeTypes.INLAY_CRAFTING_TYPE.get());
         registration.addRecipes(INLAY_CRAFTING, byKind(inlayCrafting, InlayCraftingRecipe.Kind.CRAFTING));
         registration.addRecipes(INLAY_SMITHING, byKind(inlayCrafting, InlayCraftingRecipe.Kind.SMITHING));

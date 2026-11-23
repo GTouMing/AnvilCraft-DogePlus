@@ -6,7 +6,7 @@ import dev.anvilcraft.gtouming.doge_plus.transfer.ItemTransferNetworkManager;
 import dev.anvilcraft.lib.v2.util.Util;
 import dev.dubhe.anvilcraft.api.injection.entity.IItemEntityExtension;
 import dev.dubhe.anvilcraft.api.itemhandler.ItemHandlerUtil;
-import dev.dubhe.anvilcraft.block.FishTankBlock;
+import dev.dubhe.anvilcraft.block.workstation.FishTankBlock;
 import dev.dubhe.anvilcraft.block.LargeCauldronBlock;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
@@ -243,7 +243,7 @@ public class DogeNodeEntity extends Entity {
                 this.level().holderLookup(Registries.BLOCK), compoundTag.getCompound("BlockState"));
         this.getEntityData().set(DATA_BLOCK_POS, this.blockPos);
         this.getEntityData().set(DATA_BLOCK_STATE, this.blockState);
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
 
         this.pendingCaptured.clear();
         this.pendingCapturedTicks = 0;
@@ -309,7 +309,7 @@ public class DogeNodeEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
         if (this.isRemoved()) return;
 
         if (!this.pendingCaptured.isEmpty()) {
@@ -418,7 +418,7 @@ public class DogeNodeEntity extends Entity {
      * <p>附着方块被推走（原格变空气）由 {@link #tick()} 里的每 tick 检查处理，不在这里重复。</p>
      */
     private void adaptToBlock() {
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
         BlockState current = this.level().getBlockState(blockPos);
         double maxY = current.getCollisionShape(this.level(), blockPos).max(Direction.Axis.Y, 0.5, 0.5);
         double prevMaxY = this.blockState.getCollisionShape(this.level(), blockPos).max(Direction.Axis.Y, 0.5, 0.5);
@@ -557,7 +557,7 @@ public class DogeNodeEntity extends Entity {
      */
     @Nullable
     private IItemHandler supportContainer() {
-        if (this.level().isClientSide) return null;
+        if (this.level().isClientSide()) return null;
         Block block = this.level().getBlockState(this.blockPos).getBlock();
         if (!(block instanceof FishTankBlock) && !(block instanceof LargeCauldronBlock)) return null;
         return this.level().getCapability(Capabilities.ItemHandler.BLOCK, this.blockPos, Direction.UP);
@@ -596,7 +596,7 @@ public class DogeNodeEntity extends Entity {
      * 客户端位置即为节点中心（误差极小），故用紧容差即可精确归属。</p>
      */
     public List<ItemEntity> getRenderItems() {
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             AABB area = new AABB(this.position(), this.position()).inflate(0.6);
             List<ItemEntity> found = this.level().getEntitiesOfClass(ItemEntity.class, area,
                     e -> !e.isRemoved()
@@ -611,7 +611,7 @@ public class DogeNodeEntity extends Entity {
     // ==================== 对外接口 ====================
 
     public void releaseToPlayer(Player player) {
-        if (level().isClientSide) return;
+        if (level().isClientSide()) return;
 
         Inventory inventory = player.getInventory();
         for (ItemEntity item : capturedItems) {
@@ -630,7 +630,7 @@ public class DogeNodeEntity extends Entity {
     }
 
     public void removeNodeAndRelease() {
-        if (level().isClientSide) return;
+        if (level().isClientSide()) return;
 
         for (ItemEntity item : capturedItems) {
             ((ICaptured) Util.cast(item)).doge_plus$setCaptured(false);
@@ -649,7 +649,7 @@ public class DogeNodeEntity extends Entity {
      * 否则物流载体编程时算出的端点记录里不会有这个节点。</p>
      */
     public void notifyTransferNetwork() {
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
         ItemTransferNetworkManager.topologyChanged(this.level(), this.blockPos);
         ItemTransferNetworkManager.topologyChanged(this.level(), this.blockPosition());
     }

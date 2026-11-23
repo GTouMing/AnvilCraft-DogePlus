@@ -24,10 +24,10 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -262,7 +262,7 @@ public class InlayCraftingRecipeCategory implements IRecipeCategory<RecipeHolder
 
     /** 由物品生成无属性镶孔条目（镶合展示用，与「锻造材料无需属性」语义一致）。 */
     private static InlayEntry entryOf(ItemStack stack) {
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (id.equals(BuiltInRegistries.ITEM.getDefaultKey()) || stack.getItem() == Items.AIR) {
             return InlayEntry.empty();
         }
@@ -318,7 +318,7 @@ public class InlayCraftingRecipeCategory implements IRecipeCategory<RecipeHolder
     public void draw(
             RecipeHolder<InlayCraftingRecipe> recipeHolder,
             IRecipeSlotsView slotsView,
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             double mouseX,
             double mouseY) {
         float anvilYOffset = JeiRenderHelper.getAnvilAnimationOffset(timer);

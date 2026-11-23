@@ -114,7 +114,7 @@ public class InlayCraftingTableBlockEntity extends AbstractProcessingTableBlockE
      * @return 是否完成了一次批量合成
      */
     public boolean processCrafting() {
-        if (level == null || level.isClientSide) return false;
+        if (level == null || level.isClientSide()) return false;
 
         ItemStack base = slots[SLOT_BASE];
         if (base.isEmpty()) return false;
@@ -212,7 +212,7 @@ public class InlayCraftingTableBlockEntity extends AbstractProcessingTableBlockE
 
         List<ItemStack> totals = new ArrayList<>();
         for (int i = 0; i < crafts; i++) {
-            for (ItemStack result : recipe.resultsFor(work, level.random, level.registryAccess())) {
+            for (ItemStack result : recipe.resultsFor(work, level.getRandom(), level.registryAccess())) {
                 accumulate(totals, result);
             }
         }
@@ -249,7 +249,7 @@ public class InlayCraftingTableBlockEntity extends AbstractProcessingTableBlockE
     @Nullable
     private InlayCraftingRecipe findRecipe(ItemStack base) {
         if (level == null) return null;
-        List<RecipeHolder<InlayCraftingRecipe>> recipes = level.getRecipeManager()
+        List<RecipeHolder<InlayCraftingRecipe>> recipes = level.recipeAccess()
                 .getAllRecipesFor(ModRecipeTypes.INLAY_CRAFTING_TYPE.get());
 
         // 目标产物过滤：必须在产出该产物的配方里选，否则「同一基材+同一材料、不同产物」

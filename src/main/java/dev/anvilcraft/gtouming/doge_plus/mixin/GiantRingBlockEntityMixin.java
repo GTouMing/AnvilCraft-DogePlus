@@ -1,7 +1,7 @@
 package dev.anvilcraft.gtouming.doge_plus.mixin;
 
 import dev.anvilcraft.lib.v2.registrum.util.entry.BlockEntry;
-import dev.dubhe.anvilcraft.block.GiantAnvilBlock;
+import dev.dubhe.anvilcraft.block.workstation.GiantAnvilBlock;
 import dev.dubhe.anvilcraft.block.entity.AccelerationRingBlockEntity;
 import dev.dubhe.anvilcraft.block.entity.DeflectionRingBlockEntity;
 import dev.dubhe.anvilcraft.entity.FallingGiantAnvilEntity;

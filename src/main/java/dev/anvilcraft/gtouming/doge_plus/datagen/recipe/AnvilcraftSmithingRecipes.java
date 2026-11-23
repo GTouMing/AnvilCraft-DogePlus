@@ -6,7 +6,7 @@ import com.google.gson.JsonObject;
 import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.tags.TagKey;
@@ -69,7 +69,7 @@ public final class AnvilcraftSmithingRecipes {
      * 一条前置（AnvilCraft）配方：来源 id + 基材（锻造配方为模板，珠宝复制配方为被复制物）
      * + 成分（顺序与配方一致）+ 产物。
      */
-    public record Entry(ResourceLocation source, Item template, List<Spec> ingredients, Item result) {
+    public record Entry(Identifier source, Item template, List<Spec> ingredients, Item result) {
     }
 
     // ==================== 读取 ====================
@@ -82,12 +82,12 @@ public final class AnvilcraftSmithingRecipes {
             return entries;
         }
         for (String folder : FOLDERS) {
-            Map<ResourceLocation, Resource> found = resourceManager.listResources(
+            Map<Identifier, Resource> found = resourceManager.listResources(
                     "recipe/" + folder, id -> id.getNamespace().equals(ANVILCRAFT));
-            List<ResourceLocation> ids = new ArrayList<>(found.keySet());
+            List<Identifier> ids = new ArrayList<>(found.keySet());
             // 排序保证生成顺序确定（资源列表本身无序）
-            ids.sort(Comparator.comparing(ResourceLocation::toString));
-            for (ResourceLocation id : ids) {
+            ids.sort(Comparator.comparing(Identifier::toString));
+            for (Identifier id : ids) {
                 try (Reader reader = new InputStreamReader(found.get(id).open(), StandardCharsets.UTF_8)) {
                     Entry entry = parse(id, GsonHelper.parse(reader));
                     if (entry != null) entries.add(entry);
@@ -102,7 +102,7 @@ public final class AnvilcraftSmithingRecipes {
     }
 
     @Nullable
-    private static Entry parse(ResourceLocation id, JsonObject json) {
+    private static Entry parse(Identifier id, JsonObject json) {
         String type = GsonHelper.getAsString(json, "type", "");
         if (SMITHING_TRANSFORM.equals(type)) return parseSmithingTransform(id, json);
         if (type.startsWith(ANVILCRAFT + ":") && type.endsWith(MULTIPLE_TO_ONE_SUFFIX)) {
@@ -113,7 +113,7 @@ public final class AnvilcraftSmithingRecipes {
 
     /** 原版锻造：追加材料在前、基材在后（与旧的硬编码顺序一致）。 */
     @Nullable
-    private static Entry parseSmithingTransform(ResourceLocation id, JsonObject json) {
+    private static Entry parseSmithingTransform(Identifier id, JsonObject json) {
         Spec template = ingredientSpec(GsonHelper.getAsJsonObject(json, "template"));
         if (template == null || template.item() == null) return null;
 
@@ -129,7 +129,7 @@ public final class AnvilcraftSmithingRecipes {
 
     /** AnvilCraft 多合一锻造：材料在前、各输入在后。 */
     @Nullable
-    private static Entry parseMultipleToOne(ResourceLocation id, JsonObject json) {
+    private static Entry parseMultipleToOne(Identifier id, JsonObject json) {
         List<Spec> templates = predicateSpecs(GsonHelper.getAsJsonObject(json, "template"));
         if (templates.isEmpty() || templates.getFirst().item() == null) return null;
 
@@ -197,7 +197,7 @@ public final class AnvilcraftSmithingRecipes {
     }
 
     private static Spec tagSpec(String raw) {
-        ResourceLocation location = ResourceLocation.parse(raw);
+        Identifier location = Identifier.parse(raw);
         TagKey<Item> tag = TagKey.create(Registries.ITEM, location);
         return new Spec(null, tag, lastSegment(location.getPath()));
     }
@@ -205,7 +205,7 @@ public final class AnvilcraftSmithingRecipes {
     /** 解析物品 id；未注册或为空气时返回 {@code null}。 */
     @Nullable
     public static Item item(String raw) {
-        ResourceLocation location = ResourceLocation.tryParse(raw);
+        Identifier location = Identifier.tryParse(raw);
         if (location == null || !BuiltInRegistries.ITEM.containsKey(location)) return null;
         Item item = BuiltInRegistries.ITEM.get(location);
         return item == Items.AIR ? null : item;
@@ -230,7 +230,7 @@ public final class AnvilcraftSmithingRecipes {
      * 例如 {@code smithing/royal_steel_pickaxe} → {@code royal_steel_pickaxe}，
      * {@code two_to_one_smithing/transcendence_anvil} → {@code two_to_one_transcendence_anvil}。
      */
-    public static String craftingId(ResourceLocation source) {
+    public static String craftingId(Identifier source) {
         // 资源管理器返回的路径包含目录前缀与扩展名，如 recipe/two_to_one_smithing/xxx.json
         String path = source.getPath();
         if (path.startsWith("recipe/")) path = path.substring("recipe/".length());

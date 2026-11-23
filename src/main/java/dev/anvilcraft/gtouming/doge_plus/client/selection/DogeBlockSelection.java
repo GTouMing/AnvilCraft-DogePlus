@@ -15,13 +15,13 @@ import dev.dubhe.anvilcraft.block.multipart.IMultiPartBlockModelHolder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.renderer.block.model.MultiVariant;
 import net.minecraft.client.renderer.block.model.Variant;
-import net.minecraft.client.renderer.block.model.multipart.MultiPart;
-import net.minecraft.client.renderer.block.model.multipart.Selector;
+import net.minecraft.client.renderer.block.dispatch.multipart.MultiPart;
+import net.minecraft.client.renderer.block.dispatch.multipart.Selector;
 import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.client.resources.model.ModelState;
@@ -29,7 +29,7 @@ import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -83,7 +83,7 @@ public final class DogeBlockSelection {
         DogeSelectionDenylist.reload(Minecraft.getInstance().getResourceManager());
         ModelBakeryAccessor bakery = (ModelBakeryAccessor) event.getModelBakery();
         Map<ModelResourceLocation, UnbakedModel> topLevel = bakery.getTopLevelModels();
-        Map<ResourceLocation, UnbakedModel> cache = bakery.getUnbakedCache();
+        Map<Identifier, UnbakedModel> cache = bakery.getUnbakedCache();
         Map<BlockState, List<SelectionPart>> baked = new IdentityHashMap<>();
         for (Block block : BuiltInRegistries.BLOCK) {
             if (!AnvilCraftDogePlus.MOD_ID.equals(BuiltInRegistries.BLOCK.getKey(block).getNamespace())) continue;
@@ -121,7 +121,7 @@ public final class DogeBlockSelection {
     }
 
     private static List<SelectionPart> resolve(
-        UnbakedModel model, Map<ResourceLocation, UnbakedModel> cache, BlockState state, int depth,
+        UnbakedModel model, Map<Identifier, UnbakedModel> cache, BlockState state, int depth,
         @Nullable Matrix4f shift
     ) {
         if (depth > 8) return List.of();
@@ -145,7 +145,7 @@ public final class DogeBlockSelection {
     }
 
     private static List<SelectionPart> variant(
-        Variant variant, Map<ResourceLocation, UnbakedModel> cache, BlockState state, int depth, @Nullable Matrix4f shift
+        Variant variant, Map<Identifier, UnbakedModel> cache, BlockState state, int depth, @Nullable Matrix4f shift
     ) {
         UnbakedModel model = cache.get(variant.getModelLocation());
         if (model == null) return List.of();

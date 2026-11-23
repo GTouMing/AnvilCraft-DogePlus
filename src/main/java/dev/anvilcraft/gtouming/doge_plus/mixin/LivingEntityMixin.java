@@ -97,7 +97,7 @@ public abstract class LivingEntityMixin implements IAnvilTarget {
         if (result) {
             // 共鸣：该材料 50% 概率碎裂；无共鸣时总是碎裂
             if (!InlayUtil.hasProperty(handStack, InlayProperty.RESONANCE)
-                    || ((LivingEntity) (Object) this).level().random.nextFloat() < 0.5f) {
+                    || ((LivingEntity) (Object) this).level().getRandom().nextFloat() < 0.5f) {
                 ArrayList<InlayEntry> inlayList = InlayUtil.getInlays(handStack);
                 inlayList.removeIf(p);
                 InlayUtil.setInlays(handStack, inlayList);

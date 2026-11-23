@@ -18,16 +18,16 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.armortrim.TrimMaterial;
-import net.minecraft.world.item.armortrim.TrimMaterials;
-import net.minecraft.world.item.armortrim.TrimPattern;
-import net.minecraft.world.item.armortrim.TrimPatterns;
+import net.minecraft.world.item.equipment.trim.TrimMaterial;
+import net.minecraft.world.item.equipment.trim.TrimMaterials;
+import net.minecraft.world.item.equipment.trim.TrimPattern;
+import net.minecraft.world.item.equipment.trim.TrimPatterns;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 
@@ -88,7 +88,7 @@ public sealed interface InlayOutput permits InlayOutput.Fixed, InlayOutput.Armor
         switch (output) {
             case Fixed fixed -> {
                 buffer.writeUtf("item");
-                ResourceLocation.STREAM_CODEC.encode(buffer, BuiltInRegistries.ITEM.getKey(fixed.item()));
+                Identifier.STREAM_CODEC.encode(buffer, BuiltInRegistries.ITEM.getKey(fixed.item()));
                 InlayValue.STREAM_CODEC.encode(buffer, fixed.count());
                 InlayValue.STREAM_CODEC.encode(buffer, fixed.chance());
                 buffer.writeBoolean(fixed.curse());
@@ -101,7 +101,7 @@ public sealed interface InlayOutput permits InlayOutput.Fixed, InlayOutput.Armor
         return switch (buffer.readUtf()) {
             case "armor_trim" -> new ArmorTrim();
             case "item" -> new Fixed(
-                    BuiltInRegistries.ITEM.get(ResourceLocation.STREAM_CODEC.decode(buffer)),
+                    BuiltInRegistries.ITEM.get(Identifier.STREAM_CODEC.decode(buffer)),
                     InlayValue.STREAM_CODEC.decode(buffer),
                     InlayValue.STREAM_CODEC.decode(buffer),
                     buffer.readBoolean());
@@ -110,8 +110,8 @@ public sealed interface InlayOutput permits InlayOutput.Fixed, InlayOutput.Armor
     }
 
     /** 只接受指定 id 的 {@code "type"} 字段；不匹配时让 {@link Codec#either} 落到下一种形态。 */
-    private static Codec<ResourceLocation> typeLiteral(ResourceLocation expected) {
-        return ResourceLocation.CODEC.flatXmap(
+    private static Codec<Identifier> typeLiteral(Identifier expected) {
+        return Identifier.CODEC.flatXmap(
                 id -> id.equals(expected)
                         ? DataResult.success(id)
                         : DataResult.error(() -> "Expected inlay output type " + expected + " but got " + id),
@@ -133,7 +133,7 @@ public sealed interface InlayOutput permits InlayOutput.Fixed, InlayOutput.Armor
         private static final InlayValue ONE = InlayValue.ONE;
 
         /** 简写：单个物品 id 字符串，数量 1、必定出现、无诅咒。 */
-        private static final Codec<Fixed> BARE_CODEC = ResourceLocation.CODEC.xmap(
+        private static final Codec<Fixed> BARE_CODEC = Identifier.CODEC.xmap(
                 id -> new Fixed(BuiltInRegistries.ITEM.get(id), ONE, ONE, false),
                 fixed -> BuiltInRegistries.ITEM.getKey(fixed.item()));
 
@@ -155,7 +155,7 @@ public sealed interface InlayOutput permits InlayOutput.Fixed, InlayOutput.Armor
                     return DataResult.error(() -> "Inlay result requires an \"item\"");
                 }
                 return ops.getStringValue(itemTag).flatMap(raw -> {
-                    ResourceLocation id = ResourceLocation.tryParse(raw);
+                    Identifier id = Identifier.tryParse(raw);
                     if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
                         return DataResult.error(() -> "Unknown item in inlay result: " + raw);
                     }
@@ -249,7 +249,7 @@ public sealed interface InlayOutput permits InlayOutput.Fixed, InlayOutput.Armor
      */
     record ArmorTrim() implements InlayOutput {
 
-        public static final ResourceLocation TYPE = AnvilCraftDogePlus.of("armor_trim");
+        public static final Identifier TYPE = AnvilCraftDogePlus.of("armor_trim");
 
         public static final MapCodec<ArmorTrim> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 typeLiteral(TYPE).fieldOf("type").forGetter(trim -> TYPE)
@@ -258,9 +258,9 @@ public sealed interface InlayOutput permits InlayOutput.Fixed, InlayOutput.Armor
         public static final Codec<ArmorTrim> CODEC = MAP_CODEC.codec();
 
         private static final TagKey<Item> TRIM_ARMOR =
-                TagKey.create(Registries.ITEM, ResourceLocation.withDefaultNamespace("trimmable_armor"));
+                TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("trimmable_armor"));
         private static final TagKey<Item> TRIM_MATERIALS =
-                TagKey.create(Registries.ITEM, ResourceLocation.withDefaultNamespace("trim_materials"));
+                TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("trim_materials"));
 
         @Override
         public List<ItemStack> roll(ItemStack baseStack, RandomSource random, RegistryAccess registries) {
@@ -302,7 +302,7 @@ public sealed interface InlayOutput permits InlayOutput.Fixed, InlayOutput.Armor
 
             ItemStack result = armor.copyWithCount(1);
             result.set(DataComponents.TRIM,
-                    new net.minecraft.world.item.armortrim.ArmorTrim(trimMaterial.get(), pattern.get()));
+                    new net.minecraft.world.item.equipment.trim.ArmorTrim(trimMaterial.get(), pattern.get()));
             return result;
         }
     }

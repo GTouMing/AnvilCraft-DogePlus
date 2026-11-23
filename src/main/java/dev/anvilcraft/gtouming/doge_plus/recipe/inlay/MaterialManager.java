@@ -11,7 +11,7 @@ import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.ExtraCodecs;
@@ -38,7 +38,7 @@ import java.util.Set;
  *   <li>{@code material/bases/<基材>.json}：定义基材（物品/方块）的镶孔数（{@link BaseMaterial}）。</li>
  * </ul>
  *
- * <p>键为「文件名」对应的 {@link ResourceLocation}（如 {@code inlays/doge_steel_ingot} 的键为
+ * <p>键为「文件名」对应的 {@link Identifier}（如 {@code inlays/doge_steel_ingot} 的键为
  * {@code anvilcraft_doge_plus:doge_steel_ingot}），镶嵌配方通过该键查询材料/基材定义，
  * 值（属性 / 镶孔数）即为配方行为的依据。</p>
  */
@@ -51,9 +51,9 @@ public class MaterialManager extends SimpleJsonResourceReloadListener {
     public static final int DEFAULT_SOCKETS = 1;
 
     /** 材料定义表：文件名键 → 材料定义（含 Ingredient 与性质）。 */
-    private static final Map<ResourceLocation, InlayMaterial> INLAYS = new HashMap<>();
+    private static final Map<Identifier, InlayMaterial> INLAYS = new HashMap<>();
     /** 基材定义表：文件名键 → 基材定义（含 Ingredient 与镶孔数）。 */
-    private static final Map<ResourceLocation, BaseMaterial> BASES = new HashMap<>();
+    private static final Map<Identifier, BaseMaterial> BASES = new HashMap<>();
 
     private MaterialManager() {
         super(GSON, "material");
@@ -61,7 +61,7 @@ public class MaterialManager extends SimpleJsonResourceReloadListener {
 
     @Override
     protected void apply(
-            Map<ResourceLocation, JsonElement> map,
+            Map<Identifier, JsonElement> map,
             ResourceManager resourceManager,
             ProfilerFiller profiler) {
         INLAYS.clear();
@@ -70,8 +70,8 @@ public class MaterialManager extends SimpleJsonResourceReloadListener {
                 JsonOps.INSTANCE,
                 RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY)
         );
-        for (Map.Entry<ResourceLocation, JsonElement> entry : map.entrySet()) {
-            ResourceLocation file = entry.getKey();
+        for (Map.Entry<Identifier, JsonElement> entry : map.entrySet()) {
+            Identifier file = entry.getKey();
             String path = file.getPath();
             try {
                 if (path.startsWith("inlay/")) {
@@ -142,7 +142,7 @@ public class MaterialManager extends SimpleJsonResourceReloadListener {
 
     /** 按材料定义文件名查询（键：{@code anvilcraft_doge_plus:doge_steel_ingot}）；未定义返回 null。 */
     @Nullable
-    public static InlayMaterial getInlayMaterial(ResourceLocation fileKey) {
+    public static InlayMaterial getInlayMaterial(Identifier fileKey) {
         return INLAYS.get(fileKey);
     }
 
@@ -168,7 +168,7 @@ public class MaterialManager extends SimpleJsonResourceReloadListener {
 
     /** 按基材定义文件名查询（键：{@code anvilcraft_doge_plus:anvil}）；未定义返回 null。 */
     @Nullable
-    public static BaseMaterial getBaseMaterial(ResourceLocation fileKey) {
+    public static BaseMaterial getBaseMaterial(Identifier fileKey) {
         return BASES.get(fileKey);
     }
 

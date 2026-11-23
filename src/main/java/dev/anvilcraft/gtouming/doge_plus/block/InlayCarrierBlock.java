@@ -20,11 +20,11 @@ import dev.dubhe.anvilcraft.init.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -324,7 +324,7 @@ public class InlayCarrierBlock extends Block implements EntityBlock {
      * @return 是否至少写入了一个面
      */
     public static boolean programFaces(Level level, Map<BlockPos, Map<Direction, FaceMode>> changes) {
-        if (level.isClientSide) return false;
+        if (level.isClientSide()) return false;
 
         List<Map.Entry<BlockPos, BlockState>> touched = new ArrayList<>();
         for (Map.Entry<BlockPos, Map<Direction, FaceMode>> entry : changes.entrySet()) {
@@ -425,7 +425,7 @@ public class InlayCarrierBlock extends Block implements EntityBlock {
      * <p>写入数据的方块字段统一改为当前方块，来源磁盘只提供内容（其方块字段是来源方块）。</p>
      */
     public static void replaceInlays(Level level, BlockPos pos, BlockInlays inlays) {
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof InlayCarrierBlock)) return;
         BlockInlayManager.put(level, pos, inlays.withBlock(state.getBlock()));
@@ -493,7 +493,7 @@ public class InlayCarrierBlock extends Block implements EntityBlock {
      * 交回物品处理（放方块等）。只在服务端真正执行存储 / 套用，客户端返回成功不做预测。</p>
      */
     @Override
-    protected ItemInteractionResult useItemOn(
+    protected InteractionResult useItemOn(
             ItemStack stack,
             BlockState state,
             Level level,
@@ -501,17 +501,17 @@ public class InlayCarrierBlock extends Block implements EntityBlock {
             Player player,
             InteractionHand hand,
             BlockHitResult hit) {
-        if (!stack.is(ModItems.DISK.get())) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+        if (!stack.is(ModItems.DISK.get())) return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof InlayCarrierBlockEntity entity)) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         // 磁盘的存 / 取 / 清行为都由 IDiskCloneable#useDisk 统一实现，这里只做结果映射。
         return switch (entity.useDisk(level, player, hand, stack, hit)) {
-            case SUCCESS -> ItemInteractionResult.SUCCESS;
-            case CONSUME -> ItemInteractionResult.CONSUME;
-            case FAIL -> ItemInteractionResult.FAIL;
-            default -> ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            case SUCCESS -> InteractionResult.SUCCESS;
+            case CONSUME -> InteractionResult.CONSUME;
+            case FAIL -> InteractionResult.FAIL;
+            default -> InteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         };
     }
 

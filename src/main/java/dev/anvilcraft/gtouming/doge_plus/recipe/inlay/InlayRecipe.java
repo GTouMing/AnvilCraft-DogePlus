@@ -10,7 +10,7 @@ import dev.anvilcraft.gtouming.doge_plus.recipe.inlay_crafting.InlayMatcher;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.AbstractProcessRecipe;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -34,24 +34,24 @@ import java.util.List;
 public class InlayRecipe extends AbstractProcessRecipe<InlayRecipe> {
 
     /** 文件名键：裸名默认使用本 mod 命名空间（如 {@code doge_steel_ingot} → {@code anvilcraft_doge_plus:doge_steel_ingot}）。 */
-    private static final Codec<ResourceLocation> FILE_ID_CODEC = Codec.STRING.xmap(
-            s -> s.contains(":") ? ResourceLocation.parse(s) : AnvilCraftDogePlus.of(s),
-            ResourceLocation::toString
+    private static final Codec<Identifier> FILE_ID_CODEC = Codec.STRING.xmap(
+            s -> s.contains(":") ? Identifier.parse(s) : AnvilCraftDogePlus.of(s),
+            Identifier::toString
     );
-    private final ResourceLocation inlay;
-    private final ResourceLocation base;
+    private final Identifier inlay;
+    private final Identifier base;
 
-    public InlayRecipe(ResourceLocation inlay, ResourceLocation base) {
+    public InlayRecipe(Identifier inlay, Identifier base) {
         super(new Property());
         this.inlay = inlay;
         this.base = base;
     }
 
-    public ResourceLocation inlay() {
+    public Identifier inlay() {
         return inlay;
     }
 
-    public ResourceLocation base() {
+    public Identifier base() {
         return base;
     }
 
@@ -97,7 +97,7 @@ public class InlayRecipe extends AbstractProcessRecipe<InlayRecipe> {
      */
     @Nullable
     public static InlayRecipe find(Level level, ItemStack inlayStack, ItemStack baseStack) {
-        List<RecipeHolder<InlayRecipe>> recipes = level.getRecipeManager()
+        List<RecipeHolder<InlayRecipe>> recipes = level.recipeAccess()
                 .getAllRecipesFor(ModRecipeTypes.INLAY_TYPE.get());
 
         for (RecipeHolder<InlayRecipe> holder : recipes) {
@@ -122,7 +122,7 @@ public class InlayRecipe extends AbstractProcessRecipe<InlayRecipe> {
         if (inlayStack.isEmpty() || baseStack.isEmpty()) return false;
         if (!MaterialManager.hasSocket(baseStack)) return false;
 
-        List<RecipeHolder<InlayCraftingRecipe>> recipes = level.getRecipeManager()
+        List<RecipeHolder<InlayCraftingRecipe>> recipes = level.recipeAccess()
                 .getAllRecipesFor(ModRecipeTypes.INLAY_CRAFTING_TYPE.get());
         for (RecipeHolder<InlayCraftingRecipe> holder : recipes) {
             InlayCraftingRecipe crafting = holder.value();
@@ -146,27 +146,19 @@ public class InlayRecipe extends AbstractProcessRecipe<InlayRecipe> {
 
     // ==================== 序列化器 ====================
 
-    public static class Serializer implements RecipeSerializer<InlayRecipe> {
+    public static final MapCodec<InlayRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            FILE_ID_CODEC.fieldOf("inlay").forGetter(InlayRecipe::inlay),
+            FILE_ID_CODEC.fieldOf("base").forGetter(InlayRecipe::base)
+    ).apply(instance, InlayRecipe::new));
 
-        public static final MapCodec<InlayRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                FILE_ID_CODEC.fieldOf("inlay").forGetter(InlayRecipe::inlay),
-                FILE_ID_CODEC.fieldOf("base").forGetter(InlayRecipe::base)
-        ).apply(instance, InlayRecipe::new));
+    public static final StreamCodec<RegistryFriendlyByteBuf, InlayRecipe> STREAM_CODEC = StreamCodec.composite(
+            Identifier.STREAM_CODEC, InlayRecipe::inlay,
+            Identifier.STREAM_CODEC, InlayRecipe::base,
+            InlayRecipe::new
+    );
 
-        public static final StreamCodec<RegistryFriendlyByteBuf, InlayRecipe> STREAM_CODEC = StreamCodec.composite(
-                ResourceLocation.STREAM_CODEC, InlayRecipe::inlay,
-                ResourceLocation.STREAM_CODEC, InlayRecipe::base,
-                InlayRecipe::new
-        );
-
-        @Override
-        public MapCodec<InlayRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, InlayRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
+    /** 26.1 起 {@code RecipeSerializer} 是 record(MapCodec, StreamCodec)，不再需要实现类。 */
+    public static RecipeSerializer<InlayRecipe> serializer() {
+        return new RecipeSerializer<>(CODEC, STREAM_CODEC);
     }
 }

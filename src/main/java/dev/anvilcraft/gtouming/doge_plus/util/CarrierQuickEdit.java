@@ -61,7 +61,7 @@ public final class CarrierQuickEdit {
      * @return 是否实际改写了面属性
      */
     public static boolean apply(Level level, BlockPos pos, Direction face, ItemStack held, boolean invert) {
-        if (level.isClientSide) return false;
+        if (level.isClientSide()) return false;
 
         Block targetBlock = level.getBlockState(pos).getBlock();
         if (!(targetBlock instanceof InlayCarrierBlock target) || !target.isProgrammable()) return false;

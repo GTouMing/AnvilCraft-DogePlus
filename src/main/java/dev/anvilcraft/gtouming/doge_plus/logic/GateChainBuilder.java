@@ -56,7 +56,7 @@ public final class GateChainBuilder {
             FaceMode gateType,
             @Nullable Direction finalFace) {
         Level level = player.level();
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
         if (isTooFarAway(player, originPos)) return;
 
         ItemStack held = player.getMainHandItem();
@@ -98,7 +98,7 @@ public final class GateChainBuilder {
      */
     public static void remove(Player player, List<BlockPos> requested) {
         Level level = player.level();
-        if (level.isClientSide || requested.isEmpty()) return;
+        if (level.isClientSide() || requested.isEmpty()) return;
         if (isTooFarAway(player, requested.getFirst())) return;
 
         int max = AnvilCraftDogePlus.CONFIG.maxGateChainLength;

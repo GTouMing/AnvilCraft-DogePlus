@@ -83,7 +83,7 @@ public class InlayTableBlockEntity extends AbstractProcessingTableBlockEntity {
      * @return 是否至少完成了一次镶嵌或取下操作
      */
     public boolean processInlay(Level level, float fallDistance) {
-        if (level.isClientSide) return false;
+        if (level.isClientSide()) return false;
 
         ItemStack material = slots[SLOT_MATERIAL];
         ItemStack base = slots[SLOT_BASE];

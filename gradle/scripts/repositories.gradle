@@ -1,7 +1,7 @@
 repositories {
     mavenLocal()
     mavenCentral()
-    // AnvilCraft 生态（AnvilCraft / AnvilLib / Ageratum）固定从 Cjsah 取：否则会先落到
+    // AnvilCraft 生态（AnvilCraft / Ageratum）固定从 Cjsah 取：否则会先落到
     // NeoForge 仓库（那里没有这些 group，网络受限时还会直接连接超时，导致依赖解析失败）。
     exclusiveContent {
         forRepository {
@@ -12,8 +12,17 @@ repositories {
         }
         filter {
             includeGroup "dev.dubhe"
-            includeGroup "dev.anvilcraft.lib"
             includeGroup "dev.anvilcraft.resource"
+        }
+    }
+    // AnvilLib 26.1 的正式版 2.0.0 只发布到 Maven Central；Cjsah 上只有 +snapshot 后缀号。
+    // 该 group 仍需单独锁定仓库，否则会被 NeoForge 仓库拦截。
+    exclusiveContent {
+        forRepository {
+            mavenCentral()
+        }
+        filter {
+            includeGroup "dev.anvilcraft.lib"
         }
     }
     maven { // Registrate Fork

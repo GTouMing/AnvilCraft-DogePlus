@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * 将 {@link FlyingAnvilEntity} 渲染为铁砧方块。
@@ -36,7 +36,7 @@ public class FlyingAnvilEntityRenderer extends EntityRenderer<FlyingAnvilEntity>
     }
 
     @Override
-    public ResourceLocation getTextureLocation(FlyingAnvilEntity entity) {
+    public Identifier getTextureLocation(FlyingAnvilEntity entity) {
         return TextureAtlas.LOCATION_BLOCKS;
     }
 }

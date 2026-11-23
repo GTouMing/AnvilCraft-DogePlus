@@ -5,7 +5,7 @@ import dev.anvilcraft.gtouming.doge_plus.client.renderer.GiantDogeAnvilRenderer;
 import dev.anvilcraft.gtouming.doge_plus.init.ModBlocks;
 import dev.anvilcraft.lib.v2.util.ShapeUtil;
 import dev.dubhe.anvilcraft.api.event.AnvilEvent;
-import dev.dubhe.anvilcraft.block.GiantAnvilBlock;
+import dev.dubhe.anvilcraft.block.workstation.GiantAnvilBlock;
 import dev.dubhe.anvilcraft.block.state.Cube3x3PartHalf;
 import dev.dubhe.anvilcraft.block.state.GiantAnvilCube;
 import dev.dubhe.anvilcraft.entity.FallingGiantAnvilEntity;
@@ -188,7 +188,7 @@ public class GiantDogeAnvil extends GiantAnvilBlock {
             ModSoundEvents.GIANT_ANVIL_LAND.get(),
             SoundSource.BLOCKS,
             0.55f,
-            level.random.nextFloat() * 0.1F + 0.55f);
+            level.getRandom().nextFloat() * 0.1F + 0.55f);
     }
 
     /**

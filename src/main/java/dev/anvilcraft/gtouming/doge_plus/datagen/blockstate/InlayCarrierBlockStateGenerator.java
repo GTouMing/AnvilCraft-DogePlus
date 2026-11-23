@@ -7,7 +7,7 @@ import dev.anvilcraft.gtouming.doge_plus.mixin.SimpleBakedModelRenderTypeMixin;
 import dev.anvilcraft.lib.v2.registrum.providers.DataGenContext;
 import dev.anvilcraft.lib.v2.registrum.providers.RegistrumBlockstateProvider;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder;
@@ -297,7 +297,7 @@ public final class InlayCarrierBlockStateGenerator {
     /** 引用 hand-written（Blockbench 导出）的既有模型。 */
     private static ModelFile existing(RegistrumBlockstateProvider provider, String path) {
         return new ModelFile.ExistingModelFile(
-                ResourceLocation.fromNamespaceAndPath(AnvilCraftDogePlus.MOD_ID, "block/" + path),
+                Identifier.fromNamespaceAndPath(AnvilCraftDogePlus.MOD_ID, "block/" + path),
                 provider.models().existingFileHelper);
     }
 

@@ -77,7 +77,7 @@ public class InlayCarrierInteractionEvent {
 
         // 阻止左键开始破坏方块（客户端也要拦截，避免预测破坏）
         event.setCanceled(true);
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
 
         ItemStack offhand = player.getOffhandItem();
         MaterialManager.InlayMaterial material = MaterialManager.getInlayMaterial(offhand);

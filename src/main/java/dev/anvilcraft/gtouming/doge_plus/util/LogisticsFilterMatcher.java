@@ -2,7 +2,7 @@ package dev.anvilcraft.gtouming.doge_plus.util;
 
 import dev.dubhe.anvilcraft.init.item.ModComponents;
 import dev.dubhe.anvilcraft.init.item.ModItems;
-import dev.dubhe.anvilcraft.item.FilterItem;
+import dev.dubhe.anvilcraft.item.property.component.FilterContent;
 import dev.dubhe.anvilcraft.item.property.component.StructureDiskData;
 import dev.dubhe.anvilcraft.util.StructureLoadUtil;
 import net.minecraft.world.item.Item;
@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 物流过滤匹配：在 {@link FilterItem#filter} 的基础上，让结构磁盘按“结构里包含的方块”匹配。
+ * 物流过滤匹配：在 {@link FilterContent#filter} 的基础上，让结构磁盘按“结构里包含的方块”匹配。
  *
  * <p>普通物品 / 过滤器仍走前置逻辑；{@code anvilcraft:structure_disk} 会读取结构 NBT 的 palette，
  * 把其中的方块物品集合缓存起来，候选物品只要是结构里出现过的方块就放行。结构文件按文件名缓存，
@@ -44,11 +44,11 @@ public final class LogisticsFilterMatcher {
      */
     public static boolean matches(Level level, ItemStack filter, ItemStack stack) {
         if (filter.isEmpty()) return true;
-        if (!filter.is(ModItems.STRUCTURE_DISK.get())) return FilterItem.filter(filter, stack);
+        if (!filter.is(ModItems.STRUCTURE_DISK.get())) return FilterContent.filter(filter, stack, false);
         if (stack.isEmpty()) return false;
 
         // 结构磁盘之间仍按物品本身匹配；其余候选按结构内的方块集合匹配。
-        if (FilterItem.filter(filter, stack)) return true;
+        if (FilterContent.filter(filter, stack, false)) return true;
         return structureBlocks(level, filter).contains(stack.getItem());
     }
 

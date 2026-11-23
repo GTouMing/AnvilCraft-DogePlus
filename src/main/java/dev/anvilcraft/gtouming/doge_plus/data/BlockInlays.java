@@ -7,7 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -70,7 +70,7 @@ public record BlockInlays(
             StreamCodec.of(BlockInlays::write, BlockInlays::read);
 
     private static final StreamCodec<ByteBuf, Block> BLOCK_CODEC =
-            ResourceLocation.STREAM_CODEC.map(BuiltInRegistries.BLOCK::get, BuiltInRegistries.BLOCK::getKey);
+            Identifier.STREAM_CODEC.map(BuiltInRegistries.BLOCK::get, BuiltInRegistries.BLOCK::getKey);
     private static final StreamCodec<ByteBuf, List<InlayEntry>> INLAY_LIST_CODEC =
             ByteBufCodecs.collection(ArrayList::new, InlayEntry.STREAM_CODEC);
     private static final StreamCodec<ByteBuf, Map<Direction, FaceMode>> FACE_MAP_CODEC =

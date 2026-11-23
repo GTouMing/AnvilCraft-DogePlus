@@ -5,7 +5,7 @@ import com.google.gson.JsonObject;
 import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import dev.anvilcraft.gtouming.doge_plus.recipe.inlay.InlayProperty;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
@@ -61,7 +61,7 @@ public class MaterialBuilder {
      *             或 AnvilCraft 的 entry 常量均实现 {@link ItemLike}）；方块会自动关联其同名物品
      */
     public MaterialBuilder item(ItemLike item) {
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(item.asItem());
+        Identifier id = BuiltInRegistries.ITEM.getKey(item.asItem());
         if (id.equals(BuiltInRegistries.ITEM.getDefaultKey())) {
             throw new IllegalArgumentException("Item " + item + " is not registered in the item registry");
         }
@@ -78,7 +78,7 @@ public class MaterialBuilder {
      *            location 天然表达，无需额外建模
      */
     public MaterialBuilder tag(TagKey<?> tag) {
-        ResourceLocation id = tag.location();
+        Identifier id = tag.location();
         JsonObject condition = new JsonObject();
         condition.addProperty("tag", id.toString());
         this.conditions.add(condition);
@@ -108,7 +108,7 @@ public class MaterialBuilder {
      * @param components 组件内容（如 {@code {"minecraft:potion_contents": {"potion": "minecraft:water"}}}）
      */
     public MaterialBuilder dataComponent(ItemLike item, JsonObject components) {
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(item.asItem());
+        Identifier id = BuiltInRegistries.ITEM.getKey(item.asItem());
         if (id.equals(BuiltInRegistries.ITEM.getDefaultKey())) {
             throw new IllegalArgumentException("Item " + item + " is not registered in the item registry");
         }
@@ -143,7 +143,7 @@ public class MaterialBuilder {
      */
     public MaterialBuilder attributes(InlayProperty... properties) {
         for (InlayProperty property : properties) {
-            ResourceLocation id = property.id();
+            Identifier id = property.id();
             this.attributes.add(id.getNamespace().equals(AnvilCraftDogePlus.MOD_ID) ? id.getPath() : id.toString());
         }
         return this;

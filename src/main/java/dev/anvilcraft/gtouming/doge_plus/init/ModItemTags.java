@@ -1,7 +1,7 @@
 package dev.anvilcraft.gtouming.doge_plus.init;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
@@ -16,5 +16,5 @@ public class ModItemTags {
 
     /** 图腾：不死图腾 + 前置的追溯图腾 / 狂暴图腾。 */
     public static final TagKey<Item> TOTEMS = TagKey.create(
-            Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "totems"));
+            Registries.ITEM, Identifier.fromNamespaceAndPath("c", "totems"));
 }

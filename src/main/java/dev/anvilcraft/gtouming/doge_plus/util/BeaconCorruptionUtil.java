@@ -6,7 +6,7 @@ import dev.dubhe.anvilcraft.init.item.ModItems;
 import dev.dubhe.anvilcraft.util.TriggerUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
@@ -27,7 +27,7 @@ public final class BeaconCorruptionUtil {
 
     /** 镶嵌条目中是否含「诅咒金锭」这个物品（按条目 item id 判定）。 */
     public static boolean hasCursedGold(List<InlayEntry> inlays) {
-        ResourceLocation cursedGold = BuiltInRegistries.ITEM.getKey(ModItems.CURSED_GOLD_INGOT.asItem());
+        Identifier cursedGold = BuiltInRegistries.ITEM.getKey(ModItems.CURSED_GOLD_INGOT.asItem());
         for (InlayEntry entry : inlays) {
             if (entry.id().equals(cursedGold)) return true;
         }
@@ -50,7 +50,7 @@ public final class BeaconCorruptionUtil {
     public static boolean tryConvert(Level level, BlockPos beaconPos) {
         int pyramidLevel = cursedPyramidLevel(level, beaconPos);
         if (pyramidLevel <= 0) return false;
-        if (level.random.nextDouble() >= CHANCE[pyramidLevel]) return false;
+        if (level.getRandom().nextDouble() >= CHANCE[pyramidLevel]) return false;
         level.setBlockAndUpdate(beaconPos, ModBlocks.CORRUPTED_BEACON.getDefaultState());
         TriggerUtil.convertBeacon(level, beaconPos);
         return true;

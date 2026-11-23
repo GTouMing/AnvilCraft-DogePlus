@@ -23,7 +23,7 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -89,7 +89,7 @@ public class DogeAnvil extends BetterAnvilBlock implements IHammerRemovable {
             Player player,
             InteractionHand hand,
             BlockHitResult hit) {
-        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
 
         int growth = state.getValue(GROWTH);
         int maxGrowth = CONFIG.maxGrowth;
@@ -193,7 +193,7 @@ public class DogeAnvil extends BetterAnvilBlock implements IHammerRemovable {
                 (ServerLevel) level,
                 null, null,
                 pos,
-                MobSpawnType.SPAWN_EGG,
+                EntitySpawnReason.SPAWN_EGG,
                 true,
                 false
         ) != null) {

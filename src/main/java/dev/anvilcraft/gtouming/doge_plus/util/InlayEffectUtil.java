@@ -5,7 +5,7 @@ import dev.anvilcraft.gtouming.doge_plus.data.InlayEntry;
 import dev.anvilcraft.gtouming.doge_plus.recipe.inlay.InlayProperty;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -38,7 +38,7 @@ public final class InlayEffectUtil {
      * @param entity 踩踏实体
      */
     public static void applyStepEffects(Level level, BlockPos pos, Entity entity) {
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
         if (!(entity instanceof LivingEntity living)) return;
         if (level.getGameTime() % STEP_EFFECT_PERIOD != 0) return;
 
@@ -69,7 +69,7 @@ public final class InlayEffectUtil {
 
     @Nullable
     private static MobEffectInstance firstEffectFrom(InlayEntry entry) {
-        ResourceLocation potionId = entry.potion().orElse(null);
+        Identifier potionId = entry.potion().orElse(null);
         if (potionId == null) return null;
         var potionHolder = BuiltInRegistries.POTION.getHolder(potionId).orElse(null);
         if (potionHolder == null) return null;

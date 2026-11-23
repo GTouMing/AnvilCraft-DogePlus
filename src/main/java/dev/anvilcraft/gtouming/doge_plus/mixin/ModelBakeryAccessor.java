@@ -3,7 +3,7 @@ package dev.anvilcraft.gtouming.doge_plus.mixin;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
@@ -19,5 +19,5 @@ public interface ModelBakeryAccessor {
     Map<ModelResourceLocation, UnbakedModel> getTopLevelModels();
 
     @Accessor
-    Map<ResourceLocation, UnbakedModel> getUnbakedCache();
+    Map<Identifier, UnbakedModel> getUnbakedCache();
 }

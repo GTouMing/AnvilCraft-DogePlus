@@ -2,24 +2,16 @@ package dev.anvilcraft.gtouming.doge_plus.client.renderer.model;
 
 import dev.anvilcraft.gtouming.doge_plus.block.InlayCarrierBlock;
 import dev.anvilcraft.gtouming.doge_plus.data.ClientBlockInlayData;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.ChunkRenderTypeSet;
-import net.neoforged.neoforge.client.model.IDynamicBakedModel;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.data.ModelProperty;
-import net.neoforged.neoforge.client.model.data.MultipartModelData;
-import org.jetbrains.annotations.Nullable;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.List;
 
@@ -27,35 +19,26 @@ import java.util.List;
  * 单个面的<strong>动态</strong>通道模型：按邻居决定是否用 port，按镶嵌材料决定逻辑 / 物流 wire。
  *
  * <p>两个条件都依赖世界数据，无法写进 blockstate。这里把每个面拆成一个独立模型，模型自己知道
- * 面方向；烘焙时同时准备普通 / port / 物流 / 物流 port 四套几何，渲染时用 {@link #PORT} 与
- * {@link #LOGISTICS} 选择。模型数据在 {@link #getModelData} 里读邻居方块状态与客户端
- * {@link BlockInlayManager} 算出，不会膨胀方块状态数。</p>
+ * 面方向；烘焙时同时准备普通 / port / 物流 / 物流 port 四套几何，渲染时按世界数据选择。</p>
  *
- * <p>Sodium 的 multipart 路径会把顶层 {@code MultipartModelData} 直接传给子模型（而不是
- * {@code MultiPartBakedModel#getQuads} 里那样逐个 resolve），所以 {@link #getQuads} 先调用
- * {@link MultipartModelData#resolve(ModelData, BakedModel)} 兜底；非 multipart 路径下 resolve
- * 会原样返回。</p>
+ * <p>26.1 起模型系统改用 {@link BlockStateModel#collectParts}：世界数据由入参
+ * {@code level} + {@code pos} 直接读取，不再经由 {@code ModelData} / {@code ModelProperty} 传递。</p>
  */
-public final class FaceWireModel implements IDynamicBakedModel {
-
-    /** 该面是否使用 port 变体。 */
-    public static final ModelProperty<Boolean> PORT = new ModelProperty<>();
-
-    /** 该面是否使用物流 wire（镶嵌材料是搬运角色）。 */
-    public static final ModelProperty<Boolean> LOGISTICS = new ModelProperty<>();
+@OnlyIn(Dist.CLIENT)
+public final class FaceWireModel implements BlockStateModel {
 
     private final Direction face;
-    private final BakedModel normal;
-    private final BakedModel port;
-    private final BakedModel logistics;
-    private final BakedModel logisticsPort;
+    private final BlockStateModelPart normal;
+    private final BlockStateModelPart port;
+    private final BlockStateModelPart logistics;
+    private final BlockStateModelPart logisticsPort;
 
     public FaceWireModel(
             Direction face,
-            BakedModel normal,
-            BakedModel port,
-            BakedModel logistics,
-            BakedModel logisticsPort) {
+            BlockStateModelPart normal,
+            BlockStateModelPart port,
+            BlockStateModelPart logistics,
+            BlockStateModelPart logisticsPort) {
         this.face = face;
         this.normal = normal;
         this.port = port;
@@ -63,88 +46,53 @@ public final class FaceWireModel implements IDynamicBakedModel {
         this.logisticsPort = logisticsPort;
     }
 
+    /**
+     * 几何取决于「该面是否 port」与「该面是否物流」，两者都必须进键，
+     * 否则不同组合会错误复用同一份几何。
+     */
     @Override
-    public List<BakedQuad> getQuads(
-            @Nullable BlockState state,
-            @Nullable Direction side,
-            RandomSource random,
-            ModelData modelData,
-            @Nullable RenderType renderType) {
-        ModelData resolved = MultipartModelData.resolve(modelData, this);
-        boolean usePort = Boolean.TRUE.equals(resolved.get(PORT));
-        boolean useLogistics = Boolean.TRUE.equals(resolved.get(LOGISTICS));
-        BakedModel model = useLogistics
-                ? (usePort ? this.logisticsPort : this.logistics)
-                : (usePort ? this.port : this.normal);
-        return model.getQuads(state, side, random, resolved, renderType);
+    public Object createGeometryKey(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random) {
+        return new GeometryKey(this.face, usesPort(level, pos), usesLogistics(pos));
     }
 
     @Override
-    public ModelData getModelData(
-            BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData modelData) {
-        boolean usePort = InlayCarrierBlock.usesPort(level, pos, this.face);
-        // Sodium 的模型构建线程拿到的是 LevelSlice，不是 Level；直接读客户端镜像，
-        // 避免 BlockInlayManager.get 因 level 类型不对而退回空数据。
-        boolean useLogistics = ClientBlockInlayData.get(pos).getFace(this.face).isTransfer();
-        if (!usePort && !useLogistics) return modelData;
-        ModelData.Builder builder = modelData.derive();
-        if (usePort) builder.with(PORT, true);
-        if (useLogistics) builder.with(LOGISTICS, true);
-        return builder.build();
+    public void collectParts(
+            BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, List<BlockStateModelPart> parts) {
+        parts.add(this.select(usesPort(level, pos), usesLogistics(pos)));
     }
 
     @Override
-    public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource random, ModelData modelData) {
-        ModelData resolved = MultipartModelData.resolve(modelData, this);
-        return ChunkRenderTypeSet.union(List.of(
-                this.normal.getRenderTypes(state, random, resolved),
-                this.port.getRenderTypes(state, random, resolved),
-                this.logistics.getRenderTypes(state, random, resolved),
-                this.logisticsPort.getRenderTypes(state, random, resolved)));
+    public void collectParts(RandomSource random, List<BlockStateModelPart> parts) {
+        parts.add(this.normal);
+    }
+
+    private boolean usesPort(BlockAndTintGetter level, BlockPos pos) {
+        return InlayCarrierBlock.usesPort(level, pos, this.face);
+    }
+
+    /**
+     * Sodium 的模型构建线程拿到的是 LevelSlice，不是 Level；直接读客户端镜像，
+     * 避免按 level 类型取数据时退回空结果。
+     */
+    private boolean usesLogistics(BlockPos pos) {
+        return ClientBlockInlayData.get(pos).getFace(this.face).isTransfer();
+    }
+
+    private BlockStateModelPart select(boolean usePort, boolean useLogistics) {
+        if (useLogistics) return usePort ? this.logisticsPort : this.logistics;
+        return usePort ? this.port : this.normal;
     }
 
     @Override
-    public boolean useAmbientOcclusion() {
-        return this.normal.useAmbientOcclusion();
+    public Material.Baked particleMaterial() {
+        return this.normal.particleMaterial();
     }
 
     @Override
-    public boolean isGui3d() {
-        return this.normal.isGui3d();
+    public int materialFlags() {
+        return this.normal.materialFlags();
     }
 
-    @Override
-    public boolean usesBlockLight() {
-        return this.normal.usesBlockLight();
-    }
-
-    @Override
-    public boolean isCustomRenderer() {
-        return false;
-    }
-
-    @Override
-    public TextureAtlasSprite getParticleIcon() {
-        return this.normal.getParticleIcon();
-    }
-
-    @Override
-    public ItemTransforms getTransforms() {
-        return this.normal.getTransforms();
-    }
-
-    @Override
-    public ItemOverrides getOverrides() {
-        return this.normal.getOverrides();
-    }
-
-    @Override
-    public List<BakedModel> getRenderPasses(ItemStack stack, boolean fabulous) {
-        return this.normal.getRenderPasses(stack, fabulous);
-    }
-
-    @Override
-    public List<RenderType> getRenderTypes(ItemStack stack, boolean fabulous) {
-        return this.normal.getRenderTypes(stack, fabulous);
+    private record GeometryKey(Direction face, boolean port, boolean logistics) {
     }
 }

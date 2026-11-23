@@ -14,7 +14,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -74,7 +74,7 @@ public class BlockInlayManager extends SavedData {
     public static boolean hasProperty(BlockGetter level, BlockPos pos, InlayProperty property) {
         BlockInlays bi = get(level, pos);
         for (InlayEntry entry : bi.inlays()) {
-            for (ResourceLocation propertyId : entry.attributes()) {
+            for (Identifier propertyId : entry.attributes()) {
                 // 必须用 equals：存档 / 网络同步里的属性 ID 是重新解析出来的新实例，
                 // 引用比较只在「刚由材料定义构造」时偶然成立（重进世界后永恒 / 发电会失效）。
                 if (property.id().equals(propertyId)) return true;
@@ -278,7 +278,7 @@ public class BlockInlayManager extends SavedData {
             inlayTag.put("extra", extraList);
 
             ListTag attributesList = new ListTag();
-            for (ResourceLocation attribute : inlayEntry.attributes()) {
+            for (Identifier attribute : inlayEntry.attributes()) {
                 attributesList.add(StringTag.valueOf(attribute.toString()));
             }
             inlayTag.put("attributes", attributesList);
@@ -363,7 +363,7 @@ public class BlockInlayManager extends SavedData {
      */
     public static BlockInlays readInlays(CompoundTag tag, HolderLookup.Provider registries) {
         String blockId = tag.getString("B");
-        Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(blockId));
+        Block block = BuiltInRegistries.BLOCK.get(Identifier.parse(blockId));
 
         // ===== 读取 InlayEntry 列表 =====
         List<InlayEntry> inlayEntries = new ArrayList<>();
@@ -374,7 +374,7 @@ public class BlockInlayManager extends SavedData {
 
             // 读取 id
             String idStr = inlayTag.getString("id");
-            ResourceLocation id = ResourceLocation.parse(idStr);
+            Identifier id = Identifier.parse(idStr);
 
             // 读取 extra：新格式为复合标签，旧格式（纯药水 id 字符串）照旧兼容
             List<InlayExtra> extra = new ArrayList<>();
@@ -386,14 +386,14 @@ public class BlockInlayManager extends SavedData {
             if (extraList.isEmpty()) {
                 ListTag legacyExtra = inlayTag.getList("extra", Tag.TAG_STRING);
                 for (int k = 0; k < legacyExtra.size(); k++) {
-                    extra.add(new InlayExtra.Potion(ResourceLocation.parse(legacyExtra.getString(k))));
+                    extra.add(new InlayExtra.Potion(Identifier.parse(legacyExtra.getString(k))));
                 }
             }
 
-            List<ResourceLocation> attributes = new ArrayList<>();
+            List<Identifier> attributes = new ArrayList<>();
             ListTag attributesList = inlayTag.getList("attributes", Tag.TAG_STRING);
             for (int k = 0; k < attributesList.size(); k++) {
-                attributes.add(ResourceLocation.parse(attributesList.getString(k)));
+                attributes.add(Identifier.parse(attributesList.getString(k)));
             }
 
             inlayEntries.add(new InlayEntry(id, extra, attributes));

@@ -9,7 +9,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -25,24 +25,24 @@ import java.util.Optional;
  *
  * <p>包含材料 ID、额外数据（{@link InlayExtra} 列表，如药水效果、附魔条数）与属性列表。</p>
  */
-public record InlayEntry(ResourceLocation id, List<InlayExtra> extra, List<ResourceLocation> attributes) {
+public record InlayEntry(Identifier id, List<InlayExtra> extra, List<Identifier> attributes) {
 
     // ==================== 编解码器 ====================
 
     public static final Codec<InlayEntry> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
-                    ResourceLocation.CODEC.fieldOf("id").forGetter(InlayEntry::id),
+                    Identifier.CODEC.fieldOf("id").forGetter(InlayEntry::id),
                     InlayExtra.LIST_CODEC.optionalFieldOf("extra", List.of()).forGetter(InlayEntry::extra),
-                    ResourceLocation.CODEC.listOf().optionalFieldOf("attributes", List.of()).forGetter(InlayEntry::attributes)
+                    Identifier.CODEC.listOf().optionalFieldOf("attributes", List.of()).forGetter(InlayEntry::attributes)
             ).apply(instance, InlayEntry::new)
     );
 
     public static final StreamCodec<ByteBuf, InlayEntry> STREAM_CODEC = StreamCodec.composite(
-            ResourceLocation.STREAM_CODEC,
+            Identifier.STREAM_CODEC,
             InlayEntry::id,
             InlayExtra.LIST_STREAM_CODEC,
             InlayEntry::extra,
-            ByteBufCodecs.collection(ArrayList::new, ResourceLocation.STREAM_CODEC),
+            ByteBufCodecs.collection(ArrayList::new, Identifier.STREAM_CODEC),
             InlayEntry::attributes,
             InlayEntry::new
     );
@@ -78,7 +78,7 @@ public record InlayEntry(ResourceLocation id, List<InlayExtra> extra, List<Resou
             return empty();
         }
 
-        List<ResourceLocation> attributes = material.properties().stream().map(InlayProperty::id).toList();
+        List<Identifier> attributes = material.properties().stream().map(InlayProperty::id).toList();
         return build(stack, attributes, nesting);
     }
 
@@ -101,8 +101,8 @@ public record InlayEntry(ResourceLocation id, List<InlayExtra> extra, List<Resou
     }
 
     /** 按物品与属性列表构造条目，并抽取额外数据。 */
-    private static InlayEntry build(ItemStack stack, List<ResourceLocation> attributes, InlayExtra.Nesting nesting) {
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+    private static InlayEntry build(ItemStack stack, List<Identifier> attributes, InlayExtra.Nesting nesting) {
+        Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         List<InlayExtra> extra = new ArrayList<>();
 
         // 药水效果：只有带「效果」属性的材料才提取，镶嵌后仍能还原出对应药水
@@ -110,7 +110,7 @@ public record InlayEntry(ResourceLocation id, List<InlayExtra> extra, List<Resou
             PotionContents potionContents = stack.get(DataComponents.POTION_CONTENTS);
             if (potionContents != null) {
                 potionContents.potion().ifPresent(potionHolder -> {
-                    ResourceLocation potionId = BuiltInRegistries.POTION.getKey(potionHolder.value());
+                    Identifier potionId = BuiltInRegistries.POTION.getKey(potionHolder.value());
                     if (potionId != null) extra.add(new InlayExtra.Potion(potionId));
                 });
             }
@@ -172,9 +172,9 @@ public record InlayEntry(ResourceLocation id, List<InlayExtra> extra, List<Resou
     }
 
     /** 本条目的药水效果（无此项时为空）。 */
-    public Optional<ResourceLocation> potion() {
+    public Optional<Identifier> potion() {
         for (InlayExtra data : extra) {
-            if (data instanceof InlayExtra.Potion(ResourceLocation potion1)) {
+            if (data instanceof InlayExtra.Potion(Identifier potion1)) {
                 return Optional.of(potion1);
             }
         }
@@ -198,7 +198,7 @@ public record InlayEntry(ResourceLocation id, List<InlayExtra> extra, List<Resou
 
         ItemStack stack = new ItemStack(item);
 
-        Optional<ResourceLocation> potionId = potion();
+        Optional<Identifier> potionId = potion();
         if (potionId.isEmpty()) {
             return stack;
         }
@@ -217,7 +217,7 @@ public record InlayEntry(ResourceLocation id, List<InlayExtra> extra, List<Resou
      */
     public static InlayEntry empty() {
         return new InlayEntry(
-                ResourceLocation.withDefaultNamespace("air"),
+                Identifier.withDefaultNamespace("air"),
                 new ArrayList<>(),
                 new ArrayList<>()
         );
@@ -231,7 +231,7 @@ public record InlayEntry(ResourceLocation id, List<InlayExtra> extra, List<Resou
      * 检查是否为空数据
      */
     public boolean isEmpty() {
-        return id.equals(ResourceLocation.withDefaultNamespace("air"));
+        return id.equals(Identifier.withDefaultNamespace("air"));
     }
 
     // ==================== 工具方法 ====================

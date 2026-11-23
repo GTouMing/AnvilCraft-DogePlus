@@ -116,7 +116,7 @@ public abstract class ItemEntityMixin extends Entity implements ICaptured {
 
     @Inject(method = "tick", at = @At(value = "HEAD"))
     private void onTickRemove(CallbackInfo ci) {
-        if (this.level().isClientSide) return;
+        if (this.level().isClientSide()) return;
         if (!this.doge_plus$isCaptured()) return;
         if (this.level().getEntitiesOfClass(DogeNodeEntity.class,
                 new AABB(this.position(), this.position()).inflate(0.6)).isEmpty()) {

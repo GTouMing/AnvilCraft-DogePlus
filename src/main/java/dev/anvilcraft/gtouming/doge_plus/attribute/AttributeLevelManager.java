@@ -4,7 +4,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.Level;
@@ -35,7 +35,7 @@ public class AttributeLevelManager extends SavedData {
     }
 
     /** 实体 UUID → (属性键 → 计数)。 */
-    private final Map<UUID, Map<ResourceLocation, Entry>> LEVELS = new HashMap<>();
+    private final Map<UUID, Map<Identifier, Entry>> LEVELS = new HashMap<>();
 
     @Nullable
     public static AttributeLevelManager get(Level level) {
@@ -52,12 +52,12 @@ public class AttributeLevelManager extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider provider) {
         ListTag entityList = new ListTag();
-        for (Map.Entry<UUID, Map<ResourceLocation, Entry>> entityEntry : LEVELS.entrySet()) {
+        for (Map.Entry<UUID, Map<Identifier, Entry>> entityEntry : LEVELS.entrySet()) {
             CompoundTag entityTag = new CompoundTag();
             entityTag.putUUID("uuid", entityEntry.getKey());
 
             ListTag entryList = new ListTag();
-            for (Map.Entry<ResourceLocation, Entry> e : entityEntry.getValue().entrySet()) {
+            for (Map.Entry<Identifier, Entry> e : entityEntry.getValue().entrySet()) {
                 CompoundTag entryTag = new CompoundTag();
                 entryTag.putString("key", e.getKey().toString());
                 entryTag.putInt("count", e.getValue().count());
@@ -85,11 +85,11 @@ public class AttributeLevelManager extends SavedData {
             CompoundTag entityTag = entityList.getCompound(i);
             UUID uuid = entityTag.getUUID("uuid");
 
-            Map<ResourceLocation, Entry> entries = new HashMap<>();
+            Map<Identifier, Entry> entries = new HashMap<>();
             ListTag entryList = entityTag.getList("entries", Tag.TAG_COMPOUND);
             for (int j = 0; j < entryList.size(); j++) {
                 CompoundTag entryTag = entryList.getCompound(j);
-                ResourceLocation key = ResourceLocation.parse(entryTag.getString("key"));
+                Identifier key = Identifier.parse(entryTag.getString("key"));
                 int count = entryTag.getInt("count");
 
                 Set<EquipmentSlot> sources = EnumSet.noneOf(EquipmentSlot.class);
@@ -116,12 +116,12 @@ public class AttributeLevelManager extends SavedData {
     // ==================== 数据操作 ====================
 
     /** 某实体当前记录；无记录返回空表。 */
-    public Map<ResourceLocation, Entry> get(UUID uuid) {
+    public Map<Identifier, Entry> get(UUID uuid) {
         return LEVELS.getOrDefault(uuid, Map.of());
     }
 
     /** 覆盖某实体的记录；空记录则移除，避免存档膨胀。 */
-    public void set(UUID uuid, Map<ResourceLocation, Entry> entries) {
+    public void set(UUID uuid, Map<Identifier, Entry> entries) {
         if (entries.isEmpty()) {
             if (LEVELS.remove(uuid) != null) setDirty();
         } else {
