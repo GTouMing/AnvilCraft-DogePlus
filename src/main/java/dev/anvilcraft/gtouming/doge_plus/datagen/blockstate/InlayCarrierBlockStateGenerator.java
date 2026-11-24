@@ -12,7 +12,6 @@ import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.data.models.blockstates.ConditionBuilder;
 import net.minecraft.client.data.models.blockstates.MultiPartGenerator;
 import net.minecraft.client.renderer.block.dispatch.Variant;
-import net.minecraft.client.renderer.block.dispatch.VariantMutator;
 import net.neoforged.neoforge.client.model.generators.blockstate.CustomBlockStateModelBuilder;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -301,10 +300,10 @@ public final class InlayCarrierBlockStateGenerator {
                 AnvilCraftDogePlus.of("block/" + base),
                 AnvilCraftDogePlus.of("block/" + port),
                 inlay ? AnvilCraftDogePlus.of("block/carrier/logistics/wire_combined") : null,
-                inlay ? AnvilCraftDogePlus.of("block/carrier/logistics/wire_port_combined") : null);
+                inlay ? AnvilCraftDogePlus.of("block/carrier/logistics/wire_port_combined") : null,
+                xRot,
+                yRot);
         CustomBlockStateModelBuilder builder = new CustomBlockStateModelBuilder.Simple(geometry);
-        if (xRot != 0) builder = builder.with(VariantMutator.X_ROT.withValue(Quadrant.parseJson(xRot)));
-        if (yRot != 0) builder = builder.with(VariantMutator.Y_ROT.withValue(Quadrant.parseJson(yRot)));
         return MultiVariant.of(builder);
     }
 

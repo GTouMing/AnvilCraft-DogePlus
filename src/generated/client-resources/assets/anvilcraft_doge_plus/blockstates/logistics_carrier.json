@@ -67,7 +67,8 @@
         "type": "anvilcraft_doge_plus:carrier_wire",
         "face": "down",
         "normal": "anvilcraft_doge_plus:block/carrier/logistics/wire_combined",
-        "port": "anvilcraft_doge_plus:block/carrier/logistics/wire_port_combined"
+        "port": "anvilcraft_doge_plus:block/carrier/logistics/wire_port_combined",
+        "x": 90
       },
       "when": {
         "down": "powered|unpowered"
@@ -87,7 +88,8 @@
         "type": "anvilcraft_doge_plus:carrier_wire",
         "face": "up",
         "normal": "anvilcraft_doge_plus:block/carrier/logistics/wire_combined",
-        "port": "anvilcraft_doge_plus:block/carrier/logistics/wire_port_combined"
+        "port": "anvilcraft_doge_plus:block/carrier/logistics/wire_port_combined",
+        "x": 270
       },
       "when": {
         "up": "powered|unpowered"
@@ -126,7 +128,8 @@
         "type": "anvilcraft_doge_plus:carrier_wire",
         "face": "south",
         "normal": "anvilcraft_doge_plus:block/carrier/logistics/wire_combined",
-        "port": "anvilcraft_doge_plus:block/carrier/logistics/wire_port_combined"
+        "port": "anvilcraft_doge_plus:block/carrier/logistics/wire_port_combined",
+        "y": 180
       },
       "when": {
         "south": "powered|unpowered"
@@ -146,7 +149,8 @@
         "type": "anvilcraft_doge_plus:carrier_wire",
         "face": "west",
         "normal": "anvilcraft_doge_plus:block/carrier/logistics/wire_combined",
-        "port": "anvilcraft_doge_plus:block/carrier/logistics/wire_port_combined"
+        "port": "anvilcraft_doge_plus:block/carrier/logistics/wire_port_combined",
+        "y": 270
       },
       "when": {
         "west": "powered|unpowered"
@@ -166,7 +170,8 @@
         "type": "anvilcraft_doge_plus:carrier_wire",
         "face": "east",
         "normal": "anvilcraft_doge_plus:block/carrier/logistics/wire_combined",
-        "port": "anvilcraft_doge_plus:block/carrier/logistics/wire_port_combined"
+        "port": "anvilcraft_doge_plus:block/carrier/logistics/wire_port_combined",
+        "y": 90
       },
       "when": {
         "east": "powered|unpowered"

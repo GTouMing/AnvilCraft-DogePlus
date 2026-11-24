@@ -396,13 +396,17 @@ public class ClientEventHandler {
         event.getBakingResult().itemStackModels().put(itemId, new BlockStateItemModel(blockModel, state));
     }
 
-    /** 物品图标代表状态：东西南北已镶嵌（未通电），上下空、中心体绘制。 */
+    /**
+     * 物品图标代表状态：只渲染中心体，四个水平面保持未镶嵌。
+     *
+     * <p>面若设成 {@code UNPOWERED}，blockstate 里该面的 wire / 棱件条件也会命中，
+     * 物品图标上就会多出通道件——而物品本来只该显示中心方块。这里用 {@code NONE}
+     * 让所有面级部件都不匹配，配合 {@code hub=true} 只留下中心体。</p>
+     */
     private static BlockState representativeItemState(Block block) {
         BlockState state = block.defaultBlockState();
         for (Direction face : Direction.values()) {
-            state = state.setValue(
-                    InlayCarrierBlock.property(face),
-                    face.getAxis().isHorizontal() ? CarrierWire.UNPOWERED : CarrierWire.NONE);
+            state = state.setValue(InlayCarrierBlock.property(face), CarrierWire.NONE);
         }
         return state.setValue(InlayCarrierBlock.HUB, true);
     }

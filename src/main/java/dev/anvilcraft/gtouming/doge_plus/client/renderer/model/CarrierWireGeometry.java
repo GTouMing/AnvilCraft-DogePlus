@@ -29,18 +29,36 @@ public record CarrierWireGeometry(
         Identifier normal,
         Identifier port,
         @Nullable Identifier logistics,
-        @Nullable Identifier logisticsPort) implements CustomUnbakedBlockStateModel {
+        @Nullable Identifier logisticsPort,
+        int xRot,
+        int yRot) implements CustomUnbakedBlockStateModel {
 
     public static final String TYPE_ID = "carrier_wire";
 
-    public static final MapCodec<CarrierWireGeometry> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Direction.CODEC.fieldOf("face").forGetter(CarrierWireGeometry::face),
-            Identifier.CODEC.fieldOf("normal").forGetter(CarrierWireGeometry::normal),
-            Identifier.CODEC.fieldOf("port").forGetter(CarrierWireGeometry::port),
-            Identifier.CODEC.optionalFieldOf("logistics").forGetter(g -> java.util.Optional.ofNullable(g.logistics)),
-            Identifier.CODEC.optionalFieldOf("logistics_port").forGetter(g -> java.util.Optional.ofNullable(g.logisticsPort))
-    ).apply(instance, (face, normal, port, logistics, logisticsPort) ->
-            new CarrierWireGeometry(face, normal, port, logistics.orElse(null), logisticsPort.orElse(null))));
+    /**
+     * 朝向旋转（单位：90° 的象限）。
+     *
+     * <p>普通模型可以在 blockstate 里写 {@code "x"/"y"} 让 {@code Variant} 带旋转烘焙，
+     * 但自定义模型走的是 {@code MultiVariant.customBlockStateModels} 分支，
+     * {@code CustomBlockStateModelBuilder.Simple.with(VariantMutator)} 是空实现
+     * （直接 {@code return this}），旋转会被静默丢弃——六个面于是全渲染成默认朝向。
+     * 因此旋转必须由本类自己携带并在 {@link #bake} 时施加。</p>
+     */
+    private static com.mojang.serialization.MapCodec<CarrierWireGeometry> codecOf() {
+        return RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Direction.CODEC.fieldOf("face").forGetter(CarrierWireGeometry::face),
+                Identifier.CODEC.fieldOf("normal").forGetter(CarrierWireGeometry::normal),
+                Identifier.CODEC.fieldOf("port").forGetter(CarrierWireGeometry::port),
+                Identifier.CODEC.optionalFieldOf("logistics").forGetter(g -> java.util.Optional.ofNullable(g.logistics)),
+                Identifier.CODEC.optionalFieldOf("logistics_port").forGetter(g -> java.util.Optional.ofNullable(g.logisticsPort)),
+                com.mojang.serialization.Codec.INT.optionalFieldOf("x", 0).forGetter(CarrierWireGeometry::xRot),
+                com.mojang.serialization.Codec.INT.optionalFieldOf("y", 0).forGetter(CarrierWireGeometry::yRot)
+        ).apply(instance, (face, normal, port, logistics, logisticsPort, xRot, yRot) ->
+                new CarrierWireGeometry(face, normal, port,
+                        logistics.orElse(null), logisticsPort.orElse(null), xRot, yRot)));
+    }
+
+    public static final MapCodec<CarrierWireGeometry> CODEC = codecOf();
 
     @Override
     public MapCodec<? extends CustomUnbakedBlockStateModel> codec() {
@@ -55,16 +73,26 @@ public record CarrierWireGeometry(
         if (this.logisticsPort != null) resolver.markDependency(this.logisticsPort);
     }
 
+    /** 按本类携带的 x/y 旋转烘焙一个子模型。 */
+    private BlockStateModelPart bakeRotated(ModelBaker baker, Identifier id) {
+        Variant.SimpleModelState state = new Variant.SimpleModelState(
+                com.mojang.math.Quadrant.parseJson(this.xRot),
+                com.mojang.math.Quadrant.parseJson(this.yRot),
+                com.mojang.math.Quadrant.R0,
+                false);
+        return new Variant(id, state).bake(baker);
+    }
+
     @Override
     public BlockStateModel bake(ModelBaker baker) {
-        BlockStateModelPart normalBaked = new Variant(this.normal).bake(baker);
-        BlockStateModelPart portBaked = new Variant(this.port).bake(baker);
+        BlockStateModelPart normalBaked = bakeRotated(baker, this.normal);
+        BlockStateModelPart portBaked = bakeRotated(baker, this.port);
         BlockStateModelPart logisticsBaked = this.logistics == null
                 ? normalBaked
-                : new Variant(this.logistics).bake(baker);
+                : bakeRotated(baker, this.logistics);
         BlockStateModelPart logisticsPortBaked = this.logisticsPort == null
                 ? portBaked
-                : new Variant(this.logisticsPort).bake(baker);
+                : bakeRotated(baker, this.logisticsPort);
         return new FaceWireModel(this.face, normalBaked, portBaked, logisticsBaked, logisticsPortBaked);
     }
 }

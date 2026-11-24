@@ -181,7 +181,8 @@
         "type": "anvilcraft_doge_plus:carrier_wire",
         "face": "down",
         "normal": "anvilcraft_doge_plus:block/carrier/logic/wire",
-        "port": "anvilcraft_doge_plus:block/carrier/logic/wire_port"
+        "port": "anvilcraft_doge_plus:block/carrier/logic/wire_port",
+        "x": 90
       },
       "when": {
         "down": "unpowered"
@@ -192,7 +193,8 @@
         "type": "anvilcraft_doge_plus:carrier_wire",
         "face": "down",
         "normal": "anvilcraft_doge_plus:block/carrier/logic/wire_powered",
-        "port": "anvilcraft_doge_plus:block/carrier/logic/wire_port_powered"
+        "port": "anvilcraft_doge_plus:block/carrier/logic/wire_port_powered",
+        "x": 90
       },
       "when": {
         "down": "powered"
@@ -221,7 +223,8 @@
         "type": "anvilcraft_doge_plus:carrier_wire",
         "face": "up",
         "normal": "anvilcraft_doge_plus:block/carrier/logic/wire",
-        "port": "anvilcraft_doge_plus:block/carrier/logic/wire_port"
+        "port": "anvilcraft_doge_plus:block/carrier/logic/wire_port",
+        "x": 270
       },
       "when": {
         "up": "unpowered"
@@ -232,7 +235,8 @@
         "type": "anvilcraft_doge_plus:carrier_wire",
         "face": "up",
         "normal": "anvilcraft_doge_plus:block/carrier/logic/wire_powered",
-        "port": "anvilcraft_doge_plus:block/carrier/logic/wire_port_powered"
+        "port": "anvilcraft_doge_plus:block/carrier/logic/wire_port_powered",
+        "x": 270
       },
       "when": {
         "up": "powered"
@@ -299,7 +303,8 @@
         "type": "anvilcraft_doge_plus:carrier_wire",
         "face": "south",
         "normal": "anvilcraft_doge_plus:block/carrier/logic/wire",
-        "port": "anvilcraft_doge_plus:block/carrier/logic/wire_port"
+        "port": "anvilcraft_doge_plus:block/carrier/logic/wire_port",
+        "y": 180
       },
       "when": {
         "south": "unpowered"
@@ -310,7 +315,8 @@
         "type": "anvilcraft_doge_plus:carrier_wire",
         "face": "south",
         "normal": "anvilcraft_doge_plus:block/carrier/logic/wire_powered",
-        "port": "anvilcraft_doge_plus:block/carrier/logic/wire_port_powered"
+        "port": "anvilcraft_doge_plus:block/carrier/logic/wire_port_powered",
+        "y": 180
       },
       "when": {
         "south": "powered"
@@ -339,7 +345,8 @@
         "type": "anvilcraft_doge_plus:carrier_wire",
         "face": "west",
         "normal": "anvilcraft_doge_plus:block/carrier/logic/wire",
-        "port": "anvilcraft_doge_plus:block/carrier/logic/wire_port"
+        "port": "anvilcraft_doge_plus:block/carrier/logic/wire_port",
+        "y": 270
       },
       "when": {
         "west": "unpowered"
@@ -350,7 +357,8 @@
         "type": "anvilcraft_doge_plus:carrier_wire",
         "face": "west",
         "normal": "anvilcraft_doge_plus:block/carrier/logic/wire_powered",
-        "port": "anvilcraft_doge_plus:block/carrier/logic/wire_port_powered"
+        "port": "anvilcraft_doge_plus:block/carrier/logic/wire_port_powered",
+        "y": 270
       },
       "when": {
         "west": "powered"
@@ -379,7 +387,8 @@
         "type": "anvilcraft_doge_plus:carrier_wire",
         "face": "east",
         "normal": "anvilcraft_doge_plus:block/carrier/logic/wire",
-        "port": "anvilcraft_doge_plus:block/carrier/logic/wire_port"
+        "port": "anvilcraft_doge_plus:block/carrier/logic/wire_port",
+        "y": 90
       },
       "when": {
         "east": "unpowered"
@@ -390,7 +399,8 @@
         "type": "anvilcraft_doge_plus:carrier_wire",
         "face": "east",
         "normal": "anvilcraft_doge_plus:block/carrier/logic/wire_powered",
-        "port": "anvilcraft_doge_plus:block/carrier/logic/wire_port_powered"
+        "port": "anvilcraft_doge_plus:block/carrier/logic/wire_port_powered",
+        "y": 90
       },
       "when": {
         "east": "powered"
