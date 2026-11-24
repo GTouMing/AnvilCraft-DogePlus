@@ -1,8 +1,4 @@
 {
-  "ingredient": [
-    {
-      "item": "anvilcraft:charged_neutronium_ingot"
-    }
-  ],
+  "ingredient": "anvilcraft:charged_neutronium_ingot",
   "sockets": 2
 }

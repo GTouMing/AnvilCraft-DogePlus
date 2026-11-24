@@ -1,8 +1,4 @@
 {
-  "ingredient": [
-    {
-      "tag": "c:tools/melee_weapon"
-    }
-  ],
+  "ingredient": "#c:tools/melee_weapon",
   "sockets": 2
 }

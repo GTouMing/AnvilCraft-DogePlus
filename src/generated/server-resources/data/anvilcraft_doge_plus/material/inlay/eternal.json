@@ -2,9 +2,5 @@
   "attributes": [
     "eternal"
   ],
-  "ingredient": [
-    {
-      "item": "anvilcraft:transcendium_ingot"
-    }
-  ]
+  "ingredient": "anvilcraft:transcendium_ingot"
 }

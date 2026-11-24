@@ -2,9 +2,5 @@
   "attributes": [
     "resonance"
   ],
-  "ingredient": [
-    {
-      "item": "minecraft:amethyst_shard"
-    }
-  ]
+  "ingredient": "minecraft:amethyst_shard"
 }

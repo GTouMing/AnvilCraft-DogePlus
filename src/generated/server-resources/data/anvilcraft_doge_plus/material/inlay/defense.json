@@ -2,9 +2,5 @@
   "attributes": [
     "defense"
   ],
-  "ingredient": [
-    {
-      "item": "minecraft:netherite_ingot"
-    }
-  ]
+  "ingredient": "minecraft:netherite_ingot"
 }

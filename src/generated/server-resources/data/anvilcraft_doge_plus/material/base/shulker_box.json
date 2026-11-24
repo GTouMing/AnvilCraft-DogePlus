@@ -1,8 +1,4 @@
 {
-  "ingredient": [
-    {
-      "item": "minecraft:shulker_box"
-    }
-  ],
+  "ingredient": "minecraft:shulker_box",
   "sockets": 1
 }

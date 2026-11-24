@@ -1,8 +1,4 @@
 {
-  "ingredient": [
-    {
-      "item": "minecraft:host_armor_trim_smithing_template"
-    }
-  ],
+  "ingredient": "minecraft:host_armor_trim_smithing_template",
   "sockets": 2
 }

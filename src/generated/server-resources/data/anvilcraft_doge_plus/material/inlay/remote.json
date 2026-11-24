@@ -2,9 +2,5 @@
   "attributes": [
     "remote"
   ],
-  "ingredient": [
-    {
-      "item": "minecraft:ender_pearl"
-    }
-  ]
+  "ingredient": "minecraft:ender_pearl"
 }

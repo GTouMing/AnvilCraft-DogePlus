@@ -2,9 +2,5 @@
   "attributes": [
     "and_gate"
   ],
-  "ingredient": [
-    {
-      "item": "minecraft:repeater"
-    }
-  ]
+  "ingredient": "minecraft:repeater"
 }

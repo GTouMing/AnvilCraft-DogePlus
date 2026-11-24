@@ -1,8 +1,4 @@
 {
-  "ingredient": [
-    {
-      "item": "anvilcraft:confinement_chamber"
-    }
-  ],
+  "ingredient": "anvilcraft:confinement_chamber",
   "sockets": 1
 }

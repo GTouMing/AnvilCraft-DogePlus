@@ -1,8 +1,4 @@
 {
-  "ingredient": [
-    {
-      "item": "anvilcraft:crab_claw"
-    }
-  ],
+  "ingredient": "anvilcraft:crab_claw",
   "sockets": 3
 }

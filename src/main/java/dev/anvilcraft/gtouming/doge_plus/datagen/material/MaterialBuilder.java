@@ -1,7 +1,9 @@
 package dev.anvilcraft.gtouming.doge_plus.datagen.material;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import dev.anvilcraft.gtouming.doge_plus.recipe.inlay.InlayProperty;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -36,7 +38,7 @@ import java.util.List;
 public class MaterialBuilder {
 
     private String name;
-    private final List<JsonObject> conditions = new ArrayList<>();
+    private final List<JsonElement> conditions = new ArrayList<>();
     private int sockets = -1;
     private final List<String> attributes = new ArrayList<>();
 
@@ -65,23 +67,24 @@ public class MaterialBuilder {
         if (id.equals(BuiltInRegistries.ITEM.getDefaultKey())) {
             throw new IllegalArgumentException("Item " + item + " is not registered in the item registry");
         }
-        JsonObject condition = new JsonObject();
-        condition.addProperty("item", id.toString());
-        this.conditions.add(condition);
+        // 26.1 的 Ingredient 基于 HolderSet：单个物品直接写 id 字符串，
+        // 旧的 {"item": "id"} 对象格式已不被接受。
+        this.conditions.add(new JsonPrimitive(id.toString()));
         return this;
     }
 
     /**
      * 追加一条「匹配某物品标签」条件。
      *
+     * <p>26.1 的 Ingredient 基于 HolderSet，标签写成 {@code "#namespace:path"} 字符串；
+     * 旧的 {@code {"tag": "..."}} 对象形式已不被接受。</p>
+     *
      * @param tag 标签键；路径型子标签（如 {@code c:tools/melee_weapon}）由 {@link TagKey} 的
      *            location 天然表达，无需额外建模
      */
     public MaterialBuilder tag(TagKey<?> tag) {
         Identifier id = tag.location();
-        JsonObject condition = new JsonObject();
-        condition.addProperty("tag", id.toString());
-        this.conditions.add(condition);
+        this.conditions.add(new JsonPrimitive("#" + id));
         return this;
     }
 
@@ -92,10 +95,13 @@ public class MaterialBuilder {
      * <p>用于只有方块标签、没有对应物品标签的场合（如 {@code minecraft:pressure_plates}，
      * 前置模组也往这个方块标签里加自己的压力板）。匹配时按方块的同名物品判定，
      * 因此压力板这类「方块 + 同名物品」能正常命中。</p>
+     *
+     * <p>26.1 起自定义 ingredient 的判别字段是 {@code neoforge:ingredient_type}，
+     * 不再是 {@code type}。</p>
      */
     public MaterialBuilder blockTag(TagKey<Block> tag) {
         JsonObject condition = new JsonObject();
-        condition.addProperty("type", "neoforge:block_tag");
+        condition.addProperty("neoforge:ingredient_type", "neoforge:block_tag");
         condition.addProperty("tag", tag.location().toString());
         this.conditions.add(condition);
         return this;
@@ -113,7 +119,7 @@ public class MaterialBuilder {
             throw new IllegalArgumentException("Item " + item + " is not registered in the item registry");
         }
         JsonObject condition = new JsonObject();
-        condition.addProperty("type", "neoforge:components");
+        condition.addProperty("neoforge:ingredient_type", "neoforge:components");
         JsonArray items = new JsonArray();
         items.add(id.toString());
         condition.add("items", items);
@@ -179,12 +185,34 @@ public class MaterialBuilder {
         return new InlayMaterialData(name, ingredient(), attributes.toArray(String[]::new));
     }
 
-    /** 组装 ingredient 数组（与原手写一致：即使单条也以数组形式输出）。 */
-    private JsonArray ingredient() {
-        JsonArray array = new JsonArray();
-        for (JsonObject condition : conditions) {
-            array.add(condition);
+    /**
+     * 组装 {@code ingredient} 字段。
+     *
+     * <p>26.1 的 {@code Ingredient} 是「HolderSet ↔ 自定义 ingredient」的 xor 联合，
+     * 且顶层只接受两种形态：</p>
+     * <ul>
+     *   <li>裸字符串：物品 id 或标签（{@code "minecraft:stone"}、{@code "#c:tools"}）；</li>
+     *   <li>单个对象：自定义类型，判别字段为 {@code neoforge:ingredient_type}。</li>
+     * </ul>
+     *
+     * <p>数组形式（包括单元素数组）已不再被接受。因此：</p>
+     * <ul>
+     *   <li>只有一条条件 → 直接输出该条件；</li>
+     *   <li>多条条件 → 输出 {@code neoforge:compound}，由 {@code children} 承载。</li>
+     * </ul>
+     */
+    private JsonElement ingredient() {
+        if (conditions.size() == 1) {
+            return conditions.get(0);
         }
-        return array;
+
+        JsonObject compound = new JsonObject();
+        compound.addProperty("neoforge:ingredient_type", "neoforge:compound");
+        JsonArray children = new JsonArray();
+        for (JsonElement condition : conditions) {
+            children.add(condition);
+        }
+        compound.add("children", children);
+        return compound;
     }
 }

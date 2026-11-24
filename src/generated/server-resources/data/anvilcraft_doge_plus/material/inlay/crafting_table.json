@@ -2,9 +2,5 @@
   "attributes": [
     "craft_insert"
   ],
-  "ingredient": [
-    {
-      "item": "minecraft:crafting_table"
-    }
-  ]
+  "ingredient": "minecraft:crafting_table"
 }

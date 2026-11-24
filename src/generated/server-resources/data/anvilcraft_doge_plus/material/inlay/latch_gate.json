@@ -2,9 +2,5 @@
   "attributes": [
     "latch_gate"
   ],
-  "ingredient": [
-    {
-      "item": "minecraft:lever"
-    }
-  ]
+  "ingredient": "minecraft:lever"
 }

@@ -18,8 +18,6 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4fc;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
@@ -42,7 +40,6 @@ import java.util.Set;
  * <p>物品图标不处在世界里，没有邻居可用于 port 判定，因此用
  * {@link BlockAndTintGetter#EMPTY} 作为查询环境。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class BlockStateItemModel implements ItemModel {
 
     private final BlockStateModel blockModel;

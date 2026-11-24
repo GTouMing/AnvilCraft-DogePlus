@@ -2,9 +2,5 @@
   "attributes": [
     "generator"
   ],
-  "ingredient": [
-    {
-      "item": "anvilcraft:supercapacitor"
-    }
-  ]
+  "ingredient": "anvilcraft:supercapacitor"
 }

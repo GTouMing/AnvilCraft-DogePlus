@@ -1,8 +1,4 @@
 {
-  "ingredient": [
-    {
-      "tag": "c:armors"
-    }
-  ],
+  "ingredient": "#c:armors",
   "sockets": 3
 }

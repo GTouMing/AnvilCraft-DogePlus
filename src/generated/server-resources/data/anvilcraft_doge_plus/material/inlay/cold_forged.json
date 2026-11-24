@@ -2,9 +2,5 @@
   "attributes": [
     "cold_forged"
   ],
-  "ingredient": [
-    {
-      "item": "anvilcraft:frost_metal_ingot"
-    }
-  ]
+  "ingredient": "anvilcraft:frost_metal_ingot"
 }

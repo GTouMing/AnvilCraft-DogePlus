@@ -2,10 +2,8 @@
   "attributes": [
     "delay_gate"
   ],
-  "ingredient": [
-    {
-      "type": "neoforge:block_tag",
-      "tag": "minecraft:pressure_plates"
-    }
-  ]
+  "ingredient": {
+    "neoforge:ingredient_type": "neoforge:block_tag",
+    "tag": "minecraft:pressure_plates"
+  }
 }

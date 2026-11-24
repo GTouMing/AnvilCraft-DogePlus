@@ -2,9 +2,5 @@
   "attributes": [
     "output"
   ],
-  "ingredient": [
-    {
-      "item": "minecraft:redstone"
-    }
-  ]
+  "ingredient": "minecraft:redstone"
 }

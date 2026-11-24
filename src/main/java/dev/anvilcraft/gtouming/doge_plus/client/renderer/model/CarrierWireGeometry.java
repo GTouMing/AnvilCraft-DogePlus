@@ -9,8 +9,6 @@ import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
 import org.jspecify.annotations.Nullable;
 
@@ -26,7 +24,6 @@ import org.jspecify.annotations.Nullable;
  * <p>26.1 起自定义模型通过 {@code BlockStateModel.Unbaked} + {@link CustomUnbakedBlockStateModel}
  * 注册，JSON 侧由 {@code "type"} 字段分派。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public record CarrierWireGeometry(
         Direction face,
         Identifier normal,

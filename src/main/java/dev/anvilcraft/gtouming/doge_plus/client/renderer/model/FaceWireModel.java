@@ -10,8 +10,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.List;
 
@@ -24,7 +22,6 @@ import java.util.List;
  * <p>26.1 起模型系统改用 {@link BlockStateModel#collectParts}：世界数据由入参
  * {@code level} + {@code pos} 直接读取，不再经由 {@code ModelData} / {@code ModelProperty} 传递。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class FaceWireModel implements BlockStateModel {
 
     private final Direction face;

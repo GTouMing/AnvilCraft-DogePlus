@@ -1,6 +1,7 @@
 package dev.anvilcraft.gtouming.doge_plus.datagen.material;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import dev.anvilcraft.gtouming.doge_plus.datagen.recipe.AnvilcraftSmithingRecipes;
 import dev.anvilcraft.gtouming.doge_plus.init.ModItemTags;
 import dev.anvilcraft.gtouming.doge_plus.recipe.inlay.InlayProperty;
@@ -36,7 +37,7 @@ import static dev.anvilcraft.gtouming.doge_plus.datagen.material.MaterialBuilder
  * @param ingredient ingredient 字段的 JSON 数组
  * @param attributes 属性名列表
  */
-public record InlayMaterialData(String name, JsonArray ingredient, String... attributes) {
+public record InlayMaterialData(String name, JsonElement ingredient, String... attributes) {
 
     // 材料文件键常量 —— 唯一字面量定义处，ALL 与 InlayRecipeData 均引用它们
     public static final String AND_GATE = "and_gate";

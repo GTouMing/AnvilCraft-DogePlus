@@ -1,6 +1,7 @@
 package dev.anvilcraft.gtouming.doge_plus.datagen.material;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import dev.anvilcraft.gtouming.doge_plus.datagen.recipe.AnvilcraftSmithingRecipes;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
 import dev.dubhe.anvilcraft.init.item.ModItems;
@@ -29,7 +30,7 @@ import static dev.anvilcraft.gtouming.doge_plus.datagen.material.MaterialBuilder
  * @param sockets    镶孔数
  * @param ingredient ingredient 字段的 JSON 数组
  */
-public record BaseMaterialData(String name, int sockets, JsonArray ingredient) {
+public record BaseMaterialData(String name, int sockets, JsonElement ingredient) {
 
     // 基材文件键常量 —— 唯一字面量定义处，ALL 与 InlayRecipeData 均引用它们
     public static final String ACCELERATION_RING = "acceleration_ring";

@@ -2,9 +2,5 @@
   "attributes": [
     "insert"
   ],
-  "ingredient": [
-    {
-      "item": "anvilcraft:chute"
-    }
-  ]
+  "ingredient": "anvilcraft:chute"
 }

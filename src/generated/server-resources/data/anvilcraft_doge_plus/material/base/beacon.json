@@ -1,8 +1,4 @@
 {
-  "ingredient": [
-    {
-      "item": "minecraft:beacon"
-    }
-  ],
+  "ingredient": "minecraft:beacon",
   "sockets": 1
 }

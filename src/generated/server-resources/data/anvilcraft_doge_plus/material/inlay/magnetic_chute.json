@@ -2,9 +2,5 @@
   "attributes": [
     "extract"
   ],
-  "ingredient": [
-    {
-      "item": "anvilcraft:magnetic_chute"
-    }
-  ]
+  "ingredient": "anvilcraft:magnetic_chute"
 }

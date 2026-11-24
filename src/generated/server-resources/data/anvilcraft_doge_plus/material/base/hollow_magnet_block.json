@@ -1,8 +1,4 @@
 {
-  "ingredient": [
-    {
-      "item": "anvilcraft:hollow_magnet_block"
-    }
-  ],
+  "ingredient": "anvilcraft:hollow_magnet_block",
   "sockets": 4
 }

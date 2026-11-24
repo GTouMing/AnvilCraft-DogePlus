@@ -2,12 +2,11 @@
   "attributes": [
     "enchant"
   ],
-  "ingredient": [
-    {
-      "item": "minecraft:enchanted_book"
-    },
-    {
-      "item": "minecraft:book"
-    }
-  ]
+  "ingredient": {
+    "neoforge:ingredient_type": "neoforge:compound",
+    "children": [
+      "minecraft:enchanted_book",
+      "minecraft:book"
+    ]
+  }
 }

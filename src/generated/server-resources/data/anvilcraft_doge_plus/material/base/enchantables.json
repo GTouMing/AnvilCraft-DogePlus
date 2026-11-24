@@ -1,8 +1,4 @@
 {
-  "ingredient": [
-    {
-      "tag": "c:enchantables"
-    }
-  ],
+  "ingredient": "#c:enchantables",
   "sockets": 2
 }

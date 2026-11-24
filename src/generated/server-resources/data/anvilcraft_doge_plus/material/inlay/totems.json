@@ -2,9 +2,5 @@
   "attributes": [
     "nirvana"
   ],
-  "ingredient": [
-    {
-      "tag": "c:totems"
-    }
-  ]
+  "ingredient": "#c:totems"
 }

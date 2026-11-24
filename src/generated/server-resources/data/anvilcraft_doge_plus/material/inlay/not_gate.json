@@ -2,9 +2,5 @@
   "attributes": [
     "not_gate"
   ],
-  "ingredient": [
-    {
-      "item": "minecraft:redstone_torch"
-    }
-  ]
+  "ingredient": "minecraft:redstone_torch"
 }

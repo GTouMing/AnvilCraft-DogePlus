@@ -1,8 +1,4 @@
 {
-  "ingredient": [
-    {
-      "item": "anvilcraft:acceleration_ring"
-    }
-  ],
+  "ingredient": "anvilcraft:acceleration_ring",
   "sockets": 1
 }

@@ -2,9 +2,5 @@
   "attributes": [
     "delay_input_gate"
   ],
-  "ingredient": [
-    {
-      "item": "minecraft:clock"
-    }
-  ]
+  "ingredient": "minecraft:clock"
 }

@@ -1,8 +1,4 @@
 {
-  "ingredient": [
-    {
-      "item": "minecraft:shaper_armor_trim_smithing_template"
-    }
-  ],
+  "ingredient": "minecraft:shaper_armor_trim_smithing_template",
   "sockets": 2
 }
