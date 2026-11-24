@@ -9,7 +9,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.Identifier;
@@ -18,8 +17,6 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -86,10 +83,12 @@ public class MaterialManager extends SimplePreparableReloadListener<Map<Identifi
             ProfilerFiller profiler) {
         INLAYS.clear();
         BASES.clear();
-        // 必须用「带数据包标签」的 RegistryAccess：Ingredient 解析标签（"#c:tools"）时
-        // 要从 item 注册表里查标签内容。BuiltInRegistries.REGISTRY 只有注册条目、
-        // 没有数据包加载的标签，用它解析会报 Missing tag。
-        var registryOps = RegistryOps.create(JsonOps.INSTANCE, registryAccess());
+        // 必须用「带数据包标签」的注册表视图：Ingredient 解析标签（"#c:tools"）时
+        // 要从 item 注册表里查标签内容。
+        // 这个监听器的基类 ContextAwareReloadListener 由 NeoForge 在重载时注入
+        // HolderLookup.Provider，里面就包含数据包加载的标签；比在 apply 阶段去抓
+        // 服务端 / 客户端 level 更可靠（那时两者可能都还没就绪）。
+        var registryOps = RegistryOps.create(JsonOps.INSTANCE, getRegistryLookup());
         for (Map.Entry<Identifier, JsonElement> entry : map.entrySet()) {
             Identifier file = entry.getKey();
             String path = file.getPath();
@@ -108,31 +107,6 @@ public class MaterialManager extends SimplePreparableReloadListener<Map<Identifi
             } catch (Exception e) {
                 AnvilCraftDogePlus.LOGGER.error("Failed to load inlay data {}: {}", file, e.getMessage());
             }
-        }
-    }
-
-    /**
-     * 取当前可用、且包含数据包标签的注册表视图。
-     *
-     * <p>优先取正在运行的服务端（含数据包加载的标签）；客户端连接服务器时取
-     * 客户端侧注册表；都没有时退回静态内置注册表（此时解析标签会失败，但不至于崩溃）。</p>
-     */
-    private static RegistryAccess registryAccess() {
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        if (server != null) return server.registryAccess();
-        if (FMLEnvironment.getDist().isClient()) {
-            return ClientRegistries.registryAccess();
-        }
-        return RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
-    }
-
-    /** 客户端侧注册表访问（单独持有，避免服务端加载到客户端专用类）。 */
-    private static final class ClientRegistries {
-        private static RegistryAccess registryAccess() {
-            var level = net.minecraft.client.Minecraft.getInstance().level;
-            return level != null
-                    ? level.registryAccess()
-                    : RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
         }
     }
 
