@@ -252,14 +252,18 @@ public record InlayCraftingRecipe(
     /** 26.1 起材料清单改由 PlacementInfo 表达，不再暴露 getIngredients()。 */
     @Override
     public PlacementInfo placementInfo() {
-        List<Ingredient> ingredients = new java.util.ArrayList<>();
+        List<java.util.Optional<Ingredient>> ingredients = new java.util.ArrayList<>();
         for (InlayMatcher matcher : inlays) {
             List<ItemStack> candidates = matcher.candidates();
+            // 26.1 的 Ingredient 不允许为空（Ingredient.of() 会抛
+            // UnsupportedOperationException: Ingredients can't be empty）。
+            // createFromOptionals 正是为「某个格子可能没有材料」设计的，
+            // 候选集为空时传 Optional.empty()，该格保持空槽而不是塞空 Ingredient。
             ingredients.add(candidates.isEmpty()
-                    ? Ingredient.of()
-                    : Ingredient.of(candidates.stream().map(ItemStack::getItem)));
+                    ? java.util.Optional.empty()
+                    : java.util.Optional.of(Ingredient.of(candidates.stream().map(ItemStack::getItem))));
         }
-        return PlacementInfo.create(ingredients);
+        return PlacementInfo.createFromOptionals(ingredients);
     }
 
     @Override

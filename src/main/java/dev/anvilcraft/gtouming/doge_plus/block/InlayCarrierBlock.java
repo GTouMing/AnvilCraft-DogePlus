@@ -24,8 +24,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -925,8 +925,20 @@ public class InlayCarrierBlock extends Block implements EntityBlock {
             BlockState state, @Nullable BlockGetter level, @Nullable BlockPos pos, Direction face) {
         CarrierWire wire = state.getValue(property(face));
         if (wire != CarrierWire.UNPOWERED && wire != CarrierWire.POWERED) return false;
-        if (!(level instanceof BlockAndTintGetter) || pos == null) return false;
+        if (pos == null || !hasRealNeighbors(level)) return false;
         return usesPort(level, pos, face);
+    }
+
+    /**
+     * 该 getter 是否能读真实邻居。
+     *
+     * <p>BlockState 初始化缓存会用 {@link EmptyBlockGetter} + {@code BlockPos.ZERO}
+     * 批量调用形状计算，此时没有任何邻居信息。这里用「不是 EmptyBlockGetter」判断，
+     * 而不是 client-only 的 {@code BlockAndTintGetter}——后者在专用服务器上不存在，
+     * 引用它会让整个方块类无法加载。</p>
+     */
+    private static boolean hasRealNeighbors(@Nullable BlockGetter level) {
+        return level != null && !(level instanceof EmptyBlockGetter);
     }
 
     /** 该面的 port 短通道形状（四条棱与中心管从 z=1 开始）。 */
@@ -1009,7 +1021,7 @@ public class InlayCarrierBlock extends Block implements EntityBlock {
         // BlockState 初始化缓存会用 EmptyBlockGetter + BlockPos.ZERO 批量调 getShape。
         // 那时没有真实邻居，不能把「空邻居」当成 port 面，否则 8192 个状态都要重新构形，
         // 启动会从几十秒拖到几分钟。
-        if (!(level instanceof BlockAndTintGetter)) return shape;
+        if (!hasRealNeighbors(level)) return shape;
         int portMask = 0;
         for (Direction face : Direction.values()) {
             if (isPortFace(state, level, pos, face)) portMask |= 1 << face.ordinal();
