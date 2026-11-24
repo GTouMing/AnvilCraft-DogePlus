@@ -198,6 +198,11 @@ public final class InlayCarrierBlockStateGenerator {
         if (cornerModel != null) {
             multipart.with(variant(cornerModel, 0, 0));
         }
+
+        // 把组装好的 multipart 交给 provider 落盘。26.1 的 Registrum 不会再替我们
+        // 收集返回值，必须显式 accept，否则 blockstate 文件根本不会生成
+        // （方块因此没有模型，表现为纹理丢失/错位）。
+        provider.blockStateOutput.accept(multipart);
     }
 
     /**

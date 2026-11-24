@@ -1,0 +1,289 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/core",
+        "x": 90
+      },
+      "when": {
+        "down": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/core",
+        "x": 270
+      },
+      "when": {
+        "up": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/core"
+      },
+      "when": {
+        "north": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/core",
+        "y": 180
+      },
+      "when": {
+        "south": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/core",
+        "y": 270
+      },
+      "when": {
+        "west": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/core",
+        "y": 90
+      },
+      "when": {
+        "east": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/wire_remote",
+        "x": 90
+      },
+      "when": {
+        "down": "remote"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/wire_combined_down",
+        "x": 90
+      },
+      "when": {
+        "down": "powered|unpowered"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/wire_remote",
+        "x": 270
+      },
+      "when": {
+        "up": "remote"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/wire_combined_up",
+        "x": 270
+      },
+      "when": {
+        "up": "powered|unpowered"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/wire_remote"
+      },
+      "when": {
+        "north": "remote"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/wire_combined_north"
+      },
+      "when": {
+        "north": "powered|unpowered"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/wire_remote",
+        "y": 180
+      },
+      "when": {
+        "south": "remote"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/wire_combined_south",
+        "y": 180
+      },
+      "when": {
+        "south": "powered|unpowered"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/wire_remote",
+        "y": 270
+      },
+      "when": {
+        "west": "remote"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/wire_combined_west",
+        "y": 270
+      },
+      "when": {
+        "west": "powered|unpowered"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/wire_remote",
+        "y": 90
+      },
+      "when": {
+        "east": "remote"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/wire_combined_east",
+        "y": 90
+      },
+      "when": {
+        "east": "powered|unpowered"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/edge"
+      },
+      "when": {
+        "north": "none",
+        "up": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/edge",
+        "y": 90
+      },
+      "when": {
+        "east": "none",
+        "up": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/edge",
+        "y": 180
+      },
+      "when": {
+        "south": "none",
+        "up": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/edge",
+        "y": 270
+      },
+      "when": {
+        "up": "none",
+        "west": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/edge",
+        "x": 180
+      },
+      "when": {
+        "down": "none",
+        "south": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/edge",
+        "x": 180,
+        "y": 90
+      },
+      "when": {
+        "down": "none",
+        "west": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/edge",
+        "x": 180,
+        "y": 180
+      },
+      "when": {
+        "down": "none",
+        "north": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/edge",
+        "x": 180,
+        "y": 270
+      },
+      "when": {
+        "down": "none",
+        "east": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/edge_vertical"
+      },
+      "when": {
+        "east": "none",
+        "north": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/edge_vertical",
+        "y": 90
+      },
+      "when": {
+        "east": "none",
+        "south": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/edge_vertical",
+        "y": 180
+      },
+      "when": {
+        "south": "none",
+        "west": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/edge_vertical",
+        "y": 270
+      },
+      "when": {
+        "north": "none",
+        "west": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "anvilcraft_doge_plus:block/carrier/logistics/corner"
+      }
+    }
+  ]
+}

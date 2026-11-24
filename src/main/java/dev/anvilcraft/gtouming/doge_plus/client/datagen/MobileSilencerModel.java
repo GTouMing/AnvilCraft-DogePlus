@@ -24,11 +24,16 @@ public final class MobileSilencerModel {
     /**
      * 移动式消音器的物品模型：头戴时用 3D 立体模型，其余场合用平面图标。
      *
-     * <p>替换 Registrum 默认的平面模型生成，让 {@code src/generated} 成为唯一来源。</p>
+     * <p>注册 {@code .model(...)} 会整体替换 Registrum 的默认生成，因此这里必须
+     * 自己把平面模型（{@code models/item/mobile_silencer.json}）也创建出来，
+     * 否则 {@code items/mobile_silencer.json} 的 fallback 会指向不存在的模型，
+     * 表现为图标/纹理丢失。</p>
      */
     public static <T extends Item> void register(
             DataGenContext<Item, T> ctx, RegistrumItemModelGenerator generator) {
-        var flat = AnvilCraftDogePlus.of("item/mobile_silencer");
+        // 先创建平面图标模型（写 models/item/mobile_silencer.json，贴图取 textures/item/mobile_silencer.png）
+        var flat = generator.createFlatItemModel(
+                ctx.getEntry(), net.minecraft.client.data.models.model.ModelTemplates.FLAT_ITEM);
         var model3d = AnvilCraftDogePlus.of("item/mobile_silencer_3d");
         generator.itemModelOutput.accept(ctx.getEntry(), ItemModelUtils.select(
                 new DisplayContext(),
