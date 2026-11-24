@@ -4,6 +4,7 @@ import dev.anvilcraft.gtouming.doge_plus.api.entity.ICaptured;
 import dev.anvilcraft.gtouming.doge_plus.data.BlockInlayManager;
 import dev.anvilcraft.gtouming.doge_plus.data.ClientBlockInlayData;
 import dev.anvilcraft.gtouming.doge_plus.entity.DogeNodeEntity;
+import dev.anvilcraft.gtouming.doge_plus.init.ModAttachmentTypes;
 import dev.anvilcraft.gtouming.doge_plus.init.ModDataComponentTypes;
 import dev.anvilcraft.gtouming.doge_plus.recipe.inlay.InlayProperty;
 import dev.anvilcraft.gtouming.doge_plus.util.InlayUtil;
@@ -11,8 +12,6 @@ import dev.anvilcraft.lib.v2.util.Util;
 import dev.dubhe.anvilcraft.init.item.ModComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -40,15 +39,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static net.minecraft.network.syncher.SynchedEntityData.*;
 
 @Mixin(ItemEntity.class)
 public abstract class ItemEntityMixin extends Entity implements ICaptured {
-
-    @Unique
-    private static EntityDataAccessor<Boolean> doge_plus$CAPTURED;
-    @Unique
-    private static EntityDataAccessor<Integer> doge_plus$INDEX;
 
     @Shadow
     public abstract ItemStack getItem();
@@ -76,36 +69,24 @@ public abstract class ItemEntityMixin extends Entity implements ICaptured {
 
     @Override
     public boolean doge_plus$isCaptured() {
-        return this.getEntityData().get(doge_plus$CAPTURED);
+        return this.getData(ModAttachmentTypes.CAPTURED_STATE).captured();
     }
 
     @Override
     public void doge_plus$setCaptured(boolean captured) {
-        this.getEntityData().set(doge_plus$CAPTURED, captured);
+        this.setData(ModAttachmentTypes.CAPTURED_STATE,
+                this.getData(ModAttachmentTypes.CAPTURED_STATE).withCaptured(captured));
     }
 
     @Override
     public int doge_plus$getIndex() {
-        return this.getEntityData().get(doge_plus$INDEX);
+        return this.getData(ModAttachmentTypes.CAPTURED_STATE).index();
     }
 
     @Override
     public void doge_plus$setIndex(int index) {
-        this.getEntityData().set(doge_plus$INDEX, index);
-    }
-
-    @Inject(method = "defineSynchedData", at = @At(value = "TAIL"))
-    protected void doge_plus$defineSynchedData(Builder builder, CallbackInfo ci) {
-        // 26.1 的 SynchedEntityData.defineId 会用 StackWalker 取调用方类，
-        // 并要求它必须是目标实体类本身（CommonHooks.verifyEntityDataAccessorRegistration），
-        // 否则抛 "Identified an attempt to add synced data to a foreign entity"。
-        // 因此不能在 mixin 的 static 块里 defineId：改为在此注入体内惰性创建，
-        // 这段代码被合并进 ItemEntity.defineSynchedData，调用方即为 ItemEntity。
-        if (doge_plus$CAPTURED == null) {
-            doge_plus$CAPTURED = defineId(ItemEntity.class, EntityDataSerializers.BOOLEAN);
-            doge_plus$INDEX = defineId(ItemEntity.class, EntityDataSerializers.INT);
-        }
-        builder.define(doge_plus$CAPTURED, false).define(doge_plus$INDEX, 0);
+        this.setData(ModAttachmentTypes.CAPTURED_STATE,
+                this.getData(ModAttachmentTypes.CAPTURED_STATE).withIndex(index));
     }
 
     /**

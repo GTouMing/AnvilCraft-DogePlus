@@ -30,6 +30,7 @@ public class AnvilCraftDogePlus {
     public AnvilCraftDogePlus(IEventBus modEventBus, ModContainer ignoredModContainer) {
         ModCreativeTab.CREATIVE_TABS.register(modEventBus);
         ModDataComponentTypes.register(modEventBus);
+        ModAttachmentTypes.register(modEventBus);
 
         ModCurios.register();
         ModBlocks.register();
