@@ -46,9 +46,9 @@ import static net.minecraft.network.syncher.SynchedEntityData.*;
 public abstract class ItemEntityMixin extends Entity implements ICaptured {
 
     @Unique
-    private static final EntityDataAccessor<Boolean> doge_plus$CAPTURED;
+    private static EntityDataAccessor<Boolean> doge_plus$CAPTURED;
     @Unique
-    private static final EntityDataAccessor<Integer> doge_plus$INDEX;
+    private static EntityDataAccessor<Integer> doge_plus$INDEX;
 
     @Shadow
     public abstract ItemStack getItem();
@@ -96,6 +96,15 @@ public abstract class ItemEntityMixin extends Entity implements ICaptured {
 
     @Inject(method = "defineSynchedData", at = @At(value = "TAIL"))
     protected void doge_plus$defineSynchedData(Builder builder, CallbackInfo ci) {
+        // 26.1 的 SynchedEntityData.defineId 会用 StackWalker 取调用方类，
+        // 并要求它必须是目标实体类本身（CommonHooks.verifyEntityDataAccessorRegistration），
+        // 否则抛 "Identified an attempt to add synced data to a foreign entity"。
+        // 因此不能在 mixin 的 static 块里 defineId：改为在此注入体内惰性创建，
+        // 这段代码被合并进 ItemEntity.defineSynchedData，调用方即为 ItemEntity。
+        if (doge_plus$CAPTURED == null) {
+            doge_plus$CAPTURED = defineId(ItemEntity.class, EntityDataSerializers.BOOLEAN);
+            doge_plus$INDEX = defineId(ItemEntity.class, EntityDataSerializers.INT);
+        }
         builder.define(doge_plus$CAPTURED, false).define(doge_plus$INDEX, 0);
     }
 
@@ -313,10 +322,5 @@ public abstract class ItemEntityMixin extends Entity implements ICaptured {
         if (this.getY() < this.level().getMinY() + 5) {
             this.addDeltaMovement(new Vec3(0.0, 0.05, 0.0));
         }
-    }
-
-    static {
-         doge_plus$CAPTURED = defineId(ItemEntity.class, EntityDataSerializers.BOOLEAN);
-         doge_plus$INDEX = defineId(ItemEntity.class, EntityDataSerializers.INT);
     }
 }
