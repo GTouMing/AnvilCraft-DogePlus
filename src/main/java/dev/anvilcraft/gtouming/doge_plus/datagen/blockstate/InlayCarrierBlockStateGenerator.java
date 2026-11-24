@@ -3,6 +3,7 @@ package dev.anvilcraft.gtouming.doge_plus.datagen.blockstate;
 import com.mojang.math.Quadrant;
 import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import dev.anvilcraft.gtouming.doge_plus.block.InlayCarrierBlock;
+import dev.anvilcraft.gtouming.doge_plus.client.renderer.model.CarrierWireGeometry;
 import dev.anvilcraft.gtouming.doge_plus.data.CarrierWire;
 import dev.anvilcraft.lib.v2.registrum.providers.DataGenContext;
 import dev.anvilcraft.lib.v2.registrum.providers.generators.RegistrumBlockModelGenerator;
@@ -11,6 +12,8 @@ import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.data.models.blockstates.ConditionBuilder;
 import net.minecraft.client.data.models.blockstates.MultiPartGenerator;
 import net.minecraft.client.renderer.block.dispatch.Variant;
+import net.minecraft.client.renderer.block.dispatch.VariantMutator;
+import net.neoforged.neoforge.client.model.generators.blockstate.CustomBlockStateModelBuilder;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
@@ -155,6 +158,9 @@ public final class InlayCarrierBlockStateGenerator {
         // 通道：远程面单独一份（wire_remote）；其余未通电 / 通电各一份模型（颜色已烘进各自的贴图）。
         // 没有通电变体时只用 base 模型，条件并列两个值表示「已镶嵌」——multipart 只能写相等，
         // 这是它表达「非 NONE」的办法。
+        // 镶嵌载体的通道额外带 logistics 两套变体（面可按镶嵌材料在逻辑 / 物流样式间切换）。
+        boolean inlay = wireModel.startsWith("carrier/inlay/")
+                || (wirePoweredModel != null && wirePoweredModel.startsWith("carrier/inlay/"));
         for (Direction face : Direction.values()) {
             // 远程面：普通 / 通电两份模型互斥，条件只看该面自己的状态。
             addPart(multipart, wireRemoteModel, face,
@@ -167,11 +173,13 @@ public final class InlayCarrierBlockStateGenerator {
             // Sodium 的 multipart 会对渲染类型并集逐层发射每个子模型的全部 quad；由
             // SimpleBakedModelRenderTypeMixin 按 renderType 过滤后，边框与面板各只出现在自己的层。
             if (wirePoweredModel == null) {
-                addWireParts(multipart, face, wireModel, wireGlassModel,
-                        CarrierWire.UNPOWERED, CarrierWire.POWERED);
+                addWireParts(multipart, face, wireModel, false, inlay,
+                        wireGlassModel, CarrierWire.UNPOWERED, CarrierWire.POWERED);
             } else {
-                addWireParts(multipart, face, wireModel, wireGlassModel, CarrierWire.UNPOWERED);
-                addWireParts(multipart, face, wirePoweredModel, null, CarrierWire.POWERED);
+                addWireParts(multipart, face, wireModel, false, inlay,
+                        wireGlassModel, CarrierWire.UNPOWERED);
+                addWireParts(multipart, face, wirePoweredModel, true, inlay,
+                        null, CarrierWire.POWERED);
             }
         }
 
@@ -218,24 +226,34 @@ public final class InlayCarrierBlockStateGenerator {
             MultiPartGenerator multipart,
             Direction face,
             String frameModel,
+            boolean powered,
+            boolean inlay,
             @Nullable String glassModel,
             CarrierWire... states) {
-        addWirePart(multipart, face, frameModel, states);
+        addWirePart(multipart, face, frameModel, powered, inlay, states);
         if (glassModel != null) {
-            addWirePart(multipart, face, glassModel, states);
+            addWirePart(multipart, face, glassModel, powered, inlay, states);
         }
     }
 
     /**
      * 加一个通道部件模型：按面朝向旋转，条件为「该面落在 {@code states}」。
      *
-     * <p>通道使用面专用的动态模型（{@code <model>_<face>}）：模型自己读邻居决定画普通 wire
-     * 还是 port 变体，几何仍由这里的旋转负责。</p>
+     * <p>通道使用面专用的动态模型：模型自己读邻居决定画普通 wire 还是 port 变体，
+     * 几何仍由这里的旋转负责。</p>
+     *
+     * <p><b>不能用 {@link Variant} 引用模型 id</b>：{@code Variant.bake} 走
+     * {@code SimpleModelWrapper} 的普通方块模型路径，而通道模型是
+     * {@code {"type": "anvilcraft_doge_plus:carrier_wire"}} 的多态模型，
+     * 那条路径既不分派到自定义 codec 也不烘焙，结果是通道完全不渲染。
+     * 这里改为把 {@link CarrierWireGeometry} 直接内联进 multipart。</p>
      */
     private static void addWirePart(
             MultiPartGenerator multipart,
             Direction face,
             String model,
+            boolean powered,
+            boolean inlay,
             CarrierWire... states) {
         ConditionBuilder condition = new ConditionBuilder();
         if (states.length == 1) {
@@ -244,7 +262,50 @@ public final class InlayCarrierBlockStateGenerator {
             condition.term(InlayCarrierBlock.property(face), states[0],
                     Arrays.copyOfRange(states, 1, states.length));
         }
-        addPart(multipart, model + "_" + face.getSerializedName(), face, condition);
+        multipart.with(condition, wireVariant(model, powered, inlay, face, rotX(face), rotY(face)));
+    }
+
+    /**
+     * 把手写通道模型内联为 multipart 可用的 {@link MultiVariant}。
+     *
+     * <p><b>不能用 {@link Variant} 引用模型 id</b>：{@code Variant.bake} 走
+     * {@code SimpleModelWrapper} 的普通方块模型路径，而通道模型是
+     * {@code {"type": "anvilcraft_doge_plus:carrier_wire"}} 的多态模型，
+     * 那条路径既不分派到自定义 codec 也不烘焙，结果是通道完全不渲染。</p>
+     *
+     * <p>手写 JSON 里的约定：normal / port 一律指向 {@code carrier/logic/wire*} 系列
+     * （{@code <model>} 基名 + 可选 {@code _powered} / {@code _port} / {@code _port_powered}），
+     * 只有 logistics 两套随载体不同——镶嵌载体额外提供，逻辑 / 物流载体不提供。</p>
+     *
+     * @param model   手写模型的基名，如 {@code carrier/logic/wire} 或 {@code carrier/logic/wire_powered}
+     * @param powered 该份是否通电变体（决定 port 用 {@code _port} 还是 {@code _port_powered}）
+     * @param inlay   是否镶嵌载体（决定是否带 logistics 两套变体）
+     */
+    private static MultiVariant wireVariant(
+            String model, boolean powered, boolean inlay, Direction face, int xRot, int yRot) {
+        // 手写模型命名规律：
+        //   carrier/logic/wire          -> port: wire_port
+        //   carrier/logic/wire_powered  -> port: wire_port_powered
+        //   carrier/logistics/wire_combined -> port: wire_port_combined
+        String base = model.replace("carrier/inlay/", "carrier/logic/");
+        String port;
+        if (powered) {
+            port = base.replace("_powered", "") + "_port_powered";
+        } else if (base.endsWith("_combined")) {
+            port = base.replace("_combined", "") + "_port_combined";
+        } else {
+            port = base + "_port";
+        }
+        CarrierWireGeometry geometry = new CarrierWireGeometry(
+                face,
+                AnvilCraftDogePlus.of("block/" + base),
+                AnvilCraftDogePlus.of("block/" + port),
+                inlay ? AnvilCraftDogePlus.of("block/carrier/logistics/wire_combined") : null,
+                inlay ? AnvilCraftDogePlus.of("block/carrier/logistics/wire_port_combined") : null);
+        CustomBlockStateModelBuilder builder = new CustomBlockStateModelBuilder.Simple(geometry);
+        if (xRot != 0) builder = builder.with(VariantMutator.X_ROT.withValue(Quadrant.parseJson(xRot)));
+        if (yRot != 0) builder = builder.with(VariantMutator.Y_ROT.withValue(Quadrant.parseJson(yRot)));
+        return MultiVariant.of(builder);
     }
 
     /** 加一条棱件：条件为「a 面落在 {@code aStates} 且 b 面落在 {@code bStates}」。 */
