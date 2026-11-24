@@ -1,0 +1,10 @@
+{
+  "attributes": [
+    "input"
+  ],
+  "ingredient": [
+    {
+      "item": "anvilcraft:redstone_wire"
+    }
+  ]
+}

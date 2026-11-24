@@ -30,14 +30,23 @@ neoForge {
 
         // 26.1（1.21.4+）起 userdev 不再提供 "data" 运行类型，
         // 数据生成拆成 clientData / serverData 两个入口，对应 GatherDataEvent.Client / .Server。
+        //
+        // 两个入口各自会清空自己的 --output 目录，共用同一目录时后跑的会删掉先跑的产物。
+        // 因此分别输出到独立目录，再由 sourceSets 同时收录（见 build.gradle）。
         clientData {
             clientData()
-            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                    '--output', file('src/generated/client-resources/').getAbsolutePath(),
+                    '--existing', file('src/main/resources/').getAbsolutePath(),
+                    '--existing', file('src/generated/server-resources/').getAbsolutePath()
         }
 
         serverData {
             serverData()
-            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                    '--output', file('src/generated/server-resources/').getAbsolutePath(),
+                    '--existing', file('src/main/resources/').getAbsolutePath(),
+                    '--existing', file('src/generated/client-resources/').getAbsolutePath()
         }
 
         configureEach {

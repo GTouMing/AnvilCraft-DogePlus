@@ -1,0 +1,19 @@
+{
+  "type": "anvilcraft_doge_plus:inlay_crafting",
+  "base": "anvilcraft:hollow_magnet_block",
+  "inlays": [
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    }
+  ],
+  "results": [
+    {
+      "count": 2,
+      "item": "anvilcraft:magnet_ingot"
+    },
+    "anvilcraft:hollow_magnet_block"
+  ]
+}

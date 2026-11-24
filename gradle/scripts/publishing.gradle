@@ -1,13 +1,15 @@
-artifacts {
-    archives tasks.jar
-    archives tasks.sourcesJar
+// Gradle 9 起 archives 配置不能用于声明构件（Gradle 10 会直接报错），
+// 改为把待发布的 jar 挂到 assemble 的依赖上。
+tasks.named('assemble') {
+    dependsOn tasks.jar, tasks.sourcesJar
 }
 
 publishing {
     publications {
         register('mavenJava', MavenPublication) {
             groupId = project.group
-            artifactId = project.archivesBaseName
+            // Gradle 9 移除了 Project.archivesBaseName，归档名统一走 base.archivesName。
+            artifactId = project.base.archivesName.get()
             version = project.version
 
             from components.java
@@ -19,15 +21,15 @@ publishing {
         def MAVEN_URL = System.getenv("MAVEN_URL")
         if (MAVEN_URL != null) {
             maven {
-                url MAVEN_URL
+                url = MAVEN_URL
                 credentials {
-                    username System.getenv("MAVEN_USERNAME")
-                    password System.getenv("MAVEN_PASSWORD")
+                    username = System.getenv("MAVEN_USERNAME")
+                    password = System.getenv("MAVEN_PASSWORD")
                 }
             }
         } else {
             maven {
-                url "file://${project.projectDir}/repo"
+                url = "file://${project.projectDir}/repo"
             }
             mavenLocal()
         }

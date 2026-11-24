@@ -57,7 +57,12 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs << "-Xmaxerrs" << "10000"
 }
 
-sourceSets.main.resources { srcDir 'src/generated/resources' }
+// datagen 的 client / server 两个入口分别输出到独立目录（各自会清空自己的输出），
+// 这里同时收录，避免先后运行互相覆盖。
+sourceSets.main.resources {
+    srcDir 'src/generated/client-resources'
+    srcDir 'src/generated/server-resources'
+}
 
 idea {
     module {
