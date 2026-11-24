@@ -62,14 +62,15 @@ public abstract class ItemEntityMixin extends Entity implements ICaptured {
 
     /**
      * 镶嵌「耐火」性质：免疫火焰与岩浆伤害。
+     *
+     * <p>26.1 起实体受伤走 {@code hurtServer(ServerLevel, DamageSource, float)} 且为 final，
+     * 无法注入；改在 {@code Entity.isInvulnerableToBase} 判定的 {@code fireImmune} 处拦截。</p>
      */
-    @Inject(method = "hurt", at = @At("HEAD"), cancellable = true)
-    private void doge_plus$fireProofInlay(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+    @Inject(method = "fireImmune", at = @At("HEAD"), cancellable = true)
+    private void doge_plus$fireProofInlay(CallbackInfoReturnable<Boolean> cir) {
         ItemStack stack = this.getItem();
-        if (!stack.isEmpty()
-                && source.is(DamageTypeTags.IS_FIRE)
-                && InlayUtil.hasProperty(stack, InlayProperty.FIRE_PROOF)) {
-            cir.setReturnValue(false);
+        if (!stack.isEmpty() && InlayUtil.hasProperty(stack, InlayProperty.FIRE_PROOF)) {
+            cir.setReturnValue(true);
         }
     }
 
@@ -110,13 +111,11 @@ public abstract class ItemEntityMixin extends Entity implements ICaptured {
     )
     private void doge_plus$redirectMove(ItemEntity itemEntity, MoverType moverType, Vec3 vec3) {
         if (!doge_plus$isCaptured()) itemEntity.move(moverType, vec3);
-        // 26.1 用 applyEffectsFromBlocks 取代 tryCheckInsideBlocks：
         // move 之后让物品重新触发所处方块的内部效果（热方块点燃原油锅等）。
+        // applyEffectsFromBlocks 定义在 Entity 上而非 ItemEntity，
+        // 所以不能在此 @Shadow（本 mixin 已 extends Entity，可直接调用父类实现）。
         if (!this.isRemoved()) this.applyEffectsFromBlocks();
     }
-
-    @Shadow
-    protected abstract void applyEffectsFromBlocks();
 
     @Inject(method = "tick", at = @At(value = "HEAD"))
     private void onTickRemove(CallbackInfo ci) {
@@ -276,17 +275,33 @@ public abstract class ItemEntityMixin extends Entity implements ICaptured {
         stack.setDamageValue(Math.max(0, stack.getDamageValue() - repair));
     }
 
-    /** 镶嵌「永恒」性质：免疫火焰、爆炸、仙人掌与虚空伤害。 */
-    @Inject(method = "hurt", at = @At("HEAD"), cancellable = true)
-    private void doge_plus$eternalHurt(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+    /**
+     * 镶嵌「永恒」性质：免疫火焰、爆炸、仙人掌与虚空伤害。
+     *
+     * <p>{@code isInvulnerableToBase} 声明在 {@link Entity} 上，不在 {@link ItemEntity} 里，
+     * 无法作为本 mixin 的注入目标；改为拦截 {@code ItemEntity} 自己声明的
+     * {@code hurtServer} / {@code hurtClient} 入口。</p>
+     */
+    @Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
+    private void doge_plus$eternalHurtServer(
+            net.minecraft.server.level.ServerLevel level, DamageSource source, float damage,
+            CallbackInfoReturnable<Boolean> cir) {
+        if (doge_plus$isEternallyImmune(source)) cir.setReturnValue(false);
+    }
+
+    @Inject(method = "hurtClient", at = @At("HEAD"), cancellable = true)
+    private void doge_plus$eternalHurtClient(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
+        if (doge_plus$isEternallyImmune(source)) cir.setReturnValue(false);
+    }
+
+    @Unique
+    private boolean doge_plus$isEternallyImmune(DamageSource source) {
         ItemStack stack = this.getItem();
-        if (stack.isEmpty() || !InlayUtil.hasProperty(stack, InlayProperty.ETERNAL)) return;
-        if (source.is(DamageTypeTags.IS_FIRE)
+        if (stack.isEmpty() || !InlayUtil.hasProperty(stack, InlayProperty.ETERNAL)) return false;
+        return source.is(DamageTypeTags.IS_FIRE)
                 || source.is(DamageTypeTags.IS_EXPLOSION)
                 || source.is(DamageTypes.CACTUS)
-                || source.is(DamageTypes.FELL_OUT_OF_WORLD)) {
-            cir.setReturnValue(false);
-        }
+                || source.is(DamageTypes.FELL_OUT_OF_WORLD);
     }
 
     /** 镶嵌「永恒」性质：时间免疫（不消失）与虚空免疫（漂浮）。 */

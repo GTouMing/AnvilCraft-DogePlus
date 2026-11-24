@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "cases": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "anvilcraft_doge_plus:item/mobile_silencer_3d"
+        },
+        "when": "head"
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "anvilcraft_doge_plus:item/mobile_silencer"
+    },
+    "property": "minecraft:display_context"
+  }
+}

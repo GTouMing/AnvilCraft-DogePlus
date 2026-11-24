@@ -87,7 +87,7 @@ public final class LogicGateNetworkManager {
      * <p>本方法只排「重采样输入」，不碰拓扑，重建期间调用没有重入问题（{@link LevelNetworks#runUpdates} 自带闸门），
      * 而 {@code byGate} 里失效的旧网络会在结算时被跳过。</p>
      */
-    public static void neighborChanged(Level level, BlockPos pos, BlockPos neighborPos) {
+    public static void neighborChanged(Level level, BlockPos pos, @Nullable BlockPos neighborPos) {
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
@@ -95,6 +95,16 @@ public final class LogicGateNetworkManager {
 
         long packedPos = pos.asLong();
         Network network = state.byGate.get(packedPos);
+
+        // 26.1 的 BlockBehaviour.neighborChanged 不再提供邻居坐标（只给 Orientation），
+        // 因此 neighborPos 可能为 null。此时无法判断来源网络与同网关系，
+        // 只能保守地让本节点重采样输入——这正是「其余情况」分支做的事。
+        if (neighborPos == null) {
+            if (network != null && network.valid && !network.overflow) {
+                state.requestNodeUpdate(network, packedPos);
+            }
+            return;
+        }
 
         if (network == null || !network.valid) {
             // 该位置本身不在任何已建网络里（世界上的绝大多数邻居变化都落在这里）。

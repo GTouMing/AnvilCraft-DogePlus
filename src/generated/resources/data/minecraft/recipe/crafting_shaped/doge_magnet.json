@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": "anvilcraft_doge_plus:doge_steel_ingot",
+    "E": "minecraft:ender_pearl",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    " E ",
+    "DRD",
+    " E "
+  ],
+  "result": {
+    "id": "anvilcraft_doge_plus:doge_magnet"
+  }
+}

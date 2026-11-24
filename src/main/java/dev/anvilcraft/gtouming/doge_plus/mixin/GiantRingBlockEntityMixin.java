@@ -48,7 +48,7 @@ public class GiantRingBlockEntityMixin {
         method = "attractGianAnvil",
         at = @At(
             value = "INVOKE",
-            target = "Ldev/dubhe/anvilcraft/block/GiantAnvilBlock;removePartsAndUpdate(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V"
+            target = "Ldev/dubhe/anvilcraft/block/workstation/GiantAnvilBlock;removePartsAndUpdate(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V"
         )
     )
     private void doge_plus$captureAttractedGiant(GiantAnvilBlock block, Level level, BlockPos pos) {

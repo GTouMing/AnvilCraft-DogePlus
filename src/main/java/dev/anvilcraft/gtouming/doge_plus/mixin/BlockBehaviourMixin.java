@@ -96,23 +96,24 @@ public abstract class BlockBehaviourMixin {
     }
     /**
      * 方块移除时触发更新。
+     *
+     * <p>26.1 起 {@code BlockBehaviour.onRemove} 已移除，由
+     * {@link BlockBehaviour#affectNeighborsAfterRemoval} 取代：参数换成 {@code ServerLevel}，
+     * 且不再带 {@code newState}（该方法只在方块真正消失后才调用）。</p>
      */
     @Inject(
-            method = "onRemove",
+            method = "affectNeighborsAfterRemoval",
             at = @At("TAIL")
     )
     private void doge_plus$onRemove(
             BlockState state,
-            Level level,
+            net.minecraft.server.level.ServerLevel level,
             BlockPos pos,
-            BlockState newState,
             boolean movedByPiston,
             CallbackInfo ci) {
-        if (level.isClientSide()) return;
         LogicGateNetworkManager.topologyChanged(level, pos);
         // 物品传输网：移除的可能是节点本身，也可能是端点的容器（「有效取出」的判定随之变化）。
         ItemTransferNetworkManager.topologyChanged(level, pos);
-        if (state.getBlock() == newState.getBlock() || state.getBlock() == Blocks.AIR) return;
 
         BlockPos mainPos = pos;
         if (Util.cast(this) instanceof IMultiPartBlock part) mainPos = part.doge_plus$getMainPos(pos, state);
@@ -144,12 +145,13 @@ public abstract class BlockBehaviourMixin {
             Level level,
             BlockPos pos,
             Block neighborBlock,
-            BlockPos neighborPos,
+            net.minecraft.world.level.redstone.Orientation orientation,
             boolean movedByPiston,
             CallbackInfo ci
     ) {
         if (level.isClientSide()) return;
-        LogicGateNetworkManager.neighborChanged(level, pos, neighborPos);
+        // 26.1 的 neighborChanged 不再传邻居坐标，改用 orientation（可为 null）指向来源。
+        LogicGateNetworkManager.neighborChanged(level, pos, null);
         AnvilMagnetUtil.onMagnetNeighborChanged(level, pos);
     }
 
