@@ -42,14 +42,17 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
 // 若不指定，JavaExec 会沿用 Gradle daemon 所在 JVM（可能是 JAVA_HOME 指向的 JDK 21），
 // 直接以 "Unrecognized option ... Could not create the Java Virtual Machine" 退出。
 //
-// 只能二选一：javaLauncher 与 executable 同时有值时，Gradle 会校验两者是否一致，
-// 不一致就报 "Toolchain from `executable` property does not match toolchain from
-// `javaLauncher` property"。IDE（IntelliJ 的 Gradle 集成）会往 JavaExec 上注入
-// executable，因此这里显式把它清空，只保留 toolchain 声明这一条来源。
+// 注意：JavaExec 在 exec() 时会校验 executable 与 javaLauncher 是否指向同一个 JDK，
+// 不一致就抛 "Toolchain from `executable` property does not match toolchain from
+// `javaLauncher` property"。IDE（IntelliJ 的 Gradle 集成）会在执行前往任务上注入
+// executable，因此在 doFirst 里再清一次，确保只剩 javaLauncher 这一个来源。
 tasks.withType(JavaExec).configureEach {
     executable = null
     javaLauncher = javaToolchains.launcherFor {
         languageVersion = JavaLanguageVersion.of(java_version as int)
+    }
+    doFirst {
+        executable = null
     }
 }
 
