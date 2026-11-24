@@ -136,3 +136,5 @@ errs-full.txt
 
 # 本地编译日志
 compile-*.txt
+run-*.txt
+prepare-*.txt
