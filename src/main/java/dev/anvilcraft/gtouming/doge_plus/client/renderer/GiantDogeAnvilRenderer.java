@@ -16,6 +16,7 @@ import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.core.BlockPos;
@@ -257,18 +258,42 @@ public final class GiantDogeAnvilRenderer {
     }
 
     /**
+     * 26.1 两阶段渲染管线下的呼吸灯提交。
+     *
+     * <p>{@code MultiBufferSource} 只能在世界阶段直接写顶点；实体渲染走
+     * {@code extractRenderState} + {@code submit} 两阶段，顶点必须经由
+     * {@link SubmitNodeCollector#submitCustomGeometry} 交给渲染器统一提交。
+     * 亮度仍只由世界时间推出，效果与 {@link #onRenderLevelStage} 一致。</p>
+     *
+     * @param poseStack 已定位到巨型砧中心格原点的姿态
+     * @param collector 实体渲染的提交收集器
+     * @param partialTick 当前渲染的插值 tick
+     */
+    public static void submitBreathingLight(
+            PoseStack poseStack, SubmitNodeCollector collector, float partialTick) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) return;
+        float breath = breathBrightness(level.getGameTime() + partialTick);
+        collector.submitCustomGeometry(poseStack, Sheets.cutoutBlockSheet(),
+                (pose, buffer) -> renderLight(pose, buffer, breath));
+    }
+
+    /**
      * 渲染 light 组呼吸灯。
      *
      * <p>亮度用一层 {@link BrightnessVertexConsumer} 乘到顶点色上（不依赖 {@code renderModel}
      * 的 r/g/b 参数是否生效）；顶点光取全亮，做自发光。</p>
      */
     private static void renderLight(PoseStack poseStack, VertexConsumer consumer, float brightness) {
+        renderLight(poseStack.last(), consumer, brightness);
+    }
+
+    private static void renderLight(PoseStack.Pose pose, VertexConsumer consumer, float brightness) {
         var model = Minecraft.getInstance().getModelManager().getStandaloneModel(LIGHT);
         if (model == null) return;
         List<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart> parts = new ArrayList<>();
         model.collectParts(RandomSource.create(42L), parts);
         VertexConsumer shaded = new BrightnessVertexConsumer(consumer, brightness);
-        PoseStack.Pose pose = poseStack.last();
         for (var part : parts) {
             for (Direction cull : Direction.values()) {
                 for (var quad : part.getQuads(cull)) {

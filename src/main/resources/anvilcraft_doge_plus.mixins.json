@@ -27,6 +27,7 @@
     "FallingBlockRendererMixin",
     "ModelBlockSelectionMixin",
     "ItemEntityRendererMixin",
+    "ItemEntityRenderStateMixin",
     "SoundEngineMixin"
   ],
   "injectors": {

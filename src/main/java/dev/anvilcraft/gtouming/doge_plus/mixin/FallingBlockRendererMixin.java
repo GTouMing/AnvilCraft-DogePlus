@@ -5,9 +5,10 @@ import dev.anvilcraft.gtouming.doge_plus.block.GiantDogeAnvil;
 import dev.anvilcraft.gtouming.doge_plus.client.renderer.GiantDogeAnvilRenderer;
 import dev.anvilcraft.gtouming.doge_plus.init.ModBlocks;
 import dev.dubhe.anvilcraft.block.state.GiantAnvilCube;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.FallingBlockRenderer;
-import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.client.renderer.entity.state.FallingBlockRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -22,27 +23,29 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * {@link GiantDogeAnvilRenderer} 在世界阶段事件里绘制。坠落时方块模型由本渲染器绘制，
  * light 组会一并缺失，这里在方块模型绘制完成后、姿态弹栈前补绘一次。</p>
  *
- * <p>下落实体持有的是 {@code cube=center} 的模型承载状态，原版在此姿态下先
- * {@code translate(-0.5, 0, -0.5)} 再绘制，方块模型原点即中心格原点，与世界阶段
- * {@code translate(pos)} 后的局部空间一致，因此直接复用同一套呼吸灯逻辑即可对齐。</p>
+ * <p>26.1 把实体渲染拆成 {@code extractRenderState} + {@code submit} 两阶段，
+ * 原来的 {@code render(entity, yaw, partialTicks, poseStack, buffer, light)} 已不存在。
+ * 这里改挂在 {@code submit}：方块模型由 {@code submitNodeCollector.submitMovingBlock} 提交，
+ * 呼吸灯也走同一个收集器（{@code submitCustomGeometry}），保持相同的姿态与顺序。</p>
  */
 @Mixin(FallingBlockRenderer.class)
 public class FallingBlockRendererMixin {
 
     @Inject(
-            method = "render(Lnet/minecraft/world/entity/item/FallingBlockEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+            method = "submit",
             at = @At(
                     value = "INVOKE",
-                    target = "Lcom/mojang/blaze3d/vertex/PoseStack;popPose()V"
+                    target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitMovingBlock(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/block/MovingBlockRenderState;)V",
+                    shift = At.Shift.AFTER
             )
     )
     private void doge_plus$renderGiantDogeAnvilLight(
-            FallingBlockEntity entity, float entityYaw, float partialTicks,
-            PoseStack poseStack, MultiBufferSource buffer, int packedLight, CallbackInfo ci
+            FallingBlockRenderState state, PoseStack poseStack,
+            SubmitNodeCollector submitNodeCollector, CameraRenderState camera, CallbackInfo ci
     ) {
-        BlockState state = entity.getBlockState();
-        if (!state.is(ModBlocks.GIANT_DOGE_ANVIL.get())) return;
-        if (state.getValue(GiantDogeAnvil.CUBE) != GiantAnvilCube.CENTER) return;
-        GiantDogeAnvilRenderer.renderBreathingLight(poseStack, buffer, partialTicks);
+        BlockState blockState = state.movingBlockRenderState.blockState;
+        if (blockState == null || !blockState.is(ModBlocks.GIANT_DOGE_ANVIL.get())) return;
+        if (blockState.getValue(GiantDogeAnvil.CUBE) != GiantAnvilCube.CENTER) return;
+        GiantDogeAnvilRenderer.submitBreathingLight(poseStack, submitNodeCollector, 0.0F);
     }
 }

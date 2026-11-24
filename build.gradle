@@ -38,6 +38,15 @@ apply from: "$rootDir/dependencies.gradle"
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
 
+// 26.1 的 run 参数含 --sun-misc-unsafe-memory-access，仅 JDK 24+ 支持。
+// 若不指定，JavaExec 会沿用 Gradle daemon 所在 JVM（可能是 JAVA_HOME 指向的 JDK 21），
+// 直接以 "Unrecognized option ... Could not create the Java Virtual Machine" 退出。
+tasks.withType(JavaExec).configureEach {
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(java_version as int)
+    }
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.compilerArgs << "-Xmaxerrs" << "10000"
 }

@@ -386,8 +386,9 @@ public class ClientEventHandler {
         Item item = block.asItem();
         if (item == Items.AIR) return;
         Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
-        BlockStateModel blockModel = Minecraft.getInstance().getModelManager()
-                .getBlockStateModelSet().get(state);
+        // 必须从本次烘焙结果里取，不能走 ModelManager：ModifyBakingResult 阶段
+        // 全局模型集尚未装配完成，读 ModelManager 会抛 "Block models not yet initialized"。
+        BlockStateModel blockModel = event.getBakingResult().blockStateModels().get(state);
         if (blockModel == null) {
             AnvilCraftDogePlus.LOGGER.warn("Carrier item: missing block model for {}", state);
             return;
