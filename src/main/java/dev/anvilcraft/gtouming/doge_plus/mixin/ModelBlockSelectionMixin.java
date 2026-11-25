@@ -20,6 +20,9 @@ import java.util.List;
  * （见 {@link DogeBlockSelection#outline}），预览便自动走轮廓分支——颜色、透明度、放置失败的
  * 闪烁动画全都沿用前置那套，无需另写渲染器。</p>
  *
+ * <p>世界里的选中描边不走这里：它由 anvillib 的 {@code CubeHighlightEvents} 按
+ * {@code assets/anvilcraft_doge_plus/anvillib/cube_selection.json} 声明的规则绘制。</p>
+ *
  * <p>非本模组的状态原样返回空表，交回前置自己的逻辑。</p>
  */
 @Mixin(value = ModelBlockSelection.class, remap = false)

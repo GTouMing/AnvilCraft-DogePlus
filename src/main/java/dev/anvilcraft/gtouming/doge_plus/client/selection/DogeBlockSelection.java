@@ -52,12 +52,16 @@ public final class DogeBlockSelection {
     /**
      * 模型烘焙前：为本模组方块烘一份几何快照，供<b>放置预览</b>（{@link #outline}）使用。
      *
-     * <p>世界里的选中描边不用这里的数据——anvillib 自己监听
-     * {@code ModifyBakingResult} / {@code BakingCompleted}，只要 {@code enableNamespace}
-     * 过就会把整个命名空间的方块一起烘进 {@code CubeSelection}。所以这里<b>不能</b>再调
-     * {@code CubeSelection.install}：那是全量替换（直接把 {@code models} 字段赋成新快照），
-     * 两个方都调就会互相覆盖，最终谁后执行谁赢；而且 {@code BakingCompleted} 阶段
-     * {@code ModelManager} 还没装配完，取到的模型是空的，选中框于是退回碰撞箱。</p>
+     * <p>世界里的选中描边不依赖这里：anvillib 的 {@code CubeModelEvents}
+     * （{@code @EventBusSubscriber(modid = anvillib_cube)}）自己监听
+     * {@code ModifyBakingResult} / {@code BakingCompleted}，按
+     * {@code assets/&lt;modid&gt;/anvillib/cube_selection.json} 里声明的
+     * {@code namespaces} / {@code blocks} 规则烘焙并安装，绘制由 {@code CubeHighlightEvents} 完成。</p>
+     *
+     * <p>所以这里<b>不能</b>再调 {@code CubeSelection.install}：那是全量替换（直接把
+     * {@code models} 字段赋成新快照），两边都调就会互相覆盖，谁后执行谁赢；而且
+     * {@code BakingCompleted} 阶段 {@code ModelManager} 还没装配完，取到的模型是空的，
+     * 选中框于是退回碰撞箱。</p>
      *
      * <p>必须挂 {@code ModifyBakingResult}：只有这里能拿到
      * {@code event.getBakingResult().blockStateModels()} 这份本阶段的权威模型表。</p>
@@ -67,8 +71,8 @@ public final class DogeBlockSelection {
 
         // 让 anvillib 的描边框架收录本模组的命名空间（世界里的描边由它负责）。
         CubeSelection.enableNamespace(AnvilCraftDogePlus.MOD_ID);
-        // 名单里的方块要显式告诉 anvillib 排除，否则它会把载体那上千个 multipart 状态
-        // 也按模型几何描边——既庞大又杂乱，本来就要落回碰撞箱。
+        // 名单里的方块再显式排除一次，作为 cube_selection.json 之外的第二重保险：
+        // 载体那上千个 multipart 状态按模型几何描边既庞大又杂乱，本来就该落回碰撞箱。
         for (Block block : BuiltInRegistries.BLOCK) {
             if (!AnvilCraftDogePlus.MOD_ID.equals(BuiltInRegistries.BLOCK.getKey(block).getNamespace())) continue;
             if (DogeSelectionDenylist.disablesOutline(block)) CubeSelection.exclude(block);
