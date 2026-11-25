@@ -17,11 +17,11 @@ import java.util.List;
  * <p>前置 {@code LargeBlockPlacePreviewEventListener} 在 OUTLINE 预览模式下先问
  * {@link ModelBlockSelection#multipartOutline}；但那份快照只烘了前置自己命名空间的方块，
  * 本模组的方块查不到，于是退回虚影（鬼影）。这里在方法开头补上本模组自己的整套轮廓
- * （见 {@link DogeBlockSelection#outline}），预览便自动走轮廓分支——颜色、透明度、放置失败的
+ * （见 {@link DogeBlockSelection#previewOutline}），预览便自动走轮廓分支——颜色、透明度、放置失败的
  * 闪烁动画全都沿用前置那套，无需另写渲染器。</p>
  *
- * <p>世界里的选中描边不走这里：它由 anvillib 的 {@code CubeHighlightEvents} 按
- * {@code assets/anvilcraft_doge_plus/anvillib/cube_selection.json} 声明的规则绘制。</p>
+ * <p>世界里的选中描边不走这里：由 {@link DogeBlockSelection#highlight} 自己监听
+ * {@code ExtractBlockOutlineRenderStateEvent} 绘制。</p>
  *
  * <p>非本模组的状态原样返回空表，交回前置自己的逻辑。</p>
  */
@@ -29,7 +29,7 @@ import java.util.List;
 public abstract class ModelBlockSelectionMixin {
     @Inject(method = "multipartOutline", at = @At("HEAD"), cancellable = true, require = 0)
     private static void doge_plus$dogeOutline(BlockState state, CallbackInfoReturnable<List<SelectionPart>> cir) {
-        List<SelectionPart> outline = DogeBlockSelection.outline(state);
+        List<SelectionPart> outline = DogeBlockSelection.previewOutline(state);
         if (!outline.isEmpty()) cir.setReturnValue(outline);
     }
 }
