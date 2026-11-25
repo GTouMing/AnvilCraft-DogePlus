@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -108,7 +109,21 @@ public final class BlockStateItemModel implements ItemModel {
         if (this.particleMaterial != null) {
             layer.setParticleMaterial(this.particleMaterial);
         }
+        // 方块物品的标准 display 变换。方块模型本身没有 display 块（那是 item 模型才有的），
+        // 这里直接复刻 minecraft:block/block 的值，否则 GUI 里图标既不会旋转也不会缩到 0.625。
+        layer.setItemTransform(BLOCK_ITEM_TRANSFORM);
         layer.setExtents(() -> this.extents);
         layer.prepareQuadList().addAll(this.quads.getAll());
     }
+
+    /**
+     * 与 {@code minecraft:block/block} 的 {@code display.gui} 一致：绕 X 30°、Y 225°，缩放到 0.625。
+     *
+     * <p>{@code ItemTransform} 的角度单位是度，缩放是倍数，平移是像素单位的两倍缩放后的量，
+     * 与模型 JSON 的 {@code display} 完全对应。</p>
+     */
+    private static final ItemTransform BLOCK_ITEM_TRANSFORM = new ItemTransform(
+            new org.joml.Vector3f(30.0F, 225.0F, 0.0F),
+            new org.joml.Vector3f(0.0F, 0.0F, 0.0F),
+            new org.joml.Vector3f(0.625F, 0.625F, 0.625F));
 }

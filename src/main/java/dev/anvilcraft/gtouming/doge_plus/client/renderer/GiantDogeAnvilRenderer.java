@@ -185,7 +185,7 @@ public final class GiantDogeAnvilRenderer {
         PoseStack poseStack = event.getPoseStack();
         Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
         MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
-        RenderType lightType = Sheets.translucentBlockSheet();
+        RenderType lightType = Sheets.cutoutBlockSheet();
         VertexConsumer consumer = buffers.getBuffer(lightType);
 
         poseStack.pushPose();
@@ -224,7 +224,7 @@ public final class GiantDogeAnvilRenderer {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
         float breath = breathBrightness(level.getGameTime() + partialTick);
-        RenderType lightType = Sheets.translucentBlockSheet();
+        RenderType lightType = Sheets.cutoutBlockSheet();
         VertexConsumer consumer = buffer.getBuffer(lightType);
         renderLight(poseStack, consumer, breath);
         if (buffer instanceof MultiBufferSource.BufferSource buffers) buffers.endBatch(lightType);
@@ -244,7 +244,7 @@ public final class GiantDogeAnvilRenderer {
         if (level == null) return;
         float breath = breathBrightness(
                 level.getGameTime() + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
-        RenderType lightType = Sheets.translucentBlockSheet();
+        RenderType lightType = Sheets.cutoutBlockSheet();
         renderLight(poseStack, buffer.getBuffer(lightType), breath);
         if (buffer instanceof MultiBufferSource.BufferSource buffers) buffers.endBatch(lightType);
     }
@@ -274,7 +274,7 @@ public final class GiantDogeAnvilRenderer {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
         float breath = breathBrightness(level.getGameTime() + partialTick);
-        collector.submitCustomGeometry(poseStack, Sheets.translucentBlockSheet(),
+        collector.submitCustomGeometry(poseStack, Sheets.cutoutBlockSheet(),
                 (pose, buffer) -> renderLight(pose, buffer, breath));
     }
 

@@ -60,18 +60,31 @@ public abstract class AbstractChuteScreen<T extends BaseChuteMenu<?>> extends Ba
         this.addRenderableWidget(this.enableFilterButton);
     }
 
+    /**
+     * 只画容器背景图。
+     *
+     * <p>26.1 的分层是：{@code extractRenderState} → {@code extractContents}（父类负责
+     * labels / 槽位 / 槽位高亮 / 前景事件）→ {@code extractBackground}（本类只负责贴图）。
+     * 早期移植把它写成了 {@code extractContents} 且没有调 {@code super}，
+     * 结果把槽位、物品和按钮一起吞掉了——表现为 UI 里只剩一张背景图。</p>
+     */
     @Override
-    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        int i = (this.width - this.imageWidth) / 2;
-        int j = (this.height - this.imageHeight) / 2;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_LOCATION, i, j, 0, 0,
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_LOCATION, this.leftPos, this.topPos, 0, 0,
                 this.imageWidth, this.imageHeight, 256, 256);
     }
 
-    /** 26.1 的 IFilterScreen 不再有 extractSlot 钩子，槽位绘制沿用父类实现。 */
+    /**
+     * 槽位绘制：父类画出物品本体，再交给 {@link IFilterScreen} 叠加过滤图标 / 禁用遮罩 / 数量上限。
+     *
+     * <p>{@code IFilterScreen.extractSlot} 的签名只有 {@code (GuiGraphicsExtractor, Slot)}，
+     * 写成四参版本只是同名的重载，不会被父类调用。</p>
+     */
     @Override
-    public void extractSlot(GuiGraphicsExtractor guiGraphics, Slot slot, int mouseX, int mouseY) {
+    protected void extractSlot(GuiGraphicsExtractor guiGraphics, Slot slot, int mouseX, int mouseY) {
         super.extractSlot(guiGraphics, slot, mouseX, mouseY);
+        IFilterScreen.super.extractSlot(guiGraphics, slot);
     }
 
     @Override
