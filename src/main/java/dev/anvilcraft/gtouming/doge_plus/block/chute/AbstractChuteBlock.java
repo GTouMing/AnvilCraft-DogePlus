@@ -2,6 +2,7 @@ package dev.anvilcraft.gtouming.doge_plus.block.chute;
 
 import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.gtouming.doge_plus.block.entity.chute.AbstractChuteBlockEntity;
+import dev.anvilcraft.lib.v2.util.ShapeUtil;
 import dev.dubhe.anvilcraft.api.hammer.HammerRotateBehavior;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
 import dev.dubhe.anvilcraft.api.itemhandler.FilteredItemStackHandler;
@@ -25,19 +26,22 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
@@ -47,6 +51,36 @@ import static dev.dubhe.anvilcraft.block.logistics.chute.ChuteBlock.isChuteBlock
 
 public abstract class AbstractChuteBlock extends BetterBaseEntityBlock
         implements IHammerRemovable, HammerRotateBehavior {
+
+    /**
+     * 溜槽贴合模型的选中框。
+     *
+     * <p>26.1 移除了「从模型 elements 自动推导方块形状」的机制（1.21.1 有），
+     * 不显式覆写 {@link #getShape} 就会退回碰撞箱，表现为准星指到时框住整个方块。
+     * 这里按模型的外轮廓给出：顶面一碗边 + 下方槽体。</p>
+     *
+     * <p>{@code AABB} 是朝下（{@code facing=down}，用 {@code _vertical} 模型）的形态，
+     * 另外四向由它按 Y 轴旋转得到，与 blockstate 的 {@code y} 旋转一一对应。</p>
+     */
+    private static final VoxelShape AABB = ShapeUtil.merge(
+            Block.box(0, 12, 0, 16, 16, 16),
+            Block.box(2, 0, 2, 14, 12, 14));
+    private static final VoxelShape AABB_N = ShapeUtil.merge(
+            Block.box(2, 8, 2, 14, 12, 14),
+            Block.box(4, 4, 0, 12, 12, 12),
+            Block.box(0, 12, 0, 16, 16, 16));
+    private static final VoxelShape AABB_E = ShapeUtil.merge(
+            Block.box(2, 8, 2, 14, 12, 14),
+            Block.box(4, 4, 4, 16, 12, 12),
+            Block.box(0, 12, 0, 16, 16, 16));
+    private static final VoxelShape AABB_S = ShapeUtil.merge(
+            Block.box(2, 8, 2, 14, 12, 14),
+            Block.box(4, 4, 4, 12, 12, 16),
+            Block.box(0, 12, 0, 16, 16, 16));
+    private static final VoxelShape AABB_W = ShapeUtil.merge(
+            Block.box(2, 8, 2, 14, 12, 14),
+            Block.box(0, 4, 4, 12, 12, 12),
+            Block.box(0, 12, 0, 16, 16, 16));
 
     /** 非磁力变体：锤子旋转只在下 + 四个水平方向间循环。 */
     private static final Direction[] NO_UP_CYCLE = {
@@ -202,6 +236,18 @@ public abstract class AbstractChuteBlock extends BetterBaseEntityBlock
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
+    }
+
+    /** 选中框 / 放置预览用：按朝向返回贴合模型的形状（朝上用与朝下相同的竖直形态）。 */
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return switch (state.getValue(facingProperty())) {
+            case NORTH -> AABB_N;
+            case EAST -> AABB_E;
+            case SOUTH -> AABB_S;
+            case WEST -> AABB_W;
+            default -> AABB;
+        };
     }
 
     @Override
