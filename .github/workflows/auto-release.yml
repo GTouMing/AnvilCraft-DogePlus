@@ -2,8 +2,14 @@ name: Auto Release
 
 # 推送时若 gradle.properties 的 mod_version 发生变化，就自动打标签并发布：
 # 构建 → 创建标签与 GitHub Release（附 jar）→ 发布到 Modrinth & CurseForge。
-# 标签名就是 mod_version（与已有标签 0.0.8 一致，不带 v 前缀）；标签已存在则跳过，
-# 因此构建失败（标签还没建）时再推一次即可重试，也可以手动 workflow_dispatch 重跑。
+#
+# 标签名是 "${mod_version}+${分支名}"，例如 1.0.0+1.21.1 / 1.0.0+26.1。
+# 必须带分支名：两条发布线在同一个仓库里，纯 mod_version 会让先推的一方占掉标签，
+# 另一方被下面的「标签已存在则跳过」静默吞掉，永远不会发布。
+# 标签已存在则跳过，因此构建失败（标签还没建）时再推一次即可重试，
+# 也可以手动 workflow_dispatch 重跑。
+#
+# 注意：Modrinth / CurseForge 上的 version 仍然是纯 mod_version，与标签名无关。
 
 on:
   push:
@@ -22,6 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.current }}
+      tag: ${{ steps.version.outputs.tag }}
       release: ${{ steps.version.outputs.changed == 'true' && steps.tag.outputs.exists == 'false' }}
     steps:
       - name: Checkout
@@ -35,21 +42,24 @@ jobs:
         run: |
           current=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d ' \r')
           previous=$(git show HEAD^:gradle.properties 2>/dev/null | sed -n 's/^mod_version=//p' | tr -d ' \r' || true)
+          # 标签名必须带分支名，否则两条发布线会抢占同一个标签
+          branch="${GITHUB_REF_NAME}"
           echo "current=$current" >> "$GITHUB_OUTPUT"
+          echo "tag=${current}+${branch}" >> "$GITHUB_OUTPUT"
           if [ -n "$current" ] && [ "$current" != "$previous" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
-          echo "mod_version: '${previous:-<none>}' -> '${current:-<none>}'"
+          echo "mod_version: '${previous:-<none>}' -> '${current:-<none>}' (tag: ${current}+${branch})"
 
       - name: Check whether the tag already exists
         id: tag
         run: |
-          version="${{ steps.version.outputs.current }}"
-          if [ -n "$version" ] && git ls-remote --exit-code --tags origin "refs/tags/$version" >/dev/null 2>&1; then
+          tag="${{ steps.version.outputs.tag }}"
+          if [ -n "$tag" ] && [ "$tag" != "+" ] && git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Tag $version already exists."
+            echo "Tag $tag already exists."
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
@@ -61,7 +71,10 @@ jobs:
     runs-on: ubuntu-latest
     env:
       BUILD_TYPE: release
+      # VERSION 发布到 Modrinth / CurseForge，是纯 mod_version；
+      # TAG 用于 GitHub Release 与 git 标签，带分支名以区分两条发布线。
       VERSION: ${{ needs.check.outputs.version }}
+      TAG: ${{ needs.check.outputs.tag }}
       # 版本号里带 - 的（如 0.0.9-beta）按 beta 发布
       VERSION_TYPE: ${{ contains(needs.check.outputs.version, '-') && 'beta' || 'release' }}
     steps:
@@ -107,7 +120,8 @@ jobs:
       - name: Collect changelog (commits since the previous tag)
         id: changelog
         run: |
-          previous_tag=$(git describe --tags --abbrev=0 "$GITHUB_SHA^" 2>/dev/null || true)
+          # 只匹配本分支的标签：两条发布线共享提交历史，不加 --match 会取到另一条线的标签
+          previous_tag=$(git describe --tags --abbrev=0 --match "*+${GITHUB_REF_NAME}" "$GITHUB_SHA^" 2>/dev/null || true)
           if [ -n "$previous_tag" ]; then
             range="$previous_tag..$GITHUB_SHA"
           else
@@ -134,7 +148,8 @@ jobs:
           CHANGELOG: ${{ steps.changelog.outputs.text }}
           PRERELEASE: ${{ env.VERSION_TYPE == 'beta' && '--prerelease' || '' }}
         run: |
-          gh release create "$VERSION" \
+          # 标签名带分支（1.0.0+26.1），标题只写版本（1.0.0）
+          gh release create "$TAG" \
             --target "$GITHUB_SHA" \
             --title "${{ steps.properties.outputs.mod_name }} $VERSION" \
             --notes "$CHANGELOG" \
