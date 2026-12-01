@@ -1,7 +1,7 @@
 # AnvilCraft Doge+
 
-![NeoForge](https://img.shields.io/badge/NeoForge-21.1+-orange?style=flat-square)
-![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-green?style=flat-square)
+![NeoForge](https://img.shields.io/badge/NeoForge-26.1.2+-orange?style=flat-square)
+![Minecraft](https://img.shields.io/badge/Minecraft-26.1.2-green?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
 
 **AnvilCraft: Doge+** 是 [AnvilCraft](https://github.com/Anvil-Dev/AnvilCraft) 的附属模组，围绕 **Doge 系列**材料展开，并带来一套全新的**镶嵌系统**。整套系统**数据驱动**，整合包作者可自由扩展。
@@ -28,7 +28,7 @@
 
 ## 环境
 
-NeoForge 21.1+ · Minecraft 1.21.1 · Java 21，依赖 [AnvilCraft](https://github.com/Anvil-Dev/AnvilCraft) 1.6.0+。可选依赖：Curios API、JEI。
+NeoForge 26.1.2+ · Minecraft 26.1.2 · Java 25，依赖 [AnvilCraft](https://github.com/Anvil-Dev/AnvilCraft) 1.6.0+。可选依赖：Curios API、JEI。
 
 ## 许可证
 
