@@ -122,6 +122,7 @@ runs/
 
 # AI 工具数据
 .commandcode/
+.dsh-code-index/
 
 # 服务端运行目录（世界存档、日志、配置）
 server/

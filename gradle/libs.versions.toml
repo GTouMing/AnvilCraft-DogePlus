@@ -1,8 +1,8 @@
 [versions]
 minecraft = "26.1.2"
 neoForge = "26.1.2.129"
-anvillib = "2.0.0"
-anvilcraft = "1.6.0+snapshot.2993"
+anvillib = "2.0.1+snapshot.709"
+anvilcraft = "1.6.0"
 ageratum = "1.0.0"
 jei = "29.54.0.123"
 curios = "15.0.0+26.1.2"

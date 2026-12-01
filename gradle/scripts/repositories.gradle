@@ -15,12 +15,17 @@ repositories {
             includeGroup "dev.anvilcraft.resource"
         }
     }
-    // AnvilLib 26.1 的正式版 2.0.0 只发布到 Maven Central；Cjsah 上只有 +snapshot 后缀号。
-    // 该 group 仍需单独锁定仓库，否则会被 NeoForge 仓库拦截。
+    // AnvilLib 的 +snapshot 版本只发布到 Cjsah（Maven Central 只有正式版）。
+    // AnvilCraft 1.6.0 要求 anvillib >= 2.0.1+snapshot.709，因此这里与上游一致，
+    // 同时允许 Central 与 Cjsah 提供一个 group，不能独占锁定到 Central。
     exclusiveContent {
-        forRepository {
-            mavenCentral()
-        }
+        forRepositories(
+            mavenCentral(),
+            maven {
+                name = "Cjsah Maven (AnvilLib)"
+                url = "https://server.cjsah.net:1002/maven/"
+            }
+        )
         filter {
             includeGroup "dev.anvilcraft.lib"
         }
