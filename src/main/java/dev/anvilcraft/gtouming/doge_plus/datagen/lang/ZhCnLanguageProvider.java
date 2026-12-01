@@ -149,6 +149,20 @@ public class ZhCnLanguageProvider extends LanguageProvider {
         add("itemGroup.anvilcraft_doge_plus.doge_plus", "铁砧工艺：Doge+");
 
         // ===== 物品 =====
+        // Registrum 只为 en_us 自动生成 block.* 与 item.* 两份；zh_cn 走 vanilla LanguageProvider，
+        // 方块物品的 item.* 必须在这里显式重复一遍，否则方块物品名会显示为未翻译的原始 key。
+        add("item.anvilcraft_doge_plus.chute_dispenser", "溜槽发射器");
+        add("item.anvilcraft_doge_plus.chute_dropper", "溜槽投掷器");
+        add("item.anvilcraft_doge_plus.magnetic_chute_dispenser", "磁性溜槽发射器");
+        add("item.anvilcraft_doge_plus.magnetic_chute_dropper", "磁性溜槽投掷器");
+        add("item.anvilcraft_doge_plus.doge_anvil", "Doge 砧");
+        add("item.anvilcraft_doge_plus.giant_doge_anvil", "巨型 Doge 砧");
+        add("item.anvilcraft_doge_plus.inlay_table", "镶嵌台");
+        add("item.anvilcraft_doge_plus.inlay_crafting_table", "镶合台");
+        add("item.anvilcraft_doge_plus.doge_steel_block", "Doge 钢块");
+        add("item.anvilcraft_doge_plus.inlay_carrier", "镶嵌载体");
+        add("item.anvilcraft_doge_plus.logic_carrier", "逻辑载体");
+        add("item.anvilcraft_doge_plus.logistics_carrier", "物流载体");
         add("item.anvilcraft_doge_plus.doge_steel_ingot", "Doge 钢锭");
         add("item.anvilcraft_doge_plus.doge_magnet", "手持 Doge 磁铁");
         add("item.anvilcraft_doge_plus.mobile_silencer", "移动式消音器");
