@@ -104,6 +104,16 @@ public class ClientEventHandler {
         }
     }
 
+    /**
+     * 转发附近音效事件给移动式消音器界面：它借播放次数做「由近到远」排序。
+     *
+     * <p>必须是 {@code LOWEST} + {@code receiveCanceled}：被其它逻辑取消的播放也应计入。</p>
+     */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST, receiveCanceled = true)
+    public static void onNearbySound(net.neoforged.neoforge.event.PlayLevelSoundEvent event) {
+        MobileSilencerScreen.recordNearbySound(event);
+    }
+
     // ==================== 逻辑载体：长按右键呼出轮盘 ====================
 
     /** 长按右键多少 tick 后呼出轮盘（与前置的铁砧锤轮盘手势一致）。 */

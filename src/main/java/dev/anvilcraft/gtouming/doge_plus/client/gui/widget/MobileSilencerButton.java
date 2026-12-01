@@ -4,14 +4,12 @@ import dev.anvilcraft.gtouming.doge_plus.client.gui.screen.MobileSilencerScreen;
 import dev.dubhe.anvilcraft.constant.SharedTextures;
 import lombok.Getter;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,10 +48,12 @@ public class MobileSilencerButton extends Button {
                 message = highlighted(this.parent.getSoundTextAt(this.index, this.variant).getString(), searchText, ChatFormatting.WHITE, ChatFormatting.YELLOW);
             }
             this.setMessage(message);
-            guiGraphics.text(Minecraft.getInstance().font, message, this.getX(), this.getY(), 16777215 | Mth.ceil(this.alpha * 255.0F) << 24, false);
+            // 与前置 SilencerButton 一致：交给按钮自己的标签绘制，它按内容区居中 / 裁剪；
+            // 直接 text(font, message, getX(), getY(), ...) 会贴在左上角且不换行。
+            this.extractDefaultLabel(guiGraphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
             if (this.isHovered()) {
                 Component soundIdText = highlighted(soundId.toString(), searchText.replaceFirst("#", ""), ChatFormatting.GRAY, ChatFormatting.YELLOW);
-                guiGraphics.setTooltipForNextFrame(
+                guiGraphics.setTooltipForNextFrame(this.parent.getFont(),
                         List.of(message.getVisualOrderText(), soundIdText.getVisualOrderText()), mouseX, mouseY);
             }
         }
