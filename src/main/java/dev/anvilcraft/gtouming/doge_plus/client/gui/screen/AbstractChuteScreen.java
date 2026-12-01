@@ -36,7 +36,9 @@ public abstract class AbstractChuteScreen<T extends BaseChuteMenu<?>> extends Ba
     private EnableFilterButton enableFilterButton;
 
     public AbstractChuteScreen(T menu, Inventory playerInventory, Component title) {
-        super(menu, playerInventory, title, 176, 166);
+        // 必须用三参构造器：BaseMachineScreen 的四参重载后两位是「方向按钮的 x/y」，
+        // 误传 176/166 会把按钮顶到界面右下角外沿（imageWidth/Height 另有默认值 176/166）。
+        super(menu, playerInventory, title);
     }
 
     protected abstract boolean shouldSkipDirection(Direction direction);
