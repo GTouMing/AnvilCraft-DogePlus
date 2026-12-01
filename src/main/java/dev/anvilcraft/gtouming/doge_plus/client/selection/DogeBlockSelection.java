@@ -1,69 +1,171 @@
 package dev.anvilcraft.gtouming.doge_plus.client.selection;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
+import dev.anvilcraft.gtouming.doge_plus.mixin.ModelBakeryAccessor;
 import dev.anvilcraft.lib.v2.cube.client.CubeSelection;
 import dev.anvilcraft.lib.v2.cube.client.OutlineRenderer;
 import dev.anvilcraft.lib.v2.cube.client.SelectionPart;
 import dev.anvilcraft.lib.v2.cube.geometry.ConvexShape;
-import dev.anvilcraft.lib.v2.cube.geometry.OutlineCache;
 import dev.anvilcraft.lib.v2.cube.geometry.PackedOutline;
 import dev.anvilcraft.lib.v2.cube.geometry.SelectionGeometry;
+import dev.dubhe.anvilcraft.block.multipart.AbstractMultiPartBlock;
+import dev.dubhe.anvilcraft.block.multipart.IMultiPartBlockModelHolder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.resources.model.ModelBaker;
+import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.client.resources.model.ResolvedModel;
+import net.minecraft.client.resources.model.cuboid.UnbakedCuboidGeometry;
+import net.minecraft.client.resources.model.geometry.UnbakedGeometry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.level.BlockGetter;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.EmptyBlockGetter;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import org.joml.Matrix4f;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * 本模组方块的「选中描边」：把 {@code getShape()} 返回的多盒形状交给 anvillib 的
- * {@link OutlineRenderer}，求出并集的真实棱线后绘制，因此内部交界棱会被消掉，外轮廓贴合模型。
+ * 本模组方块的「选中描边」几何。
  *
- * <p><b>为什么不走 anvillib 的 {@code CubeSelection} 快照：</b>那套几何来自
- * {@code ModelCapture}，而它只接受 {@code SimpleModelWrapper} +
- * {@code UnbakedCuboidGeometry} 的烘焙产物。本模组的溜槽是 multipart、巨型砧是前置的
- * 多方块模型、载体的通道还是自定义 blockstate 模型，绝大多数状态都进不了那条记录，
- * 实测装进 {@code CubeSelection} 的只有 1 个状态，描边自然全都不生效。</p>
+ * <p><b>为什么不用 anvillib 的 {@code CubeSelection} 快照：</b>它的 {@code ModelCapture} 只接受
+ * {@code SimpleModelWrapper} + {@code UnbakedCuboidGeometry} 的烘焙产物（见其 mixin 条件），
+ * 而巨狗砧是多方块、载体是 multipart，整套模型挂在承载部件上，进不了那条记录，
+ * 于是描边全部回退成 {@code getShape()} 的碰撞箱——这正是「选中框不贴合模型」的原因。</p>
  *
- * <p>形状本身仍由各方块的 {@code getShape} 负责（溜槽已按模型外轮廓补齐四向形状，
- * 巨型砧由前置 {@code AbstractMultiPartBlock} 汇总全部部件），所以这里只做「形状 → 轮廓」的绘制。</p>
+ * <p>这里自己走一遍未烘焙模型：{@code ModelBakery#getModel} 取 {@link ResolvedModel}，拿顶层
+ * {@link UnbakedCuboidGeometry} 的元素，交给 anvillib 的 {@code CubeModelDecoder} 解成可任意旋转的
+ * {@link ConvexShape}（45° 角柱 / 斜撑是真斜面）。多方块按「本部件 → 承载格」的位移把整套几何
+ * 摆到本部件坐标，于是看向任意部件都能描出整套轮廓。</p>
  */
 @EventBusSubscriber(modid = AnvilCraftDogePlus.MOD_ID, value = Dist.CLIENT)
 public final class DogeBlockSelection {
-    /** 过薄的盒子描出来只是一堆重合的线，直接丢掉（与门链预览的判据一致）。 */
-    private static final double MIN_EDGE_PRODUCT = 1.0E-4;
-    /** 几何按状态缓存：{@link OutlineCache} 以几何实例为键，每次现造就永远命中不了。 */
-    private static final Map<BlockState, SelectionGeometry> GEOMETRY = new IdentityHashMap<>();
+    /** 按状态缓存整套轮廓部件（几何实例要复用以命中 {@code OutlineCache}）。 */
+    private static final Map<BlockState, List<SelectionPart>> SELECTIONS = new IdentityHashMap<>();
 
     private DogeBlockSelection() {
     }
 
-    /** 资源重载时刷新禁用名单（文件名与 id 都可随资源包覆盖，故不在静态初始化里解析）。 */
     @SubscribeEvent
     public static void reload(AddClientReloadListenersEvent event) {
         event.addListener(AnvilCraftDogePlus.of("doge_selection_denylist"), (ResourceManagerReloadListener)
                 resources -> DogeSelectionDenylist.reload(resources));
+    }
+
+    /** 烘焙完成后解析本模组所有方块状态的轮廓。 */
+    @SubscribeEvent
+    public static void bake(ModelEvent.BakingCompleted event) {
+        DogeSelectionDenylist.reload(Minecraft.getInstance().getResourceManager());
+        Map<Identifier, ResolvedModel> models =
+                ((ModelBakeryAccessor) event.getModelBakery()).getResolvedModels();
+        Map<BlockState, List<SelectionPart>> baked = new IdentityHashMap<>();
+        for (Block block : BuiltInRegistries.BLOCK) {
+            if (!AnvilCraftDogePlus.MOD_ID.equals(BuiltInRegistries.BLOCK.getKey(block).getNamespace())) continue;
+            if (DogeSelectionDenylist.disablesOutline(block)) continue;
+            for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+                List<SelectionPart> parts = resolve(models, block, state);
+                if (!parts.isEmpty()) baked.put(state, parts);
+            }
+        }
+        SELECTIONS.clear();
+        SELECTIONS.putAll(baked);
+        AnvilCraftDogePlus.LOGGER.info("Prepared doge cube selection: {} states", baked.size());
+    }
+
+    private static List<SelectionPart> resolve(
+            Map<Identifier, ResolvedModel> models, Block block, BlockState state) {
+        // 整套模型只在承载部件：按承载状态取几何，再把结果平移回本部件。
+        BlockState holder = IMultiPartBlockModelHolder.modelHolderState(state);
+        ResolvedModel model = models.get(modelLocation(holder.getBlock()));
+        if (model == null) return List.of();
+        UnbakedGeometry geometry = model.getTopGeometry();
+        if (!(geometry instanceof UnbakedCuboidGeometry cuboid) || cuboid.elements().isEmpty()) return List.of();
+
+        List<ConvexShape> shapes;
+        try {
+            shapes = DogeModelGeometry.decode(cuboid.elements());
+        } catch (IllegalArgumentException exception) {
+            return List.of();
+        }
+        if (shapes.isEmpty()) return List.of();
+
+        Matrix4f matrix = new Matrix4f().scale(1 / DogeModelGeometry.SCALE);
+        // blockstate 的 y 旋转（如 doge_anvil 的 facing=north/east/south/west）。
+        // 不施加它，所有朝向都会描成模型原始（朝北）那份几何。
+        matrix = new Matrix4f(blockStateRotation(state)).mul(matrix);
+        Vec3i offset = holderOffset(block, state, holder);
+        if (!offset.equals(Vec3i.ZERO)) {
+            matrix = new Matrix4f().translation(offset.getX(), offset.getY(), offset.getZ()).mul(matrix);
+        }
+        try {
+            return List.of(new SelectionPart(new SelectionGeometry(shapes), matrix));
+        } catch (IllegalArgumentException exception) {
+            return List.of();
+        }
+    }
+
+    /**
+     * 从 blockstate 的 {@code facing} 属性取与 blockstate JSON 一致的 {@code y} 旋转矩阵。
+     *
+     * <p>blockstate 里的 {@code "y": 90} 是把模型绕方块中心顺时针转 90°，
+     * 对应矩阵先平移到中心、绕 Y 转 -angle、再平移回来。</p>
+     */
+    private static Matrix4f blockStateRotation(BlockState state) {
+        Direction facing = null;
+        for (Property<?> property : state.getProperties()) {
+            if (!property.getName().equals("facing")) continue;
+            if (property.getValueClass() != Direction.class) continue;
+            facing = (Direction) state.getValue(property);
+            break;
+        }
+        if (facing == null) return new Matrix4f();
+        float degrees = switch (facing) {
+            case SOUTH -> 180.0F;
+            case WEST -> 270.0F;
+            case EAST -> 90.0F;
+            default -> 0.0F;
+        };
+        if (degrees == 0.0F) return new Matrix4f();
+        return new Matrix4f()
+                .translation(0.5F, 0.0F, 0.5F)
+                .rotateY((float) Math.toRadians(-degrees))
+                .translate(-0.5F, 0.0F, -0.5F);
+    }
+
+    private static Identifier modelLocation(Block block) {
+        return BuiltInRegistries.BLOCK.getKey(block).withPrefix("block/");
+    }
+
+    /** 「本部件 → 承载格」的位移；非多方块或本身即承载格时为零。 */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static Vec3i holderOffset(Block block, BlockState state, BlockState holder) {
+        if (holder == state) return Vec3i.ZERO;
+        if (!(block instanceof AbstractMultiPartBlock multipart)) return Vec3i.ZERO;
+        return multipart.offsetFrom(state, (Enum) holder.getValue((Property) multipart.getPart()));
+    }
+
+    /** 放置预览用：该状态整套轮廓（与世界中一致）。 */
+    public static List<SelectionPart> previewOutline(BlockState state) {
+        List<SelectionPart> parts = SELECTIONS.get(state);
+        return parts == null ? List.of() : parts;
     }
 
     @SubscribeEvent
@@ -74,80 +176,41 @@ public final class DogeBlockSelection {
         BlockState state = event.getBlockState();
         Block block = state.getBlock();
         if (!AnvilCraftDogePlus.MOD_ID.equals(BuiltInRegistries.BLOCK.getKey(block).getNamespace())) return;
-        if (DogeSelectionDenylist.disablesOutline(block)) return;
+        List<SelectionPart> parts = SELECTIONS.get(state);
+        if (parts == null || parts.isEmpty()) return;
 
         BlockPos pos = event.getBlockPos().immutable();
-        SelectionGeometry geometry = geometry(state, event);
-        if (geometry == null) return;
-
         float lineWidth = minecraft.gameRenderer.getGameRenderState().windowRenderState.appropriateLineWidth;
         event.addCustomRenderer((renderState, buffer, pose, translucentPass, levelState) -> {
             if (renderState.isTranslucent() != translucentPass) return true;
             Vec3 camera = levelState.cameraRenderState.pos;
             pose.pushPose();
             pose.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
-            PackedOutline outline = CubeSelection.outlines().get(geometry);
-            if (outline == null) outline = geometry.fallbackOutline();
             for (int pass = renderState.highContrast() ? 0 : 1; pass < 2; pass++) {
                 boolean secondary = pass == 0;
-                VertexConsumer consumer = buffer.getBuffer(
-                        secondary ? RenderTypes.secondaryBlockOutline() : RenderTypes.lines());
                 int color = secondary ? 0xFF000000
                         : renderState.highContrast() ? 0xFF57FFE1 : 0x66000000;
-                OutlineRenderer.render(pose, consumer, outline,
-                        (color >> 16 & 255) / 255F,
-                        (color >> 8 & 255) / 255F,
-                        (color & 255) / 255F,
-                        (color >>> 24) / 255F,
-                        SelectionGeometry.MAX_OUTLINE_SEGMENTS,
-                        secondary ? 7.0F : lineWidth);
+                for (SelectionPart part : parts) {
+                    pose.pushPose();
+                    part.apply(pose);
+                    PackedOutline outline = CubeSelection.outlines().get(part.geometry());
+                    if (outline == null) outline = part.geometry().fallbackOutline();
+                    OutlineRenderer.render(pose, buffer.getBuffer(
+                                    secondary ? RenderTypes.secondaryBlockOutline() : RenderTypes.lines()),
+                            outline,
+                            (color >> 16 & 255) / 255F,
+                            (color >> 8 & 255) / 255F,
+                            (color & 255) / 255F,
+                            (color >>> 24) / 255F,
+                            SelectionGeometry.MAX_OUTLINE_SEGMENTS,
+                            secondary ? 7.0F : lineWidth);
+                    pose.popPose();
+                }
                 buffer.endLastBatch();
             }
             pose.popPose();
+            // 返回 true：抑制原版按 getShape() 画的碰撞箱轮廓，避免与模型描边叠加。
             return true;
         });
-    }
-
-    /**
-     * 放置预览用：该状态整机形状的轮廓部件（几何已按方块坐标摆好）。
-     *
-     * <p>预览时方块还没放进世界，用空碰撞上下文取形状即可——形状本身只依赖方块状态。</p>
-     */
-    public static List<SelectionPart> previewOutline(BlockState state) {
-        VoxelShape shape = state.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
-        if (shape.isEmpty()) return List.of();
-        SelectionGeometry geometry = toGeometry(state, shape);
-        return geometry == null ? List.of() : List.of(new SelectionPart(geometry));
-    }
-
-    /** 把该状态的实际形状拆成凸盒几何；空形状或盒子过多时返回 {@code null}（退回原版轮廓）。 */
-    private static SelectionGeometry geometry(BlockState state, ExtractBlockOutlineRenderStateEvent event) {
-        Minecraft minecraft = Minecraft.getInstance();
-        CollisionContext context = minecraft.player == null
-                ? CollisionContext.empty()
-                : CollisionContext.of(minecraft.player);
-        VoxelShape shape = state.getShape(event.getLevel(), event.getBlockPos(), context);
-        return shape.isEmpty() ? null : toGeometry(state, shape);
-    }
-
-    private static SelectionGeometry toGeometry(BlockState state, VoxelShape shape) {
-        SelectionGeometry cached = GEOMETRY.get(state);
-        if (cached != null) return cached;
-
-        List<ConvexShape> boxes = new ArrayList<>();
-        for (AABB box : shape.toAabbs()) {
-            if (box.getXsize() * box.getYsize() < MIN_EDGE_PRODUCT
-                    || box.getYsize() * box.getZsize() < MIN_EDGE_PRODUCT
-                    || box.getZsize() * box.getXsize() < MIN_EDGE_PRODUCT) {
-                continue;
-            }
-            boxes.add(ConvexShape.box(box));
-        }
-        if (boxes.isEmpty() || boxes.size() > SelectionGeometry.MAX_SHAPES) return null;
-
-        if (GEOMETRY.size() >= OutlineCache.MAX_ENTRIES) GEOMETRY.clear();
-        SelectionGeometry geometry = new SelectionGeometry(boxes);
-        GEOMETRY.put(state, geometry);
-        return geometry;
     }
 }

@@ -20,8 +20,8 @@ import java.util.List;
  * （见 {@link DogeBlockSelection#previewOutline}），预览便自动走轮廓分支——颜色、透明度、放置失败的
  * 闪烁动画全都沿用前置那套，无需另写渲染器。</p>
  *
- * <p>世界里的选中描边不走这里：由 {@link DogeBlockSelection#highlight} 自己监听
- * {@code ExtractBlockOutlineRenderStateEvent} 绘制。</p>
+ * <p>世界里的准星选中描边不走这里：由 anvillib 的 {@code CubeHighlightEvents} 按模型几何绘制，
+ * 见 {@code cube_selection.json}（本命名空间为 {@code model} 模式）。</p>
  *
  * <p>非本模组的状态原样返回空表，交回前置自己的逻辑。</p>
  */

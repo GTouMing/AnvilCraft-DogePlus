@@ -1,6 +1,6 @@
 {
   "namespaces": {
-    "anvilcraft_doge_plus": "model"
+    "anvilcraft_doge_plus": "vanilla"
   },
   "blocks": {
     "anvilcraft_doge_plus:inlay_carrier": "vanilla",
