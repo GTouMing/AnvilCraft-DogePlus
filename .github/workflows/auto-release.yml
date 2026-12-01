@@ -7,7 +7,8 @@ name: Auto Release
 
 on:
   push:
-    branches: [ main ]
+    # main 已废弃：默认分支为 1.21.1，26.1 为另一个发布线。
+    branches: [ '1.21.1', '26.1' ]
     paths:
       - gradle.properties
   workflow_dispatch:
