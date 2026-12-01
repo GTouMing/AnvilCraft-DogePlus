@@ -16,6 +16,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.PlayLevelSoundEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,6 +26,41 @@ import java.util.List;
 import java.util.Objects;
 
 public class MobileSilencerScreen extends Screen {
+    /**
+     * 记录「附近播放次数」的半径（格）。
+     *
+     * <p>主动消音器是方块 GUI，按 {@code blockEntity.shape()} 内的播放次数排序；移动式消音器是手持
+     * 物品打开的界面、没有方块坐标，这里退化为「玩家一定半径内」。</p>
+     */
+    private static final double NEARBY_RADIUS = 16.0;
+
+    /**
+     * 监听附近播放的音效：界面打开期间统计各音效的播放次数，作为「由近到远」排序的依据。
+     *
+     * <p>由 {@code ClientEventHandler} 转发调用（本类不是事件订阅者）。用
+     * {@code LOWEST} + {@code receiveCanceled}：被其它逻辑取消的播放也应计入，
+     * 否则统计会明显偏少（与前置 {@code ActiveSilencerScreen#recordCanceledSound} 同策略）。</p>
+     */
+    public static void recordNearbySound(PlayLevelSoundEvent event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!(minecraft.screen instanceof MobileSilencerScreen screen)) return;
+        if (event.getSound() == null || minecraft.player == null || minecraft.level == null) return;
+        if (!minecraft.level.dimension().equals(event.getLevel().dimension())) return;
+        Vec3 pos;
+        if (event instanceof PlayLevelSoundEvent.AtEntity atEntity) {
+            pos = atEntity.getEntity().position();
+        } else if (event instanceof PlayLevelSoundEvent.AtPosition atPosition) {
+            pos = atPosition.getPosition();
+        } else {
+            return;
+        }
+        if (pos.distanceToSqr(minecraft.player.position()) > NEARBY_RADIUS * NEARBY_RADIUS) return;
+        ResourceLocation sound = event.getSound().value().getLocation();
+        minecraft.execute(() -> {
+            if (minecraft.screen == screen) screen.soundCounts.merge(sound, 1, Integer::sum);
+        });
+    }
+
     private static final int IMAGE_WIDTH = 256;
     private static final int IMAGE_HEIGHT = 166;
     private static final int SCROLL_BAR_HEIGHT = 120;
@@ -47,6 +84,11 @@ public class MobileSilencerScreen extends Screen {
     private final List<Pair<ResourceLocation, Component>> allSounds = new ArrayList<>();
     private final List<Pair<ResourceLocation, Component>> filteredSounds = new ArrayList<>();
     private final List<Pair<ResourceLocation, Component>> mutedSounds = new ArrayList<>();
+    /** 每个音效在玩家附近的播放次数：由近到远排序的依据（与前置 ActiveSilencerScreen 一致）。 */
+    private final java.util.Map<ResourceLocation, Integer> soundCounts = new java.util.HashMap<>();
+    /** 当前排序规则：按播放次数降序，次数相同按音效 id 字典序。 */
+    private java.util.Comparator<Pair<ResourceLocation, Component>> soundOrder =
+            java.util.Comparator.comparing(sound -> sound.left().toString());
 
     private int leftPos;
     private int topPos;
@@ -84,13 +126,43 @@ public class MobileSilencerScreen extends Screen {
                 leftPos + 78, topPos + 19, 100, 12, Component.empty()))
                 .setResponder(this::onSearchTextChange);
 
+        // 刷新按钮：按「由近到远」（玩家附近的播放次数）重新排序两个列表。
+        // 坐标与前置 ActiveSilencerScreen 一致：放在 166 高的界面框下方（+170）。
+        this.addRenderableWidget(net.minecraft.client.gui.components.Button
+                .builder(Component.translatable("screen.anvilcraft.active_silencer.refresh"),
+                        button -> this.refreshSoundOrder())
+                .bounds(leftPos + 78, topPos + 170, 100, 20)
+                .build());
+
         SoundManager manager = Minecraft.getInstance().getSoundManager();
         BuiltInRegistries.SOUND_EVENT.stream()
                 .map(it -> Pair.of(it.getLocation(), manager.getSoundEvent(it.getLocation())))
                 .filter(it -> it.second() != null)
                 .filter(it -> it.second().getSubtitle() != null)
                 .forEach(it -> allSounds.add(Pair.of(it.first(), it.second().getSubtitle())));
+        // 打开时也按当前记录到的播放次数排序（与前置一致）。
+        allSounds.sort(soundOrder);
+        mutedSounds.sort(soundOrder);
         filteredSounds.addAll(allSounds);
+        filteredSounds.removeAll(mutedSounds);
+    }
+
+    /**
+     * 重新计算排序：按「玩家附近的播放次数」降序，次数相同按音效 id 字典序。
+     *
+     * <p>与前置 {@code ActiveSilencerScreen#refreshSoundOrder} 一致：两个列表都要排，
+     * 否则左侧可选列表与右侧已静音列表的顺序会对不上。</p>
+     */
+    private void refreshSoundOrder() {
+        java.util.Map<ResourceLocation, Integer> counts = java.util.Map.copyOf(this.soundCounts);
+        this.soundOrder = java.util.Comparator
+                .<Pair<ResourceLocation, Component>>comparingInt(sound -> counts.getOrDefault(sound.left(), 0))
+                .reversed()
+                .thenComparing(sound -> sound.left().toString());
+        this.allSounds.sort(this.soundOrder);
+        this.mutedSounds.sort(this.soundOrder);
+        this.rightScrollOff = 0;
+        this.refreshSoundList();
     }
 
     private void loadMutedFromStack() {
@@ -180,6 +252,9 @@ public class MobileSilencerScreen extends Screen {
         WeighedSoundEvents event = manager.getSoundEvent(sound);
         if (event == null) return;
         mutedSounds.add(Pair.of(sound, event.getSubtitle() == null ? Component.empty() : event.getSubtitle()));
+        // 追加后按当前顺序重排，否则「已静音」列表会按操作先后堆积，
+        // 与左侧同源列表的顺序发散（表现为两个列表不幂等）。
+        mutedSounds.sort(soundOrder);
     }
 
     void removeMutedSound(ResourceLocation sound) {
