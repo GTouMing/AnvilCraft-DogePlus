@@ -318,21 +318,24 @@ public class BlockInlayManager extends SavedData {
         tag.put("Q", throughputList);
 
         // 保存各面过滤物品（物流载体的「存入」面）
+        // 必须用 saveOptional：过滤可能为空栈（玩家清空过滤），save 会抛 Cannot encode empty ItemStack。
         ListTag filterList = new ListTag();
         for (Map.Entry<Direction, ItemStack> filterEntry : inlays.filters().entrySet()) {
             CompoundTag filterTag = new CompoundTag();
             filterTag.putString("dir", filterEntry.getKey().getName());
-            filterTag.put("item", filterEntry.getValue().save(registries));
+            filterTag.put("item", filterEntry.getValue().saveOptional(registries));
             filterList.add(filterTag);
         }
         tag.put("F", filterList);
 
         // 保存各面远程门信道标识（物品类型 + 数字）
+        // 信道允许「空物品 + 数字 > 0」（只调数字不指定物品），此时非默认信道但物品为空栈，
+        // 同样必须用 saveOptional，否则存档时抛 Cannot encode empty ItemStack。
         ListTag channelList = new ListTag();
         for (Map.Entry<Direction, RemoteChannel> channelEntry : inlays.channels().entrySet()) {
             CompoundTag channelTag = new CompoundTag();
             channelTag.putString("dir", channelEntry.getKey().getName());
-            channelTag.put("item", channelEntry.getValue().item().save(registries));
+            channelTag.put("item", channelEntry.getValue().item().saveOptional(registries));
             channelTag.putInt("number", channelEntry.getValue().number());
             channelList.add(channelTag);
         }
