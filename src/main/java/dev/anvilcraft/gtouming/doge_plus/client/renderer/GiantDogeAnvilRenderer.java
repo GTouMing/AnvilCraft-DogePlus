@@ -7,7 +7,9 @@ import dev.anvilcraft.gtouming.doge_plus.block.GiantDogeAnvil;
 import dev.anvilcraft.gtouming.doge_plus.init.ModBlocks;
 import dev.dubhe.anvilcraft.block.state.GiantAnvilCube;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -311,13 +313,18 @@ public final class GiantDogeAnvilRenderer {
                                  net.minecraft.client.resources.model.geometry.BakedQuad quad) {
         for (int vertex = 0; vertex < 4; vertex++) {
             var pos = new org.joml.Vector3f(quad.position(vertex));
+            // packedUV 是两个 float 的位模式（高 32 位 U、低 32 位 V），必须用 UVPair 解包。
+            // 之前按 16 位定点数解码，0..1 的 UV 高位恒为 0x3F80xxxx，取出来变成固定大值，
+            // 表现为整个发光组都采样到图集同一处（渲染成一张精灵图）。
             long uv = quad.packedUV(vertex);
-            float u = (uv >>> 32 & 0xFFFF) / 65535.0F;
-            float v = (uv & 0xFFFF) / 65535.0F;
+            float u = UVPair.unpackU(uv);
+            float v = UVPair.unpackV(uv);
+            // overlay 必须取 NO_OVERLAY：写死 (0,0) 落在受伤叠加图的红色区域，整片会被染红。
+            int overlay = OverlayTexture.NO_OVERLAY;
             consumer.addVertex(pose, pos.x(), pos.y(), pos.z())
                     .setColor(255, 255, 255, 255)
                     .setUv(u, v)
-                    .setUv1(0, 0)
+                    .setUv1(overlay & 0xFFFF, overlay >>> 16 & 0xFFFF)
                     .setUv2(LightCoordsUtil.FULL_BRIGHT & 0xFFFF, LightCoordsUtil.FULL_BRIGHT >>> 16 & 0xFFFF)
                     .setNormal(0.0F, 1.0F, 0.0F);
         }

@@ -112,18 +112,23 @@ public class DogeNodeEntityRenderer extends EntityRenderer<DogeNodeEntity, DogeN
         drawCapturedItems(state, poseStack, collector);
     }
 
-    /** 26.1 的 BakedQuad 是结构化 record：位置与 UV 分别走 position(i) / packedUV(i)。 */
+    /**
+     * 26.1 的 BakedQuad 是结构化 record：位置与 UV 分别走 position(i) / packedUV(i)。
+     *
+     * <p>{@code packedUV} 是两个 float 的位模式，必须用 {@code UVPair} 解包；按 16 位定点数解会
+     * 得到固定大值，表现为整片采样到图集同一处。overlay 取 {@code NO_OVERLAY}。</p>
+     */
     private static void emitQuad(PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer consumer,
                                  net.minecraft.client.resources.model.geometry.BakedQuad quad, int light) {
+        int overlay = net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
         for (int vertex = 0; vertex < 4; vertex++) {
             var pos = new org.joml.Vector3f(quad.position(vertex));
             long uv = quad.packedUV(vertex);
-            float u = (uv >>> 32 & 0xFFFF) / 65535.0F;
-            float v = (uv & 0xFFFF) / 65535.0F;
             consumer.addVertex(pose, pos.x(), pos.y(), pos.z())
                     .setColor(255, 255, 255, 255)
-                    .setUv(u, v)
-                    .setUv1(0, 0)
+                    .setUv(net.minecraft.client.model.geom.builders.UVPair.unpackU(uv),
+                            net.minecraft.client.model.geom.builders.UVPair.unpackV(uv))
+                    .setUv1(overlay & 0xFFFF, overlay >>> 16 & 0xFFFF)
                     .setUv2(light & 0xFFFF, light >>> 16 & 0xFFFF)
                     .setNormal(0.0F, 1.0F, 0.0F);
         }

@@ -10,9 +10,14 @@ import dev.anvilcraft.gtouming.doge_plus.data.BlockInlayManager;
 import dev.anvilcraft.gtouming.doge_plus.data.BlockInlays;
 import dev.anvilcraft.gtouming.doge_plus.data.CarrierKind;
 import dev.anvilcraft.gtouming.doge_plus.data.FaceMode;
+import dev.anvilcraft.gtouming.doge_plus.api.block.IMultiPartBlock;
 import dev.dubhe.anvilcraft.block.RedstoneWireBlock;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.model.geom.builders.UVPair;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -21,7 +26,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.QuadCollection;
@@ -29,6 +33,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -42,6 +49,8 @@ import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneMod
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import net.neoforged.neoforge.client.model.standalone.UnbakedStandaloneModel;
 import org.jspecify.annotations.Nullable;
+import org.joml.Matrix3f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
@@ -87,7 +96,35 @@ public class InlayCarrierRenderer
         }
     }
 
-    private static final RenderType PART_RENDER_TYPE = Sheets.cutoutBlockSheet();
+    /**
+     * 方块部件的渲染类型：必须用区块 cutout 管线。
+     *
+     * <p>{@code Sheets.cutoutBlockSheet()} 是 {@code entityCutoutCull}——实体管线（带
+     * {@code affectsCrumbling} / {@code AFFECTS_OUTLINE}），顶点色与光照语义都按实体算；
+     * 而 1.21.1 这里用的是 {@code RenderType.cutout()}，即区块方块管线。26.1 对应的就是
+     * {@code cutoutMovingBlock()}，否则箭头 / 连接件会出现着色与剔除异常。</p>
+     */
+    private static final RenderType PART_RENDER_TYPE = RenderTypes.cutoutMovingBlock();
+
+    // ===== 凹槽（远程面珍珠负块）与物品图标的位姿 =====
+    /** 凹槽中心（方块局部坐标）：最小珍珠块处，沿面法线略靠内。 */
+    private static final float SOCKET_CENTER_X = 8 / 16.0F;
+    private static final float SOCKET_CENTER_Y = 8 / 16.0F;
+    private static final float SOCKET_CENTER_Z = 2.001F / 16.0F;
+    /** 凹槽半边长（2/16 格，取自 wire_remote 里那层 2×2×2 的珍珠块）。 */
+    private static final float SOCKET_EXTENT = 2 / 16.0F;
+    /** 物品占凹槽的比例，留白以免贴边。 */
+    private static final float SOCKET_ITEM_FIT = 0.9F;
+
+    /** 过滤物品图标相对一格的大小；再缩 1/3 让它略小于物流量数字。 */
+    private static final float FILTER_ITEM_SCALE = 0.3F;
+    private static final float FILTER_ITEM_SHRINK = 1.0F / 3.0F;
+    /** 沿图标法线压扁的比例：把 GUI 的三维图标压成平面。 */
+    private static final float FILTER_ITEM_FLATTEN = 0.05F;
+    /** 过滤物品沿面轴的偏移：比物流量数字更靠核心。 */
+    private static final float FILTER_ALONG_OFFSET = 0.3F;
+    /** 物流面横向偏移：躲开通道棱件与搬运箭头。 */
+    private static final float LOGISTICS_FILTER_SIDE_OFFSET = 0.16F;
 
     /** 判定准星命中部件所用射线长度（与交互 / HUD 一致）。 */
     private static final double RAY_LENGTH = 6.0;
@@ -98,8 +135,16 @@ public class InlayCarrierRenderer
     /** 单帧渲染状态：每个面的部件 quad。 */
     public static class State extends BlockEntityRenderState {
         public final List<Part> parts = new ArrayList<>();
+        /** 远程面的信道物品（摆进珍珠负块凹槽）。 */
+        public final List<SocketItem> channelItems = new ArrayList<>();
+        /** 物流「存入」面聚焦时的过滤物品。 */
+        public final List<SocketItem> filterItems = new ArrayList<>();
 
         public record Part(Direction face, int xRot, int yRot, int roll, QuadCollection quads) {
+        }
+
+        /** 一个要塞进凹槽的物品：面朝向、已解析的渲染状态、目标缩放、显示变换后的包围盒中心。 */
+        public record SocketItem(Direction face, ItemStackRenderState model, float scale, Vector3f center) {
         }
     }
 
@@ -117,12 +162,24 @@ public class InlayCarrierRenderer
             ModelFeatureRenderer.CrumblingOverlay breakProgress) {
         BlockEntityRenderState.extractBase(blockEntity, state, breakProgress);
         state.parts.clear();
+        state.channelItems.clear();
+        state.filterItems.clear();
         Level level = blockEntity.getLevel();
         if (level == null) return;
         BlockPos pos = blockEntity.getBlockPos();
         BlockState blockState = blockEntity.getBlockState();
         BlockInlays inlays = BlockInlayManager.get(level, pos);
         boolean logistics = InlayCarrierBlock.kindOf(blockState.getBlock()) == CarrierKind.LOGISTICS;
+        ItemModelResolver resolver = Minecraft.getInstance().getItemModelResolver();
+
+        // 远程面的信道物品：摆进方块模型在最小珍珠块处留出的凹槽。
+        // 用 GROUND 上下文：方块物品在 GUI 下带 30°/225° 倾斜，放进凹槽会歪；
+        // GROUND 只有「站在地上」的旋转与缩放，与 1.21.1 对立体物品的处理一致。
+        for (Direction face : Direction.values()) {
+            if (!inlays.getFace(face).isRemote()) continue;
+            addSocketItem(state.channelItems, resolver, level, pos, face,
+                    inlays.getChannel(face).item(), SOCKET_ITEM_FIT, ItemDisplayContext.GROUND, true);
+        }
 
         for (Direction face : Direction.values()) {
             if (logistics) {
@@ -150,6 +207,71 @@ public class InlayCarrierRenderer
                 state.parts.add(new State.Part(face, faceRotX(face), faceRotY(face), roll, quads));
             }
         }
+
+        // 物流「存入」面在准星聚焦时才画过滤物品（与 1.21.1 一致）。
+        Direction focused = focusedFace(pos, blockState);
+        if (logistics && focused != null && isInlaid(blockState, focused)
+                && isInsertLike(inlays.getFace(focused))) {
+            addSocketItem(state.filterItems, resolver, level, pos, focused, inlays.getFilter(focused),
+                    FILTER_ITEM_SCALE * FILTER_ITEM_SHRINK, ItemDisplayContext.GUI, false);
+        }
+    }
+
+    /**
+     * 解析物品并加入目标列表；空物品或解析失败时静默跳过。
+     *
+     * @param fitToSocket true 表示要塞进凹槽（按实测跨度归一化到凹槽大小）；
+     *                    false 表示按 {@code scale} 固定比例缩放（过滤图标用）。
+     */
+    private static void addSocketItem(
+            List<State.SocketItem> out, ItemModelResolver resolver, Level level, BlockPos pos,
+            Direction face, ItemStack stack, float scale, ItemDisplayContext context, boolean fitToSocket) {
+        if (stack.isEmpty()) return;
+        ItemStackRenderState model = new ItemStackRenderState();
+        resolver.updateForTopItem(model, stack, context, level, null,
+                (int) pos.asLong() + face.ordinal());
+        if (model.isEmpty()) return;
+        if (fitToSocket) {
+            float[] center = new float[3];
+            float fit = socketFitScale(model, center);
+            out.add(new State.SocketItem(face, model, fit,
+                    new Vector3f(center[0], center[1], center[2])));
+            return;
+        }
+        // 多方块巨构（如加速环）的物品模型是整座结构，额外缩 1/3 才能放进过滤图标。
+        float multiPartShrink = stack.getItem() instanceof BlockItem blockItem
+                && blockItem.getBlock() instanceof IMultiPartBlock ? 1.0F / 3.0F : 1.0F;
+        out.add(new State.SocketItem(face, model, scale * multiPartShrink, new Vector3f()));
+    }
+
+    /**
+     * 计算把物品放进凹槽所需的缩放，并把包围盒中心写进 {@code centerOut}。
+     *
+     * <p>物品模型的几何一般落在 0..1，但不同模型跨度不同，固定系数放进去会大小不一。
+     * 这里量 {@link ItemStackRenderState#visitExtents} 给出的三轴跨度（含显示变换），取最大轴统一缩放到
+     * 凹槽边长 {@code SOCKET_EXTENT * SOCKET_ITEM_FIT}。</p>
+     *
+     * <p>中心也要一并回传：{@code GROUND} 这类上下文自带位移（「站在地上」的抬升），
+     * 不抵消的话物品会从凹槽里偏出去。</p>
+     */
+    private static float socketFitScale(ItemStackRenderState model, float[] centerOut) {
+        float[] min = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE};
+        float[] max = {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
+        model.visitExtents(point -> {
+            min[0] = Math.min(min[0], point.x());
+            min[1] = Math.min(min[1], point.y());
+            min[2] = Math.min(min[2], point.z());
+            max[0] = Math.max(max[0], point.x());
+            max[1] = Math.max(max[1], point.y());
+            max[2] = Math.max(max[2], point.z());
+        });
+        if (centerOut != null) {
+            centerOut[0] = (min[0] + max[0]) / 2.0F;
+            centerOut[1] = (min[1] + max[1]) / 2.0F;
+            centerOut[2] = (min[2] + max[2]) / 2.0F;
+        }
+        float span = Math.max(max[0] - min[0], Math.max(max[1] - min[1], max[2] - min[2]));
+        return span > 1.0E-4F ? SOCKET_EXTENT * SOCKET_ITEM_FIT / span : 1.0F;
     }
 
     @Override
@@ -166,6 +288,71 @@ public class InlayCarrierRenderer
             int light = state.lightCoords;
             collector.submitCustomGeometry(poseStack, PART_RENDER_TYPE,
                     (pose, buffer) -> renderQuadCollection(pose, buffer, quads, light));
+            poseStack.popPose();
+        }
+        for (State.SocketItem item : state.channelItems) {
+            submitChannelItem(item, poseStack, collector, state.lightCoords);
+        }
+        for (State.SocketItem item : state.filterItems) {
+            submitFilterItem(item, poseStack, collector, state.lightCoords);
+        }
+    }
+
+    /**
+     * 信道物品：摆进方块模型在最小珍珠块处留出的凹槽。
+     *
+     * <p>与 1.21.1 一致——先按方块部件朝向摆到该面，再平移到凹槽中心；缩放按模型实测跨度归一化，
+     * 并抵消显示变换自带的位移，最后交给 {@link ItemStackRenderState#submit}。上下文用
+     * {@code GROUND}：方块物品在 {@code GUI} 下带 30°/225° 倾斜，放凹槽里会歪。</p>
+     */
+    private static void submitChannelItem(
+            State.SocketItem item, PoseStack poseStack, SubmitNodeCollector collector, int light) {
+        poseStack.pushPose();
+        poseStack.translate(0.5F, 0.5F, 0.5F);
+        applyRotation(poseStack, faceRotX(item.face()), faceRotY(item.face()));
+        poseStack.translate(-0.5F, -0.5F, -0.5F);
+        poseStack.translate(SOCKET_CENTER_X, SOCKET_CENTER_Y, SOCKET_CENTER_Z);
+        poseStack.scale(item.scale(), item.scale(), item.scale());
+        // 抵消显示变换自带的位移（GROUND 的「站在地上」抬升）：把包围盒中心挪到位姿原点。
+        // 位移要放在缩放之后、且按缩放后的比例——submit 内部对顶点先作用，缩放会连位移一起放大。
+        Vector3f center = item.center();
+        poseStack.translate(-center.x(), -center.y(), -center.z());
+        item.model().submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, 0);
+        poseStack.popPose();
+    }
+
+    /**
+     * 物流过滤物品：画在该面通道的<b>四周</b>——与设定值数字同一套 4 个侧向位姿，
+     * 只是位置更靠核心（{@link #FILTER_ALONG_OFFSET}），且先于数字绘制，于是压在数字之下。
+     *
+     * <p>每个侧向面都贴一份并沿图标法线压扁成平面（{@code GUI} 显示变换的立体图标在这里
+     * 必须压平，否则会立起来、凸出通道）；压扁只作用于局部 Z，因为侧向旋转后局部 +Z 即法线。</p>
+     */
+    private static void submitFilterItem(
+            State.SocketItem item, PoseStack poseStack, SubmitNodeCollector collector, int light) {
+        Direction face = item.face();
+        Vector3f along = axis(face);
+        for (Direction side : Direction.values()) {
+            if (side.getAxis() == face.getAxis()) continue;
+            Vector3f normal = axis(side);
+            // (right, up, normal) 组成正交基；文本/图标的「上」沿通道朝外。
+            Vector3f up = along;
+            Vector3f right = new Vector3f(up).cross(normal);
+            Quaternionf rotation = new Matrix3f(
+                    right.x(), right.y(), right.z(),
+                    up.x(), up.y(), up.z(),
+                    normal.x(), normal.y(), normal.z()
+            ).getNormalizedRotation(new Quaternionf());
+
+            poseStack.pushPose();
+            poseStack.translate(
+                    0.5F + along.x() * FILTER_ALONG_OFFSET + normal.x() * LOGISTICS_FILTER_SIDE_OFFSET,
+                    0.5F + along.y() * FILTER_ALONG_OFFSET + normal.y() * LOGISTICS_FILTER_SIDE_OFFSET,
+                    0.5F + along.z() * FILTER_ALONG_OFFSET + normal.z() * LOGISTICS_FILTER_SIDE_OFFSET);
+            poseStack.mulPose(rotation);
+            poseStack.scale(item.scale(), item.scale(), item.scale());
+            poseStack.scale(1.0F, 1.0F, FILTER_ITEM_FLATTEN);
+            item.model().submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, 0);
             poseStack.popPose();
         }
     }
@@ -229,7 +416,13 @@ public class InlayCarrierRenderer
         };
     }
 
-    /** 26.1 的 BakedQuad 是结构化 record：顶点位置与 UV 分别走 position(i) / packedUV(i)。 */
+    /**
+     * 26.1 的 BakedQuad 是结构化 record：顶点位置与 UV 分别走 position(i) / packedUV(i)。
+     *
+     * <p>{@code packedUV} 是两个 float 的位模式（高 32 位 U、低 32 位 V），必须用
+     * {@code UVPair} 解包；按 16 位定点数解会得到固定大值，表现为整片采样到图集同一处（红色精灵图）。
+     * overlay 也必须取 {@code NO_OVERLAY}，(0,0) 落在受伤叠加图的红色区域。</p>
+     */
     private static void emitQuad(
             PoseStack.Pose pose,
             VertexConsumer consumer,
@@ -238,15 +431,14 @@ public class InlayCarrierRenderer
             float shade,
             int packedLight) {
         int channel = Math.round(255 * shade);
+        int overlay = OverlayTexture.NO_OVERLAY;
         for (int vertex = 0; vertex < 4; vertex++) {
             Vector3f pos = new Vector3f(quad.position(vertex));
             long uv = quad.packedUV(vertex);
-            float u = (uv >>> 32 & 0xFFFF) / 65535.0F;
-            float v = (uv & 0xFFFF) / 65535.0F;
             consumer.addVertex(pose, pos.x(), pos.y(), pos.z())
                     .setColor(channel, channel, channel, 255)
-                    .setUv(u, v)
-                    .setUv1(0, 0)
+                    .setUv(UVPair.unpackU(uv), UVPair.unpackV(uv))
+                    .setUv1(overlay & 0xFFFF, overlay >>> 16 & 0xFFFF)
                     .setUv2(packedLight & 0xFFFF, packedLight >>> 16 & 0xFFFF)
                     .setNormal(normal.x(), normal.y(), normal.z());
         }
@@ -334,6 +526,11 @@ public class InlayCarrierRenderer
     private static void applyRotation(PoseStack poseStack, int xRot, int yRot) {
         if (yRot != 0) poseStack.mulPose(Axis.YP.rotationDegrees(-yRot));
         if (xRot != 0) poseStack.mulPose(Axis.XP.rotationDegrees(-xRot));
+    }
+
+    /** 面朝向的单位向量。 */
+    private static Vector3f axis(Direction face) {
+        return new Vector3f(face.getStepX(), face.getStepY(), face.getStepZ());
     }
 
     private static int faceRotX(Direction face) {
