@@ -106,9 +106,10 @@ jobs:
           TAG="${{ env.TAG }}"
           TITLE="${{ steps.properties.outputs.mod_name }} ${{ steps.parse_tag.outputs.mod_version }}"
           CHANGELOG="${{ steps.changelog.outputs.text }}"
-          PRERELEASE="false"
           if [ "${{ env.VERSION_TYPE }}" = "beta" ]; then
-            PRERELEASE="true"
+            PRERELEASE_FLAG="-f prerelease=true"
+          else
+            PRERELEASE_FLAG=""
           fi
           # 调用API新建Release，不会尝试创建tag
           gh api --method POST repos/${{ github.repository }}/releases \
@@ -116,7 +117,7 @@ jobs:
             -f target_commitish="$(git rev-parse HEAD)" \
             -f name="$TITLE" \
             -f body="$CHANGELOG" \
-            -f prerelease="$PRERELEASE"
+            $PRERELEASE_FLAG
 
       - name: Upload artifacts to Release
         env:
