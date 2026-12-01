@@ -41,6 +41,9 @@ repositories {
         url = "https://maven.blamejared.com"
         content {
             includeGroup "mezz.jei"
+            // JEI 19.70+ 的 POM 以 runtime 依赖引入自己的配置库，同仓库发布。
+            // 若只允许 mezz.jei，这条传递依赖会落到 NeoForge 仓库并解析失败。
+            includeGroup "net.mezzdev.config"
         }
     }
     maven { // Curios API
