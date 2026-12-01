@@ -99,7 +99,7 @@ jobs:
             echo "__CHANGELOG__"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Create GitHub Release (using REST API, no tag creation)
+      - name: Create GitHub Release (tag already exists, only create release)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -107,17 +107,19 @@ jobs:
           TITLE="${{ steps.properties.outputs.mod_name }} ${{ steps.parse_tag.outputs.mod_version }}"
           CHANGELOG="${{ steps.changelog.outputs.text }}"
           if [ "${{ env.VERSION_TYPE }}" = "beta" ]; then
-            PRERELEASE_FLAG="-f prerelease=true"
+            PRERELEASE_FLAG="--prerelease"
           else
             PRERELEASE_FLAG=""
           fi
-          # 调用API新建Release，不会尝试创建tag
-          gh api --method POST repos/${{ github.repository }}/releases \
-            -f tag_name="$TAG" \
-            -f target_commitish="$(git rev-parse HEAD)" \
-            -f name="$TITLE" \
-            -f body="$CHANGELOG" \
-            $PRERELEASE_FLAG
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release already exists, skip creating."
+          else
+            gh release create "$TAG" \
+              --target "$(git rev-parse HEAD)" \
+              --title "$TITLE" \
+              --notes "$CHANGELOG" \
+              $PRERELEASE_FLAG
+          fi
 
       - name: Upload artifacts to Release
         env:
