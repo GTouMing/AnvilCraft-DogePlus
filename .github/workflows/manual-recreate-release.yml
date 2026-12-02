@@ -101,7 +101,10 @@ jobs:
 
       - name: Create GitHub Release (tag already exists, only create release)
         env:
-          GH_TOKEN: ${{ github.token }}
+          # 优先用 PAT（secrets.RELEASE_TOKEN）。本仓库的 github.token 即便声明了
+          # contents: write，建 Release 仍曾返回 403 Resource not accessible by integration，
+          # 而同一操作换 PAT 成功。未配置该 secret 时回退到 github.token。
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
         run: |
           TAG="${{ env.TAG }}"
           TITLE="${{ steps.properties.outputs.mod_name }} ${{ steps.parse_tag.outputs.mod_version }}"
@@ -114,8 +117,8 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release already exists, skip creating."
           else
+            # 不能传 --target：tag 已存在时 gh 会拒绝（--target 只用于顺带创建 tag）
             gh release create "$TAG" \
-              --target "$(git rev-parse HEAD)" \
               --title "$TITLE" \
               --notes "$CHANGELOG" \
               $PRERELEASE_FLAG
@@ -123,7 +126,7 @@ jobs:
 
       - name: Upload artifacts to Release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
         run: |
           gh release upload "${{ env.TAG }}" \
             "${{ steps.artifacts.outputs.jar }}" \

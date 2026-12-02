@@ -144,7 +144,10 @@ jobs:
 
       - name: Create tag & GitHub Release
         env:
-          GH_TOKEN: ${{ github.token }}
+          # 优先用 PAT（secrets.RELEASE_TOKEN）。本仓库的 github.token 即便声明了
+          # contents: write，建 Release 仍曾返回 403 Resource not accessible by integration，
+          # 而同一操作换 PAT 成功。未配置该 secret 时回退到 github.token。
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
           CHANGELOG: ${{ steps.changelog.outputs.text }}
           PRERELEASE: ${{ env.VERSION_TYPE == 'beta' && '--prerelease' || '' }}
         run: |
