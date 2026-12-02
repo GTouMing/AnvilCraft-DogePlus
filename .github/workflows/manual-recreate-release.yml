@@ -109,20 +109,28 @@ jobs:
           TAG="${{ env.TAG }}"
           TITLE="${{ steps.properties.outputs.mod_name }} ${{ steps.parse_tag.outputs.mod_version }}"
           CHANGELOG="${{ steps.changelog.outputs.text }}"
-          if [ "${{ env.VERSION_TYPE }}" = "beta" ]; then
-            PRERELEASE_FLAG="--prerelease"
-          else
-            PRERELEASE_FLAG=""
-          fi
+
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release already exists, skip creating."
-          else
-            # 不能传 --target：tag 已存在时 gh 会拒绝（--target 只用于顺带创建 tag）
-            gh release create "$TAG" \
-              --title "$TITLE" \
-              --notes "$CHANGELOG" \
-              $PRERELEASE_FLAG
+            exit 0
           fi
+
+          # 用 --input 传 JSON，而不是 -f/--field：
+          # -f 一律按字符串发送，传 prerelease 会得到
+          # 422 "false" is not a boolean（布尔必须用大写 -F 或 JSON）。
+          # --target_commitish 只在顺带建 tag 时才有意义，此处不用传。
+          PRERELEASE=false
+          if [ "${{ env.VERSION_TYPE }}" = "beta" ]; then
+            PRERELEASE=true
+          fi
+
+          jq -n \
+            --arg tag "$TAG" \
+            --arg title "$TITLE" \
+            --arg body "$CHANGELOG" \
+            --argjson prerelease "$PRERELEASE" \
+            '{tag_name: $tag, name: $title, body: $body, prerelease: $prerelease}' \
+            | gh api --method POST "repos/${{ github.repository }}/releases" --input -
 
       - name: Upload artifacts to Release
         env:
