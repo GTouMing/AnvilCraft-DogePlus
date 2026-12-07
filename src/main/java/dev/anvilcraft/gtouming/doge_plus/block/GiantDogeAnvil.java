@@ -3,6 +3,7 @@ package dev.anvilcraft.gtouming.doge_plus.block;
 import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.gtouming.doge_plus.client.renderer.GiantDogeAnvilRenderer;
 import dev.anvilcraft.gtouming.doge_plus.init.ModBlocks;
+import dev.anvilcraft.gtouming.doge_plus.inventory.GiantDogeMenu;
 import dev.anvilcraft.lib.v2.util.ShapeUtil;
 import dev.dubhe.anvilcraft.api.event.AnvilEvent;
 import dev.dubhe.anvilcraft.block.workstation.GiantAnvilBlock;
@@ -13,9 +14,13 @@ import dev.dubhe.anvilcraft.init.ModSoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
@@ -100,6 +105,14 @@ public class GiantDogeAnvil extends GiantAnvilBlock {
 
     public GiantDogeAnvil(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
+        return new SimpleMenuProvider(
+                (syncId, inventory, player) ->
+                        new GiantDogeMenu(syncId, inventory, ContainerLevelAccess.create(level, pos)),
+                Component.translatable("container.repair"));
     }
 
     @Override
