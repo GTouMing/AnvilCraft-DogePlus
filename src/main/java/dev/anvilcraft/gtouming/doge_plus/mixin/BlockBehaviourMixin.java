@@ -170,7 +170,7 @@ public abstract class BlockBehaviourMixin {
     private void doge_plus$onGetSignal(
             BlockState state, BlockGetter getter, BlockPos pos, Direction direction, CallbackInfoReturnable<Integer> cir
     ) {
-        Level level = (Level) getter;
+        if (!(getter instanceof Level level)) return;
         if (level.isClientSide()) return;
         // 只要 pos 是逻辑门，就接管弱信号读取并取反方向。
         // 不能加「相对方向邻居非门」条件：红石线在门东面检测时 direction=WEST，
@@ -190,7 +190,7 @@ public abstract class BlockBehaviourMixin {
     private void doge_plus$onGetDirectSignal(
             BlockState state, BlockGetter getter, BlockPos pos, Direction direction, CallbackInfoReturnable<Integer> cir
     ) {
-        Level level = (Level) getter;
+        if (!(getter instanceof Level level)) return;
         if (level.isClientSide()) return;
         if (LogicGateNetworkManager.isLogicGate(level, pos)) cir.setReturnValue(0);
     }
