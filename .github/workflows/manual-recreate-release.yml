@@ -32,16 +32,30 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Extract mod_version / branch from tag
+      - name: Extract mod_version / game version from tag
         id: parse_tag
         run: |
           TAG="${{ env.TAG }}"
-          # tag 格式：mod_version+branch
+          # tag 格式：<mod_version>+<minecraft_version>，例如 1.0.1+26.1.2。
+          # 必须带 "+游戏版本号"：否则 gh api POST releases 会按 tag_name 顺带创建
+          # 一个不带游戏版本号的旧式标签，正是要杜绝的情况。
+          case "$TAG" in
+            *+*) ;;
+            *) echo "::error::标签 '$TAG' 缺少 +游戏版本号后缀（应为 <mod_version>+<minecraft_version>）"; exit 1 ;;
+          esac
           MOD_VERSION="${TAG%+*}"
-          BRANCH="${TAG#*+}"
+          GAME="${TAG#*+}"
+          if [ -z "$MOD_VERSION" ] || [ -z "$GAME" ]; then
+            echo "::error::无法从标签 '$TAG' 解析出版本号与游戏版本号"
+            exit 1
+          fi
+          if ! printf '%s' "$GAME" | grep -q '[0-9]'; then
+            echo "::error::游戏版本号部分 '$GAME' 不含数字，拒绝处理"
+            exit 1
+          fi
           echo "mod_version=$MOD_VERSION" >> "$GITHUB_OUTPUT"
-          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
-          echo "Parsed: $MOD_VERSION (branch: $BRANCH)"
+          echo "game=$GAME" >> "$GITHUB_OUTPUT"
+          echo "Parsed: $MOD_VERSION (mc: $GAME)"
 
       - name: Checkout the commit of this tag
         run: |
@@ -81,12 +95,12 @@ jobs:
           echo "Jar: $JAR"
           echo "Sources: $SOURCES"
 
-      - name: Generate changelog (since previous tag on same branch)
+      - name: Generate changelog (since previous tag on same game version)
         id: changelog
         run: |
-          BRANCH="${{ steps.parse_tag.outputs.branch }}"
+          GAME="${{ steps.parse_tag.outputs.game }}"
           CURRENT_SHA=$(git rev-parse HEAD)
-          previous_tag=$(git describe --tags --abbrev=0 --match "*+${BRANCH}" "$CURRENT_SHA^" 2>/dev/null || true)
+          previous_tag=$(git describe --tags --abbrev=0 --match "*+${GAME}" "$CURRENT_SHA^" 2>/dev/null || true)
           if [ -n "$previous_tag" ]; then
             range="$previous_tag..$CURRENT_SHA"
           else
