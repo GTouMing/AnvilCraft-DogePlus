@@ -3,9 +3,11 @@ name: Auto Release
 # 推送时若 gradle.properties 的 mod_version 发生变化，就自动打标签并发布：
 # 构建 → 创建标签与 GitHub Release（附 jar）→ 发布到 Modrinth & CurseForge。
 #
-# 标签名是 "${mod_version}+${分支名}"，例如 1.0.0+1.21.1 / 1.0.0+26.1。
-# 必须带分支名：两条发布线在同一个仓库里，纯 mod_version 会让先推的一方占掉标签，
-# 另一方被下面的「标签已存在则跳过」静默吞掉，永远不会发布。
+# 标签名是 "${mod_version}+${minecraft_version}"，例如 1.0.1+1.21.1 / 1.0.1+26.1.2。
+# 必须带游戏版本号（gradle.properties 的 minecraft_version）：
+#   - 纯 mod_version 的旧式标签无法区分两条发布线，先推的一方会占掉标签，
+#     另一方被下面的「标签已存在则跳过」静默吞掉，永远不会发布；
+#   - 游戏版本号必须可解析，禁止再产出不带游戏版本号的标签（见下方校验）。
 # 标签已存在则跳过，因此构建失败（标签还没建）时再推一次即可重试，
 # 也可以手动 workflow_dispatch 重跑。
 #
@@ -28,6 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.current }}
+      game: ${{ steps.version.outputs.game }}
       tag: ${{ steps.version.outputs.tag }}
       release: ${{ steps.version.outputs.changed == 'true' && steps.tag.outputs.exists == 'false' }}
     steps:
@@ -42,22 +45,52 @@ jobs:
         run: |
           current=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d ' \r')
           previous=$(git show HEAD^:gradle.properties 2>/dev/null | sed -n 's/^mod_version=//p' | tr -d ' \r' || true)
-          # 标签名必须带分支名，否则两条发布线会抢占同一个标签
-          branch="${GITHUB_REF_NAME}"
+          # 标签名必须带游戏版本号（minecraft_version），否则两条发布线会抢占同一个标签，
+          # 且无法从标签直接看出适配的 MC 版本。
+          game=$(sed -n 's/^minecraft_version=//p' gradle.properties | tr -d ' \r')
+          if [ -z "$current" ]; then
+            echo "::error::gradle.properties 中缺少 mod_version"
+            exit 1
+          fi
+          if [ -z "$game" ]; then
+            echo "::error::gradle.properties 中缺少 minecraft_version，拒绝生成不带游戏版本号的标签"
+            exit 1
+          fi
           echo "current=$current" >> "$GITHUB_OUTPUT"
-          echo "tag=${current}+${branch}" >> "$GITHUB_OUTPUT"
-          if [ -n "$current" ] && [ "$current" != "$previous" ]; then
+          echo "game=$game" >> "$GITHUB_OUTPUT"
+          echo "tag=${current}+${game}" >> "$GITHUB_OUTPUT"
+          if [ "$current" != "$previous" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
-          echo "mod_version: '${previous:-<none>}' -> '${current:-<none>}' (tag: ${current}+${branch})"
+          echo "mod_version: '${previous:-<none>}' -> '${current:-<none>}' (tag: ${current}+${game}, mc: ${game})"
 
       - name: Check whether the tag already exists
         id: tag
         run: |
           tag="${{ steps.version.outputs.tag }}"
-          if [ -n "$tag" ] && [ "$tag" != "+" ] && git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
+          game="${{ steps.version.outputs.game }}"
+          # 防御：标签必须形如 <version>+<minecraft_version>。版本号、游戏版本号
+          # 任一为空，或游戏版本号没有数字，都拒绝发布，避免再产出不带游戏版本号的旧式标签。
+          if [ -z "$tag" ] || [ "$tag" = "+" ]; then
+            echo "::error::生成的标签为空（$tag），拒绝发布"
+            exit 1
+          fi
+          case "$tag" in
+            *+"$game") ;;
+            *) echo "::error::标签 $tag 不以 +$game 结尾，拒绝发布"; exit 1 ;;
+          esac
+          version="${tag%+*}"
+          if [ -z "$version" ]; then
+            echo "::error::标签 $tag 的版本号部分为空，拒绝发布"
+            exit 1
+          fi
+          if ! printf '%s' "$game" | grep -q '[0-9]'; then
+            echo "::error::游戏版本号 '$game' 不含数字，拒绝发布"
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
             echo "Tag $tag already exists."
           else
@@ -72,9 +105,10 @@ jobs:
     env:
       BUILD_TYPE: release
       # VERSION 发布到 Modrinth / CurseForge，是纯 mod_version；
-      # TAG 用于 GitHub Release 与 git 标签，带分支名以区分两条发布线。
+      # TAG 用于 GitHub Release 与 git 标签，是 mod_version+minecraft_version。
       VERSION: ${{ needs.check.outputs.version }}
       TAG: ${{ needs.check.outputs.tag }}
+      GAME: ${{ needs.check.outputs.game }}
       # 版本号里带 - 的（如 0.0.9-beta）按 beta 发布
       VERSION_TYPE: ${{ contains(needs.check.outputs.version, '-') && 'beta' || 'release' }}
     steps:
@@ -120,8 +154,11 @@ jobs:
       - name: Collect changelog (commits since the previous tag)
         id: changelog
         run: |
-          # 只匹配本分支的标签：两条发布线共享提交历史，不加 --match 会取到另一条线的标签
-          previous_tag=$(git describe --tags --abbrev=0 --match "*+${GITHUB_REF_NAME}" "$GITHUB_SHA^" 2>/dev/null || true)
+          # 只匹配本游戏版本的标签：两条发布线共享提交历史，不加 --match 会取到另一条线的标签。
+          # 回退到分支名，兼容旧格式标签（如 1.0.0+26.1，分支名而非完整 minecraft_version）。
+          previous_tag=$(git describe --tags --abbrev=0 --match "*+${GAME}" "$GITHUB_SHA^" 2>/dev/null \
+            || git describe --tags --abbrev=0 --match "*+${GITHUB_REF_NAME}" "$GITHUB_SHA^" 2>/dev/null \
+            || true)
           if [ -n "$previous_tag" ]; then
             range="$previous_tag..$GITHUB_SHA"
           else
@@ -151,7 +188,7 @@ jobs:
           CHANGELOG: ${{ steps.changelog.outputs.text }}
           PRERELEASE: ${{ env.VERSION_TYPE == 'beta' && '--prerelease' || '' }}
         run: |
-          # 标签名带分支（1.0.0+26.1），标题只写版本（1.0.0）
+          # 标签名带游戏版本号（1.0.1+26.1.2），标题只写版本（1.0.1）
           gh release create "$TAG" \
             --target "$GITHUB_SHA" \
             --title "${{ steps.properties.outputs.mod_name }} $VERSION" \
