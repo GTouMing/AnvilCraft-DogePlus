@@ -1,0 +1,10 @@
+{
+  "namespaces": {
+    "anvilcraft_doge_plus": "vanilla"
+  },
+  "blocks": {
+    "anvilcraft_doge_plus:inlay_carrier": "vanilla",
+    "anvilcraft_doge_plus:logic_carrier": "vanilla",
+    "anvilcraft_doge_plus:logistics_carrier": "vanilla"
+  }
+}
