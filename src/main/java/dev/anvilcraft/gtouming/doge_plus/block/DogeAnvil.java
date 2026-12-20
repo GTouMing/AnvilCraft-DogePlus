@@ -1,6 +1,5 @@
 package dev.anvilcraft.gtouming.doge_plus.block;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.gtouming.doge_plus.init.ModBlocks;
 import dev.anvilcraft.gtouming.doge_plus.inventory.DogeMenu;
 import dev.dubhe.anvilcraft.api.hammer.IHammerRemovable;
@@ -23,6 +22,7 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
@@ -65,11 +65,6 @@ public class DogeAnvil extends BetterAnvilBlock implements IHammerRemovable {
     public static final int GROWTH_PROPERTY_MAX = 1024;
     /** 成长值方块状态：0..GROWTH_PROPERTY_MAX。 */
     public static final IntegerProperty GROWTH = IntegerProperty.create("growth", 0, GROWTH_PROPERTY_MAX);
-
-    @Override
-    public MapCodec<AnvilBlock> codec() {
-        return simpleCodec(DogeAnvil::new);
-    }
 
     public DogeAnvil(Properties properties) {
         super(properties);
@@ -190,7 +185,7 @@ public class DogeAnvil extends BetterAnvilBlock implements IHammerRemovable {
     public static void damage(Level level, BlockPos pos) {
         level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
         level.levelEvent(1029, pos, 0);
-        if (EntityType.WOLF.spawn(
+        if (EntityTypes.WOLF.spawn(
                 (ServerLevel) level,
                 null, null,
                 pos,

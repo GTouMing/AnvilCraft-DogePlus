@@ -118,7 +118,7 @@ public record InlayMaterialData(String name, JsonElement ingredient, String... a
                     .item(ModItems.FROST_METAL_INGOT)
                     .attributes(InlayProperty.COLD_FORGED).buildInlay(),
             builder().name(COUNTER_GATE)
-                    .tag(ItemTags.BUTTONS)
+                    .tag(ItemTags.WOODEN_BUTTONS)
                     .attributes(InlayProperty.COUNTER_GATE).buildInlay(),
             builder().name(DELAY_GATE)
                     // 走方块标签 minecraft:pressure_plates（无对应物品标签；前置也往这里加压力板）

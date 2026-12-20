@@ -34,13 +34,13 @@ public abstract class FallingBlockEntityMixin extends Entity {
 
     /**
      * 在 FallingBlockEntity.fall() 中，方块被移除前保存镶嵌数据。
-     * 注入点：level.setBlock(pos, blockState.getFluidState().createLegacyBlock(), 3)
+     * 注入点：level.setBlockAndUpdate(pos, blockState.getFluidState().createLegacyBlock())
      */
     @Inject(
             method = "fall",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/Level;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z"
+                    target = "Lnet/minecraft/world/level/Level;setBlockAndUpdate(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z"
             )
     )
     private static void doge_plus$saveInlayOnFall(
@@ -55,13 +55,13 @@ public abstract class FallingBlockEntityMixin extends Entity {
 
     /**
      * 在 FallingBlockEntity.tick() 中，方块落地后恢复镶嵌数据。
-     * 注入点：this.level().setBlock(blockpos, this.blockState, 3)
+     * 注入点：this.level().setBlockAndUpdate(blockpos, this.blockState)
      */
     @Inject(
             method = "tick",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/Level;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z"
+                    target = "Lnet/minecraft/world/level/Level;setBlockAndUpdate(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z"
             )
     )
     private void doge_plus$restoreInlayOnLand(CallbackInfo ci) {

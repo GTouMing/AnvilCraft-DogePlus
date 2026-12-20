@@ -1,7 +1,7 @@
 # AnvilCraft Doge+
 
-![NeoForge](https://img.shields.io/badge/NeoForge-21.1+-orange?style=flat-square)
-![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-green?style=flat-square)
+![NeoForge](https://img.shields.io/badge/NeoForge-26.4.1.3+-orange?style=flat-square)
+![Minecraft](https://img.shields.io/badge/Minecraft-26.4.1-green?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
 
 **AnvilCraft: Doge+** is an add-on for [AnvilCraft](https://github.com/Anvil-Dev/AnvilCraft) built around the **Doge series** of materials, and it ships a brand-new **Inlay System**. Everything is **data-driven** so modpack authors can extend it freely.
@@ -28,7 +28,7 @@ Integrates the [Ageratum](https://github.com/Anvil-Dev/Ageratum) handbook framew
 
 ## Requirements
 
-NeoForge 21.1+ · Minecraft 1.21.1 · Java 21, plus [AnvilCraft](https://github.com/Anvil-Dev/AnvilCraft) 1.6.0+. Optional: Curios API, JEI.
+NeoForge 26.4.1.3-beta+ · Minecraft 26.4.1 · Java 25, plus [AnvilCraft](https://github.com/Anvil-Dev/AnvilCraft) 1.6.1+. Optional: Curios API, JEI.
 
 ## License
 

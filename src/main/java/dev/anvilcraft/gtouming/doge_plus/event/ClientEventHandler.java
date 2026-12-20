@@ -58,13 +58,11 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 import java.util.Objects;
@@ -80,7 +78,7 @@ public class ClientEventHandler {
 
     public static final KeyMapping OPEN_SILENCER = new KeyMapping(
             "key.anvilcraft_doge_plus.open_silencer",
-            InputConstants.Type.KEYSYM,
+            InputConstants.Type.KEYBOARD,
             InputConstants.KEY_V,
             CATEGORY
     );
@@ -99,7 +97,7 @@ public class ClientEventHandler {
         if (OPEN_SILENCER.consumeClick()) {
             var stack = MobileSilencer.findMobileSilencer(player);
             if (stack.is(ModItems.MOBILE_SILENCER)) {
-                minecraft.setScreen(new MobileSilencerScreen(stack));
+                minecraft.gui.setScreen(new MobileSilencerScreen(stack));
             }
         }
     }
@@ -153,8 +151,8 @@ public class ClientEventHandler {
         if (!client.options.keyUse.matchesMouse(
                 new net.minecraft.client.input.MouseButtonEvent(0.0, 0.0, buttonInfo))) return;
 
-        if (event.getAction() == GLFW.GLFW_PRESS) {
-            if (client.screen != null || carrierWheelOpened) return;
+        if (event.getAction() == InputConstants.PRESS) {
+            if (client.gui.screen() != null || carrierWheelOpened) return;
             if (!(client.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
 
             BlockPos pos = hit.getBlockPos();
@@ -196,7 +194,7 @@ public class ClientEventHandler {
             return;
         }
 
-        if (event.getAction() == GLFW.GLFW_RELEASE) {
+        if (event.getAction() == InputConstants.RELEASE) {
             // 载体快捷编辑：松手时按 Ctrl 是否按下来决定默认方向是否取反。
             if (quickEditPos != null && quickEditFace != null) {
                 ClientPacketDistributor.sendToServer(new QuickEditCarrierPacket(
@@ -318,7 +316,7 @@ public class ClientEventHandler {
     public static void onMouseScrolling(InputEvent.MouseScrollingEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || minecraft.screen != null) return;
+        if (player == null || minecraft.gui.screen() != null) return;
         if (!player.getMainHandItem().is(ModItemTags.ANVIL_HAMMER)) return;
         if (!KeyModifiers.isControlDown()) return;
         if (!(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
@@ -407,26 +405,18 @@ public class ClientEventHandler {
     }
 
     /**
-     * 物品图标代表状态：只渲染中心体，四个水平面保持未镶嵌。
+     * 物品图标代表状态：东西南北已镶嵌（未通电）、上下空、中心体绘制。
      *
-     * <p>面若设成 {@code UNPOWERED}，blockstate 里该面的 wire / 棱件条件也会命中，
-     * 物品图标上就会多出通道件——而物品本来只该显示中心方块。这里用 {@code NONE}
-     * 让所有面级部件都不匹配，配合 {@code hub=true} 只留下中心体。</p>
+     * <p>通道模型的朝向旋转由 {@code CarrierWireGeometry} 自身携带并在烘焙时施加，
+     * 四个水平面会分别摆到对应侧面，不会退化成只剩中心立方。</p>
      */
     private static BlockState representativeItemState(Block block) {
         BlockState state = block.defaultBlockState();
         for (Direction face : Direction.values()) {
-            state = state.setValue(InlayCarrierBlock.property(face), CarrierWire.NONE);
+            state = state.setValue(
+                    InlayCarrierBlock.property(face),
+                    face.getAxis().isHorizontal() ? CarrierWire.UNPOWERED : CarrierWire.NONE);
         }
         return state.setValue(InlayCarrierBlock.HUB, true);
-    }
-
-    @SubscribeEvent
-    public static void registerBlockEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(ModBlockEntities.INLAY_CARRIER.get(), InlayCarrierRenderer::new);
-        // 逻辑载体与物流载体复用载体的方块实体类型，因此共用这一个渲染器注册（棱角规则由渲染器分辨）。
-        event.registerBlockEntityRenderer(ModBlockEntities.LOGIC_CARRIER.get(), InlayCarrierRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.INLAY_TABLE.get(), InlayTableRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.INLAY_CRAFTING_TABLE.get(), InlayCraftingTableRenderer::new);
     }
 }

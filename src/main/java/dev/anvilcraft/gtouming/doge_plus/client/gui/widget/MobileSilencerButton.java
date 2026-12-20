@@ -5,6 +5,7 @@ import dev.dubhe.anvilcraft.constant.SharedTextures;
 import lombok.Getter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
@@ -36,7 +37,7 @@ public class MobileSilencerButton extends Button {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor guiGraphics) {
             String searchText = this.parent.getFilterText();
             Identifier soundId = this.parent.getSoundIdAt(this.index, this.variant);
             if (soundId == null) return;
@@ -54,7 +55,8 @@ public class MobileSilencerButton extends Button {
             if (this.isHovered()) {
                 Component soundIdText = highlighted(soundId.toString(), searchText.replaceFirst("#", ""), ChatFormatting.GRAY, ChatFormatting.YELLOW);
                 guiGraphics.setTooltipForNextFrame(this.parent.getFont(),
-                        List.of(message.getVisualOrderText(), soundIdText.getVisualOrderText()), mouseX, mouseY);
+                        List.of(message.getVisualOrderText(), soundIdText.getVisualOrderText()),
+                        guiGraphics.mouseX(), guiGraphics.mouseY());
             }
         }
 
@@ -76,7 +78,7 @@ public class MobileSilencerButton extends Button {
             if (this.isHovered()) {
                 i += textureDifference;
             }
-            guiGraphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+            guiGraphics.blit(GuiPipeline.TEXTURED,
                     texture, x, y, puOffset, i, width, height, textureWidth, textureHeight);
         }
 }

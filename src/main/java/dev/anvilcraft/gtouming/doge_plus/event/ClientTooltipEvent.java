@@ -17,7 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
@@ -154,7 +154,7 @@ public class ClientTooltipEvent {
         Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (!AnvilCraftDogePlus.MOD_ID.equals(id.getNamespace())) return;
         String key = "tooltip.%s.item.%s".formatted(id.getNamespace(), id.getPath());
-        if (!I18n.exists(key)) return;
+        if (!Language.getInstance().has(key)) return;
         // 支持 \n 多行：倒序插到下标 1，保持原有顺序。
         List<Component> lines = new ArrayList<>();
         for (String line : Component.translatable(key).getString().split("\n")) {

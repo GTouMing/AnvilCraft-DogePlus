@@ -1,6 +1,5 @@
 package dev.anvilcraft.gtouming.doge_plus.block.chute;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.gtouming.doge_plus.block.entity.chute.AbstractChuteBlockEntity;
 import dev.anvilcraft.lib.v2.util.ShapeUtil;
 import dev.dubhe.anvilcraft.api.hammer.HammerRotateBehavior;
@@ -175,9 +174,6 @@ public abstract class AbstractChuteBlock extends BetterBaseEntityBlock
     }
 
     @Override
-    public abstract MapCodec<? extends BaseEntityBlock> codec();
-
-    @Override
     public InteractionResult use(
             BlockState state,
             Level level,
@@ -267,7 +263,7 @@ public abstract class AbstractChuteBlock extends BetterBaseEntityBlock
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
         if (level.getBlockEntity(pos) instanceof BaseChuteBlockEntity entity) {
-            Vec3 vec3 = entity.getBlockPos().getCenter();
+            Vec3 vec3 = Vec3.atCenterOf(entity.getBlockPos());
             FilteredItemStackHandler depository = entity.getItemHandler();
             for (int slot = 0; slot < depository.size(); slot++) {
                 Containers.dropItemStack(level, vec3.x, vec3.y, vec3.z,

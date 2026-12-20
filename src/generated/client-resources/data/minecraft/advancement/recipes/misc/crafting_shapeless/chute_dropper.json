@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "minecraft:crafting_shapeless/chute_dropper"
+        "recipes": "minecraft:crafting_shapeless/chute_dropper"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

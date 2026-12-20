@@ -76,7 +76,7 @@ public enum FaceMode implements StringRepresentable, WheelOption {
 
     public static final Codec<FaceMode> CODEC = StringRepresentable.fromEnum(FaceMode::values);
 
-    public static final StreamCodec<ByteBuf, FaceMode> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+    public static final StreamCodec<ByteBuf, FaceMode> STREAM_CODEC = ByteBufCodecs.fromCodecTrusted(CODEC);
 
     /** 逻辑载体的轮盘选项：{@link #NONE} + 各红石门（顺序与枚举声明一致，与拆分前相同）。 */
     private static final List<FaceMode> REDSTONE_VALUES =

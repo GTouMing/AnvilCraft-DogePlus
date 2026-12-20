@@ -3,8 +3,11 @@ package dev.anvilcraft.gtouming.doge_plus.block.chute;
 import dev.anvilcraft.gtouming.doge_plus.block.entity.chute.AbstractChuteBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.dispenser.DropItemDispenseBehavior;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
@@ -15,6 +18,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -23,6 +27,9 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public abstract class AbstractChuteDispenserBlock extends AbstractChuteBlock {
     public static final BooleanProperty TRIGGERED = BlockStateProperties.TRIGGERED;
@@ -78,16 +85,22 @@ public abstract class AbstractChuteDispenserBlock extends AbstractChuteBlock {
                 anyDispensed = true;
                 ItemStack stack = resource.toStack(extracted);
 
-                DispenseItemBehavior behavior = DispenserBlock.DISPENSER_REGISTRY.get(stack.getItem());
-                if (behavior != null) {
-                    BlockSource blockSource = new BlockSource(level, pos, dispenserState, null);
-                    ItemStack result = behavior.dispense(blockSource, stack);
-                    if (!result.isEmpty()) {
-                        ItemStack leftover = ItemUtil.insertItemReturnRemaining(
-                                itemHandler, slot, result, false, transaction);
-                        if (!leftover.isEmpty()) {
-                            Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), leftover);
+                List<DispenseBehavior> behaviors = dispenseBehaviors(level, stack);
+                if (!behaviors.isEmpty()) {
+                    List<ItemStack> remainders = new ArrayList<>();
+                    DispenserBlockEntity sourceEntity = new DispenserBlockEntity(pos, dispenserState) {
+                        @Override
+                        public ItemStack insertItem(ItemStack itemStack) {
+                            remainders.add(itemStack.copy());
+                            itemStack.setCount(0);
+                            return itemStack;
                         }
+                    };
+                    BlockSource blockSource = new BlockSource(level, pos, dispenserState, sourceEntity);
+                    ItemStack result = DispenseBehavior.dispense(behaviors, blockSource, stack);
+                    returnToChute(level, pos, slot, itemHandler, transaction, result);
+                    for (ItemStack remainder : remainders) {
+                        returnToChute(level, pos, slot, itemHandler, transaction, remainder);
                     }
                 } else {
                     ejectItem(level, pos, facing, stack);
@@ -98,6 +111,28 @@ public abstract class AbstractChuteDispenserBlock extends AbstractChuteBlock {
 
         if (!anyDispensed) {
             level.levelEvent(1001, pos, 0);
+        }
+    }
+
+    private static List<DispenseBehavior> dispenseBehaviors(ServerLevel level, ItemStack stack) {
+        if (!stack.isItemEnabled(level.enabledFeatures())) {
+            return List.of(DropItemDispenseBehavior.INSTANCE);
+        }
+        Holder<List<DispenseBehavior>> holder = stack.get(DataComponents.DISPENSE_BEHAVIOR);
+        return holder != null && !holder.value().isEmpty() ? holder.value() : List.of();
+    }
+
+    private static void returnToChute(
+            ServerLevel level,
+            BlockPos pos,
+            int slot,
+            ResourceHandler<ItemResource> itemHandler,
+            Transaction transaction,
+            ItemStack stack) {
+        if (stack.isEmpty()) return;
+        ItemStack leftover = ItemUtil.insertItemReturnRemaining(itemHandler, slot, stack, false, transaction);
+        if (!leftover.isEmpty()) {
+            Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), leftover);
         }
     }
 

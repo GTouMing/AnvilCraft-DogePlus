@@ -20,6 +20,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -209,7 +210,7 @@ public class DogeNodeEntity extends Entity {
     public DogeNodeEntity(EntityType<?> entityType, Level level) {
         super(entityType, level);
         this.noPhysics = true;
-        this.setInvulnerable(true);
+        this.setPermanentlyInvulnerable(true);
     }
 
     public DogeNodeEntity(Level level, Vec3 pos, BlockPos blockPos) {
@@ -291,7 +292,7 @@ public class DogeNodeEntity extends Entity {
 
     @Override
     public PushReaction getPistonPushReaction() {
-        return PushReaction.IGNORE;
+        return PushReaction.IGNORE_ENTITY;
     }
 
     /** 节点不可被伤害：26.1 把服务端伤害入口提为抽象方法。 */
@@ -341,7 +342,7 @@ public class DogeNodeEntity extends Entity {
         AABB aabb = new AABB(
                 blockPos.getX() - 0.01, blockPos.getY() - 0.01, blockPos.getZ() - 0.01,
                 blockPos.getX() + 1.01, blockPos.getY() + 1.01, blockPos.getZ() + 1.01);
-        level().getEntities(EntityType.ITEM, aabb, IItemEntityExtension::anvilcraft$isAdsorbable)
+        level().getEntities(EntityTypes.ITEM, aabb, IItemEntityExtension::anvilcraft$isAdsorbable)
                 .forEach(entity -> {
                     entity.teleportTo(position().x, position().y, position().z);
                     entity.setDeltaMovement(Vec3.ZERO);

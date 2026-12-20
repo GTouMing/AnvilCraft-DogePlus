@@ -8,6 +8,9 @@ import dev.anvilcraft.gtouming.doge_plus.block.entity.chute.ChuteDispenserBlockE
 import dev.anvilcraft.gtouming.doge_plus.block.entity.chute.ChuteDropperBlockEntity;
 import dev.anvilcraft.gtouming.doge_plus.block.entity.chute.MagneticChuteDispenserBlockEntity;
 import dev.anvilcraft.gtouming.doge_plus.block.entity.chute.MagneticChuteDropperBlockEntity;
+import dev.anvilcraft.gtouming.doge_plus.client.renderer.blockentity.InlayCarrierRenderer;
+import dev.anvilcraft.gtouming.doge_plus.client.renderer.blockentity.InlayCraftingTableRenderer;
+import dev.anvilcraft.gtouming.doge_plus.client.renderer.blockentity.InlayTableRenderer;
 import dev.anvilcraft.lib.v2.registrum.util.entry.BlockEntityEntry;
 
 import static dev.dubhe.anvilcraft.AnvilCraft.REGISTRUM;
@@ -32,11 +35,13 @@ public class ModBlockEntities {
 
     public static final BlockEntityEntry<InlayTableBlockEntity> INLAY_TABLE = AnvilCraftDogePlus.REGISTRUM.blockEntity(
             "inlay_table",
-            InlayTableBlockEntity::new).validBlock(ModBlocks.INLAY_TABLE).register();
+            InlayTableBlockEntity::new).validBlock(ModBlocks.INLAY_TABLE)
+            .renderer(() -> InlayTableRenderer::new).register();
     public static final BlockEntityEntry<InlayCraftingTableBlockEntity> INLAY_CRAFTING_TABLE =
             AnvilCraftDogePlus.REGISTRUM.blockEntity(
                     "inlay_crafting_table",
-                    InlayCraftingTableBlockEntity::new).validBlock(ModBlocks.INLAY_CRAFTING_TABLE).register();
+                    InlayCraftingTableBlockEntity::new).validBlock(ModBlocks.INLAY_CRAFTING_TABLE)
+                    .renderer(() -> InlayCraftingTableRenderer::new).register();
 
     public static final BlockEntityEntry<InlayCarrierBlockEntity> INLAY_CARRIER =
             AnvilCraftDogePlus.REGISTRUM.blockEntity(
@@ -44,14 +49,16 @@ public class ModBlockEntities {
                     InlayCarrierBlockEntity::new)
                     .validBlock(ModBlocks.INLAY_CARRIER)
                     // 物流载体同样只需要「各面信号强度与运行时显示值」这类数据，复用同一种方块实体。
-                    .validBlock(ModBlocks.LOGISTICS_CARRIER).register();
+                    .validBlock(ModBlocks.LOGISTICS_CARRIER)
+                    .renderer(() -> InlayCarrierRenderer::new).register();
 
     /** 逻辑载体：复用载体的方块实体（只存各面信号强度与运行时显示值）。 */
     public static final BlockEntityEntry<InlayCarrierBlockEntity> LOGIC_CARRIER =
             AnvilCraftDogePlus.REGISTRUM.blockEntity(
                     "logic_carrier",
                     InlayCarrierBlockEntity::new)
-                    .validBlock(ModBlocks.LOGIC_CARRIER).register();
+                    .validBlock(ModBlocks.LOGIC_CARRIER)
+                    .renderer(() -> InlayCarrierRenderer::new).register();
 
     public static void register() {
     }

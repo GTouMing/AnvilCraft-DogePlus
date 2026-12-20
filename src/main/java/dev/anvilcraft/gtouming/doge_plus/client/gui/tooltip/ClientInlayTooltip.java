@@ -6,7 +6,7 @@ import dev.anvilcraft.gtouming.doge_plus.recipe.inlay.InlayProperty;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
@@ -64,7 +64,7 @@ public class ClientInlayTooltip implements ClientTooltipComponent {
             int slotY = y + (i / COLUMNS) * SLOT_SIZE;
 
             // 所有镶孔统一画槽位贴图，空镶孔自然呈现为空槽位。
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_SPRITE, slotX, slotY, SLOT_SIZE, SLOT_SIZE);
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, SLOT_SPRITE, slotX, slotY, SLOT_SIZE, SLOT_SIZE);
 
             if (i < this.materialStacks.size() && !this.materialStacks.get(i).isEmpty()) {
                 ItemStack renderStack = getRenderStack(this.materialStacks.get(i));

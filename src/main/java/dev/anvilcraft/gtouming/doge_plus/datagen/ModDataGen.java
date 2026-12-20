@@ -62,37 +62,31 @@ public class ModDataGen {
         }
 
         public static void gatherData(GatherDataEvent.Client event) {
-            var generator = event.getGenerator();
-            var packOutput = generator.getPackOutput();
-
             // zh_cn：vanilla LanguageProvider（RegistrumLangProvider 只输出 en_us/en_ud）
-            generator.addProvider(true, new ZhCnLanguageProvider(packOutput));
+            event.addProvider(ZhCnLanguageProvider::new);
         }
 
         public static void gatherServerData(GatherDataEvent.Server event) {
-            var generator = event.getGenerator();
-            var packOutput = generator.getPackOutput();
-
             // 前置（AnvilCraft）锻造配方：从 datagen 资源管理器读取，派生镶合四件套
             ResourceManager resourceManager = event.getResourceManager(PackType.SERVER_DATA);
             List<AnvilcraftSmithingRecipes.Entry> smithing = AnvilcraftSmithingRecipes.read(resourceManager);
 
             // material（data/<ns>/material/base|inlay）
-            generator.addProvider(true, new MaterialJsonProvider(
-                    packOutput,
+            event.addProvider(output -> new MaterialJsonProvider(
+                    output,
                     BaseMaterialData.all(smithing),
                     InlayMaterialData.all()));
 
             // attributes（data/<ns>/attributes/<属性>）：等级属性的每级数值
-            generator.addProvider(true, new AttributeValueProvider(packOutput));
+            event.addProvider(AttributeValueProvider::new);
 
             // inlay（镶嵌）配方 —— 本 mod 自有配方类型，自写 provider 输出
-            generator.addProvider(true,
-                    new InlayRecipeProvider(packOutput, InlayRecipeData.all()));
+            event.addProvider(output ->
+                    new InlayRecipeProvider(output, InlayRecipeData.all()));
 
             // inlay_crafting（镶合）配方 —— 同上，路径 recipe/inlay_crafting/
-            generator.addProvider(true,
-                    new InlayCraftingRecipeProvider(packOutput, InlayCraftingData.all(smithing)));
+            event.addProvider(output ->
+                    new InlayCraftingRecipeProvider(output, InlayCraftingData.all(smithing)));
         }
     }
 }

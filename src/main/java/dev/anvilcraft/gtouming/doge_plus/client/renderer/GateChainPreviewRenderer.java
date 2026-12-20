@@ -1,7 +1,6 @@
 package dev.anvilcraft.gtouming.doge_plus.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus;
 import dev.anvilcraft.gtouming.doge_plus.block.InlayCarrierBlock;
 import dev.anvilcraft.gtouming.doge_plus.client.chain.GateChainGesture;
@@ -14,8 +13,6 @@ import dev.anvilcraft.lib.v2.cube.geometry.OutlineCache;
 import dev.anvilcraft.lib.v2.cube.geometry.PackedOutline;
 import dev.anvilcraft.lib.v2.cube.geometry.SelectionGeometry;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -29,7 +26,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -91,7 +88,7 @@ public final class GateChainPreviewRenderer {
     }
 
     @SubscribeEvent
-    public static void onRenderLevelStage(RenderLevelStageEvent.AfterTranslucentBlocks event) {
+    public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
         if (!GateChainGesture.isActive()) return;
 
         Minecraft minecraft = Minecraft.getInstance();
@@ -115,26 +112,26 @@ public final class GateChainPreviewRenderer {
                     ? new PreviewCell(level.getBlockState(pos), Set.of())
                     : previewCell(pos, i, chain, GateChainGesture.originBlock(), finalFace));
         }
+        List<PackedOutline> outlines = new ArrayList<>(chain.size());
+        for (int i = 0; i < chain.size(); i++) {
+            outlines.add(outline(cells.get(i), level, chain.get(i)));
+        }
 
-        MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
         PoseStack poseStack = event.getPoseStack();
         Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
         poseStack.pushPose();
         poseStack.translate(-camera.x, -camera.y, -camera.z);
-
-        // 逐格描边。几何取该状态的方块形状盒，交给 anvillib 求「并集的真实棱线」，再按前置预览
-        // 同一套 OutlineRenderer 画（几何按状态 + port 面缓存，OutlineCache 以后台线程建线）。
-        VertexConsumer outline = buffers.getBuffer(RenderTypes.lines());
-        for (int i = 0; i < chain.size(); i++) {
-            BlockPos pos = chain.get(i);
-            PackedOutline packed = outline(cells.get(i), level, pos);
-            if (packed == null) continue;
-            pushBlock(poseStack, pos, OUTLINE_OFFSET);
-            OutlineRenderer.render(poseStack, outline, packed, color[0], color[1], color[2], OUTLINE_ALPHA);
-            poseStack.popPose();
-        }
-        buffers.endBatch(RenderTypes.lines());
-
+        event.getSubmitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.lines(), (entry, consumer) -> {
+            PoseStack local = new PoseStack();
+            local.last().set(entry);
+            for (int i = 0; i < chain.size(); i++) {
+                PackedOutline packed = outlines.get(i);
+                if (packed == null) continue;
+                pushBlock(local, chain.get(i), OUTLINE_OFFSET);
+                OutlineRenderer.render(local, consumer, packed, color[0], color[1], color[2], OUTLINE_ALPHA);
+                local.popPose();
+            }
+        });
         poseStack.popPose();
     }
 

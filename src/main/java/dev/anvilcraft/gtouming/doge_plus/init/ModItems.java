@@ -9,7 +9,7 @@ import static dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus.REGISTRUM;
 
 public class ModItems {
     static {
-        REGISTRUM.defaultCreativeTab(ModCreativeTab.DOGE_PLUS_TAB.getKey());
+        REGISTRUM.defaultCreativeTab(ModCreativeTab.DOGE_PLUS_TAB.key());
     }
 
     /** Doge 钢锭：材料（高温熔炼/合成材料）。 */

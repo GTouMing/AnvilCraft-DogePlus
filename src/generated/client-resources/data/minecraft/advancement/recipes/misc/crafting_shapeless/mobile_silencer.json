@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "minecraft:crafting_shapeless/mobile_silencer"
+        "recipes": "minecraft:crafting_shapeless/mobile_silencer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

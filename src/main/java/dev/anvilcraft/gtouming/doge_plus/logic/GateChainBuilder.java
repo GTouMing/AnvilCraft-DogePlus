@@ -8,6 +8,7 @@ import dev.anvilcraft.gtouming.doge_plus.data.FaceMode;
 import dev.anvilcraft.gtouming.doge_plus.init.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -119,7 +120,7 @@ public final class GateChainBuilder {
             level.removeBlock(pos, false);
             if (!creative) {
                 player.getInventory().placeItemBackInInventory(new ItemStack(
-                        (logistics ? ModBlocks.LOGISTICS_CARRIER : ModBlocks.LOGIC_CARRIER).asItem()));
+                        (logistics ? ModBlocks.LOGISTICS_CARRIER : ModBlocks.LOGIC_CARRIER).asItem()), Prediction.SERVER_ONLY);
             }
             prev = pos;
             removed++;

@@ -198,7 +198,7 @@ public final class GateChainGesture {
     public static void tick(Minecraft minecraft) {
         if (!active) return;
         LocalPlayer player = minecraft.player;
-        if (player == null || minecraft.level == null || minecraft.screen != null || !holdsGestureItem(player)) {
+        if (player == null || minecraft.level == null || minecraft.gui.screen() != null || !holdsGestureItem(player)) {
             clear();
             return;
         }

@@ -14,7 +14,8 @@ import dev.dubhe.anvilcraft.network.SlotDisableChangePacket;
 import dev.dubhe.anvilcraft.network.SlotFilterChangePacket;
 import dev.dubhe.anvilcraft.network.SlotFilterMaxStackSizeChangePacket;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -25,6 +26,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
 
@@ -62,6 +64,15 @@ public abstract class AbstractChuteScreen<T extends BaseChuteMenu<?>> extends Ba
         this.addRenderableWidget(this.enableFilterButton);
     }
 
+    @Override
+    protected void updateSlotWidgets() {
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : this.getMenu().slots) {
+            widgets.add(this.createFilterSlotWidget(slot, this.minecraft, this.getImageWidth(), this.leftPos, this.topPos));
+        }
+        this.setSlotWidgets(widgets);
+    }
+
     /**
      * 只画容器背景图。
      *
@@ -71,48 +82,10 @@ public abstract class AbstractChuteScreen<T extends BaseChuteMenu<?>> extends Ba
      * 结果把槽位、物品和按钮一起吞掉了——表现为 UI 里只剩一张背景图。</p>
      */
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_LOCATION, this.leftPos, this.topPos, 0, 0,
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
+        guiGraphics.blit(GuiPipeline.TEXTURED, CONTAINER_LOCATION, this.leftPos, this.topPos, 0, 0,
                 this.imageWidth, this.imageHeight, 256, 256);
-    }
-
-    /**
-     * 槽位绘制：父类画出物品本体，再交给 {@link IFilterScreen} 叠加过滤图标 / 禁用遮罩 / 数量上限。
-     *
-     * <p>{@code IFilterScreen.extractSlot} 的签名只有 {@code (GuiGraphicsExtractor, Slot)}，
-     * 写成四参版本只是同名的重载，不会被父类调用。</p>
-     */
-    @Override
-    protected void extractSlot(GuiGraphicsExtractor guiGraphics, Slot slot, int mouseX, int mouseY) {
-        super.extractSlot(guiGraphics, slot, mouseX, mouseY);
-        IFilterScreen.super.extractSlot(guiGraphics, slot);
-    }
-
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor guiGraphics, int x, int y) {
-        super.extractTooltip(guiGraphics, x, y);
-        this.renderSlotTooltip(guiGraphics, x, y);
-    }
-
-    @Override
-    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
-        List<Component> components = super.getTooltipFromContainerItem(stack);
-        if (this.hoveredSlot instanceof SlotItemHandlerWithFilter filterSlot && filterSlot.isFilter() && !filterSlot.getItem().isEmpty()) {
-            components.add(SCROLL_WHEEL_TO_CHANGE_STACK_LIMIT_TOOLTIP);
-            components.add(SHIFT_TO_SCROLL_FASTER_TOOLTIP);
-        }
-        return components;
-    }
-
-    protected void renderSlotTooltip(GuiGraphicsExtractor guiGraphics, int x, int y) {
-        if (this.hoveredSlot == null) return;
-        if (!(this.hoveredSlot instanceof SlotItemHandlerWithFilter)) return;
-        if (!((SlotItemHandlerWithFilter) this.hoveredSlot).isFilter()) return;
-        if (!this.isFilterEnabled()) return;
-        if (!this.isSlotDisabled(this.hoveredSlot.getContainerSlot())) return;
-        guiGraphics.setTooltipForNextFrame(
-                Component.translatable("screen.anvilcraft.slot.disable.tooltip"), x, y);
     }
 
     @Override
@@ -131,7 +104,8 @@ public abstract class AbstractChuteScreen<T extends BaseChuteMenu<?>> extends Ba
     }
 
     @Override
-    protected void slotClicked(Slot slot, int slotId, int mouseButton, ContainerInput input) {
+    protected void slotClicked(SlotWidget slotWidget, int slotId, int mouseButton, ContainerInput input) {
+        Slot slot = slotWidget == null ? null : slotWidget.slot();
         if (slot instanceof SlotItemHandlerWithFilter && slot.getItem().isEmpty()) {
             ItemStack carriedItem = getMenu().getCarried().copy();
             int realSlotId = slot.getContainerSlot();
@@ -149,7 +123,7 @@ public abstract class AbstractChuteScreen<T extends BaseChuteMenu<?>> extends Ba
                 ClientPacketDistributor.sendToServer(new SlotDisableChangePacket(realSlotId, carriedItem.isEmpty() && !getMenu().isSlotDisabled(realSlotId)));
             }
         }
-        super.slotClicked(slot, slotId, mouseButton, input);
+        super.slotClicked(slotWidget, slotId, mouseButton, input);
     }
 
     @Override
@@ -164,13 +138,13 @@ public abstract class AbstractChuteScreen<T extends BaseChuteMenu<?>> extends Ba
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        Slot slot = this.hoveredSlot;
+        Slot slot = this.getRawHoveredSlot();
         if (slot instanceof SlotItemHandlerWithFilter filterSlot && filterSlot.isFilter() && scrollY != 0) {
             int slotIndex = slot.getContainerSlot();
             int currentLimit = this.getSlotLimit(slotIndex);
             int scrollSpeed = KeyModifiers.isShiftDown() ? 5 : 1;
             int newLimit = currentLimit + (scrollY > 0 ? scrollSpeed : -scrollSpeed);
-            newLimit = Mth.clamp(newLimit, 1, 64);
+            newLimit = Math.clamp(newLimit, 1, 64);
             if (newLimit != currentLimit) {
                 this.setSlotLimit(slotIndex, newLimit);
                 ClientPacketDistributor.sendToServer(new SlotFilterMaxStackSizeChangePacket(slotIndex, newLimit));

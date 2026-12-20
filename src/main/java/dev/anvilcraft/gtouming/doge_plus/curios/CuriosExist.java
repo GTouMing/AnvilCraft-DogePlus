@@ -9,7 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotResult;
-import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
+import top.theillusivec4.curios.api.client.ICurioRenderer;
 
 /**
  * 有 Curios 环境下的移动式消音器实现：优先从 curios 槽查找，其次头部装备槽。
@@ -36,6 +36,6 @@ public class CuriosExist implements ICurios {
     @Override
     public void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(
-                () -> CuriosRendererRegistry.register(ModItems.MOBILE_SILENCER.get(), CuriosRenderer::new));
+                () -> ICurioRenderer.register(ModItems.MOBILE_SILENCER.get(), CuriosRenderer::new));
     }
 }

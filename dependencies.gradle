@@ -20,9 +20,7 @@ dependencies {
     // Jade（玉）— 仅开发环境测试用
     runtimeOnly(libs.jade)
 
-    // Storage Drawers（储物抽屉）— 开发环境软兼容与测试
-    compileOnly(libs.storagedrawers)
-    runtimeOnly(libs.storagedrawers)
+    // TODO(port-26.4.1): Storage Drawers 暂无 26.4.1 版本，恢复后重新加入开发环境软兼容测试
 
     // AE2（应用能源2）— 开发环境软兼容与测试
     compileOnly(libs.ae2)
@@ -30,4 +28,7 @@ dependencies {
 
     // Sodium — 仅开发环境验证载体半透明渲染（client-only，不参与编译）
     runtimeOnly(libs.sodium)
+
+    // Iris — 开发环境补齐 AnvilCraft 光影集成引用的类（client-only，不参与编译）
+    runtimeOnly(libs.iris)
 }

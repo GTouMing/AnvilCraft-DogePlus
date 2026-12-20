@@ -88,7 +88,7 @@ public final class FilterIconRenderer {
         Vector3f normal = new Vector3f(face.getStepX(), face.getStepY(), face.getStepZ());
         Vector3f up = new Vector3f(0.0F, 1.0F, 0.0F);
         Vector3f right = new Vector3f(up).cross(normal);
-        poseStack.mulPose(new Matrix3f(
+        poseStack.rotate(new Matrix3f(
                 right.x(), right.y(), right.z(),
                 up.x(), up.y(), up.z(),
                 normal.x(), normal.y(), normal.z()

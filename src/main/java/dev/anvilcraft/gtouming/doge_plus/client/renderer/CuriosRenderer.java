@@ -52,8 +52,8 @@ public class CuriosRenderer implements ICurioRenderer {
             poseStack.translate(0, 4 / 16.0F, 0);
         } else {
             poseStack.translate(0, renderState.eyeHeight, 0);
-            poseStack.mulPose(Axis.YN.rotationDegrees(yRotation));
-            poseStack.mulPose(Axis.XN.rotationDegrees(xRotation));
+            poseStack.rotateDegrees(Axis.YN, yRotation);
+            poseStack.rotateDegrees(Axis.XN, xRotation);
         }
         poseStack.scale(0.6f, 0.6f, 0.6f);
 

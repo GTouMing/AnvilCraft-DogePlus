@@ -47,10 +47,10 @@ public final class InlayEffectUtil {
         List<MobEffectInstance> effects = collectEffects(inlays);
         if (effects.isEmpty()) return;
         for (MobEffectInstance effect : effects) {
-            if (effect.getEffect().value().isInstantenous()) {
+            if (effect.getEffect().value().isInstantaneous()) {
                 // 瞬时效果（瞬间伤害/治疗等）：不通过 addEffect 附加，直接以踩踏方块为来源施加。
                 // 26.1 的签名需要服务端世界，并把来源 / 拥有者分成两个参数。
-                effect.getEffect().value().applyInstantenousEffect(
+                effect.getEffect().value().applyInstantaneousEffect(
                         server, entity, entity, living, effect.getAmplifier(), 1.0);
             } else {
                 living.addEffect(effect);

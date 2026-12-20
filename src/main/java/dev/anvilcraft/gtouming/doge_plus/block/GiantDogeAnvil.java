@@ -1,6 +1,5 @@
 package dev.anvilcraft.gtouming.doge_plus.block;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.gtouming.doge_plus.client.renderer.GiantDogeAnvilRenderer;
 import dev.anvilcraft.gtouming.doge_plus.init.ModBlocks;
 import dev.anvilcraft.gtouming.doge_plus.inventory.GiantDogeMenu;
@@ -113,11 +112,6 @@ public class GiantDogeAnvil extends GiantAnvilBlock {
                 (syncId, inventory, player) ->
                         new GiantDogeMenu(syncId, inventory, ContainerLevelAccess.create(level, pos)),
                 Component.translatable("container.repair"));
-    }
-
-    @Override
-    public MapCodec<GiantDogeAnvil> codec() {
-        return simpleCodec(GiantDogeAnvil::new);
     }
 
     /**

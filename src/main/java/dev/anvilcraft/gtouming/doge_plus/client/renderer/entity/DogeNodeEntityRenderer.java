@@ -87,16 +87,16 @@ public class DogeNodeEntityRenderer extends EntityRenderer<DogeNodeEntity, DogeN
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         // ===== 节点本体：1×1×1 旋转小方块 =====
         BlockStateModel model = net.minecraft.client.Minecraft.getInstance().getModelManager()
-                .getBlockStateModelSet().get(net.minecraft.world.level.block.Blocks.WHITE_CONCRETE.defaultBlockState());
+                .getBlockStateModelSet().get(net.minecraft.world.level.block.Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.WHITE).defaultBlockState());
         if (model != null) {
             List<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart> parts = new ArrayList<>();
             model.collectParts(RandomSource.create(42L), parts);
             poseStack.pushPose();
-            poseStack.mulPose(Axis.YP.rotationDegrees(state.rotationDeg));
+            poseStack.rotateDegrees(Axis.YP, state.rotationDeg);
             poseStack.scale(SCALE, SCALE, SCALE);
             poseStack.translate(-0.5, 0, -0.5);
             int light = state.lightCoords;
-            collector.submitCustomGeometry(poseStack, net.minecraft.client.renderer.Sheets.cutoutBlockSheet(),
+            collector.submitCustomGeometry(poseStack, net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock(),
                     (pose, buffer) -> {
                         for (var part : parts) {
                             for (var cull : net.minecraft.core.Direction.values()) {
@@ -146,7 +146,7 @@ public class DogeNodeEntityRenderer extends EntityRenderer<DogeNodeEntity, DogeN
         float randomOffsetDeg = random.nextIntBetweenInclusive(0, 50) - 25;
 
         pose.pushPose();
-        pose.mulPose(Axis.YP.rotationDegrees(randomOffsetDeg));
+        pose.rotateDegrees(Axis.YP, randomOffsetDeg);
 
         int itemCount = items.size();
         float partAngleDeg = 360F / itemCount;
@@ -158,7 +158,7 @@ public class DogeNodeEntityRenderer extends EntityRenderer<DogeNodeEntity, DogeN
             double sin = Mth.sin(angle);
             double cos = Mth.cos(angle);
             pose.translate(ringRadius * cos, 0, -ringRadius * sin);
-            pose.mulPose(new Quaternionf()
+            pose.rotate(new Quaternionf()
                     .rotateY(Mth.DEG_TO_RAD * (partAngleDeg * itemCount + 35))
                     .rotateX(Mth.DEG_TO_RAD * 65));
 

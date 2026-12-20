@@ -18,6 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -160,6 +161,6 @@ public class InlayCarrierInteractionEvent {
     private static void returnToPlayer(Player player, InlayEntry entry) {
         if (entry == null || entry.isEmpty()) return;
         ItemStack stack = entry.toItemStack();
-        if (!stack.isEmpty()) player.getInventory().placeItemBackInInventory(stack);
+        if (!stack.isEmpty()) player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
     }
 }

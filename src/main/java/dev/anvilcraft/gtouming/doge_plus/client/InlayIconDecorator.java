@@ -74,18 +74,17 @@ public final class InlayIconDecorator implements IItemDecorator {
     }
 
     @Override
-    public boolean render(GuiGraphicsExtractor graphics, Font font, ItemStack stack, int x, int y) {
-        if (!AnvilCraftDogePlus.CLIENT_CONFIG.showInlayDots) return false;
+    public void extractMainDecorations(GuiGraphicsExtractor graphics, Font font, ItemStack stack, int x, int y) {
+        if (!AnvilCraftDogePlus.CLIENT_CONFIG.showInlayDots) return;
 
         List<InlayEntry> materials = new ArrayList<>();
         for (InlayEntry entry : InlayUtil.getInlays(stack)) {
             if (!entry.isEmpty()) materials.add(entry);
         }
-        if (materials.isEmpty()) return false;
+        if (materials.isEmpty()) return;
 
         boolean vertical = AnvilCraftDogePlus.CLIENT_CONFIG.verticalInlayDots;
         int materialLimit = Math.min(materials.size(), MAX_MATERIALS);
-        boolean drew = false;
 
         // 26.1 的 GUI 变换栈是 2D（Matrix3x2fStack），没有 z 轴平移；
         // 覆盖顺序由绘制顺序决定，这里不再需要压栈抬高 Z。
@@ -104,7 +103,6 @@ public final class InlayIconDecorator implements IItemDecorator {
                             ? y + ORIGIN + materialIndex * MATERIAL_PITCH
                             : y + ORIGIN + dotIndex * PROPERTY_PITCH;
                     fillDot(graphics, pixelX, pixelY, color);
-                    drew = true;
                     continue;
                 }
 
@@ -122,12 +120,9 @@ public final class InlayIconDecorator implements IItemDecorator {
                             : y + ORIGIN + dotIndex * PROPERTY_PITCH;
 
                     fillDot(graphics, pixelX, pixelY, ALPHA | property.getColor());
-                    drew = true;
                     dotIndex++;
                 }
         }
-
-        return drew;
     }
 
     /**
@@ -187,15 +182,15 @@ public final class InlayIconDecorator implements IItemDecorator {
 
         for (int py = 0; py < height; py++) {
             for (int px = 0; px < width; px++) {
-                int abgr = sprite.getPixelRGBA(0, px, py);
-                if ((abgr >>> 24) == 0) continue;
+                int argb = sprite.getPixelARGB(0, px, py);
+                if ((argb >>> 24) == 0) continue;
 
                 int dx = px - centerX;
                 int dy = py - centerY;
                 int distance = dx * dx + dy * dy;
                 if (distance < nearestDistance) {
                     nearestDistance = distance;
-                    nearest = toArgb(abgr);
+                    nearest = argb;
                 }
             }
         }

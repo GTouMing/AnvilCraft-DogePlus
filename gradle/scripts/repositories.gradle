@@ -1,32 +1,19 @@
 repositories {
     mavenLocal()
     mavenCentral()
-    // AnvilCraft 生态（AnvilCraft / Ageratum）固定从 Cjsah 取：否则会先落到
-    // NeoForge 仓库（那里没有这些 group，网络受限时还会直接连接超时，导致依赖解析失败）。
+    // AnvilCraft 生态（AnvilCraft / Ageratum / AnvilLib）从 Cjsah 或 Maven Central 取：
+    // 否则会先落到 NeoForge 仓库（那里没有这些 group，网络受限时还会直接连接超时，导致依赖解析失败）。
     exclusiveContent {
-        forRepository {
+        forRepositories(
             maven {
                 name = "Cjsah Maven"
-                url = "https://server.cjsah.net:1002/maven/"
-            }
-        }
+                url = "https://server.cjsah.net:1002/maven/releases/"
+            },
+            mavenCentral()
+        )
         filter {
             includeGroup "dev.dubhe"
             includeGroup "dev.anvilcraft.resource"
-        }
-    }
-    // AnvilLib 的 +snapshot 版本只发布到 Cjsah（Maven Central 只有正式版）。
-    // AnvilCraft 1.6.0 要求 anvillib >= 2.0.1+snapshot.709，因此这里与上游一致，
-    // 同时允许 Central 与 Cjsah 提供一个 group，不能独占锁定到 Central。
-    exclusiveContent {
-        forRepositories(
-            mavenCentral(),
-            maven {
-                name = "Cjsah Maven (AnvilLib)"
-                url = "https://server.cjsah.net:1002/maven/"
-            }
-        )
-        filter {
             includeGroup "dev.anvilcraft.lib"
         }
     }
@@ -67,7 +54,7 @@ repositories {
             includeGroup "top.theillusivec4.curios"
         }
     }
-    // Modrinth（Jade / Storage Drawers / Sodium 等）。moddev 插件先挂的 NeoForge 仓库不可达时
+    // Modrinth（Jade 等）。moddev 插件先挂的 NeoForge 仓库不可达时
     // 会直接连接超时，导致依赖解析失败，因此该 group 固定只从 Modrinth 解析。
     exclusiveContent {
         forRepository {
@@ -78,6 +65,13 @@ repositories {
         }
         filter {
             includeGroup "maven.modrinth"
+        }
+    }
+    maven { // Sodium
+        name = "CaffeineMC"
+        url = "https://maven.caffeinemc.net/releases"
+        content {
+            includeGroup "net.caffeinemc"
         }
     }
 }

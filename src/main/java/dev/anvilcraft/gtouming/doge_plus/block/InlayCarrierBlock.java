@@ -1,6 +1,5 @@
 package dev.anvilcraft.gtouming.doge_plus.block;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.gtouming.doge_plus.block.entity.InlayCarrierBlockEntity;
 import dev.anvilcraft.gtouming.doge_plus.data.BlockInlayManager;
 import dev.anvilcraft.gtouming.doge_plus.data.BlockInlays;
@@ -290,11 +289,6 @@ public class InlayCarrierBlock extends Block implements EntityBlock {
         return LogicGateNetworkManager.peekOutput(level, pos, direction);
     }
 
-    @Override
-    protected MapCodec<? extends InlayCarrierBlock> codec() {
-        return simpleCodec(InlayCarrierBlock::new);
-    }
-
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
@@ -481,7 +475,7 @@ public class InlayCarrierBlock extends Block implements EntityBlock {
      * 也不该为它画连线。</p>
      */
     @Override
-    public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
+    protected boolean shouldRedstoneWireConnectTo(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
         if (direction == null) return true;
         return state.getValue(property(direction.getOpposite())).isInlaid();
     }

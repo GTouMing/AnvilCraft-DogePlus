@@ -96,7 +96,7 @@ public abstract class AbstractTableRenderer<T extends AbstractProcessingTableBlo
             poseStack.pushPose();
             poseStack.translate(slot.x(), slot.y(), slot.z());
             poseStack.scale(slot.scale(), slot.scale(), slot.scale());
-            if (slot.layFlat()) poseStack.mulPose(Axis.XN.rotation((float) (Math.PI / 2)));
+            if (slot.layFlat()) poseStack.rotate(Axis.XN, (float) (Math.PI / 2));
             slot.model().submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
             poseStack.popPose();
         }

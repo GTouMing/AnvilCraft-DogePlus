@@ -12,7 +12,7 @@ import net.neoforged.neoforge.common.data.LanguageProvider;
 public class ZhCnLanguageProvider extends LanguageProvider {
 
     public ZhCnLanguageProvider(PackOutput packOutput) {
-        super(packOutput, AnvilCraftDogePlus.MOD_ID, "zh_cn");
+        super(packOutput, "zh_cn");
     }
 
     @Override

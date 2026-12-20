@@ -23,7 +23,7 @@ public class ModDataComponentTypes {
                     "sounds_list",
                     () -> DataComponentType.<List<Identifier>>builder()
                             .persistent(Identifier.CODEC.listOf())
-                            .networkSynchronized(ByteBufCodecs.fromCodec(Identifier.CODEC.listOf()))
+                            .networkSynchronized(ByteBufCodecs.fromCodecTrusted(Identifier.CODEC.listOf()))
                             .build()
             );
 
@@ -32,7 +32,7 @@ public class ModDataComponentTypes {
                     "magnet_has_anvil",
                     () -> DataComponentType.<Identifier>builder()
                             .persistent(Identifier.CODEC)
-                            .networkSynchronized(ByteBufCodecs.fromCodec(Identifier.CODEC))
+                            .networkSynchronized(ByteBufCodecs.fromCodecTrusted(Identifier.CODEC))
                             .build()
             );
 

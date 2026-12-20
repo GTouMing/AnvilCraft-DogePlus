@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.geometry.ItemQuads;
 import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
@@ -113,7 +114,7 @@ public final class BlockStateItemModel implements ItemModel {
         // 这里直接复刻 minecraft:block/block 的值，否则 GUI 里图标既不会旋转也不会缩到 0.625。
         layer.setItemTransform(BLOCK_ITEM_TRANSFORM);
         layer.setExtents(() -> this.extents);
-        layer.prepareQuadList().addAll(this.quads.getAll());
+        layer.setQuads(ItemQuads.split(this.quads.getAll()));
     }
 
     /**

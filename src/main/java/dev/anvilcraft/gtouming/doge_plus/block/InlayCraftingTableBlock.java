@@ -1,6 +1,6 @@
 package dev.anvilcraft.gtouming.doge_plus.block;
 
-import com.mojang.serialization.MapCodec;
+import net.minecraft.util.Prediction;
 import dev.anvilcraft.gtouming.doge_plus.block.entity.AbstractProcessingTableBlockEntity;
 import dev.anvilcraft.gtouming.doge_plus.block.entity.InlayCraftingTableBlockEntity;
 import dev.anvilcraft.gtouming.doge_plus.init.ModBlockEntities;
@@ -31,11 +31,6 @@ public class InlayCraftingTableBlock extends AbstractInlayTableBlock {
     }
 
     @Override
-    public MapCodec<InlayCraftingTableBlock> codec() {
-        return simpleCodec(InlayCraftingTableBlock::new);
-    }
-
-    @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new InlayCraftingTableBlockEntity(ModBlockEntities.INLAY_CRAFTING_TABLE.get(), pos, state);
     }
@@ -56,7 +51,7 @@ public class InlayCraftingTableBlock extends AbstractInlayTableBlock {
         for (int slot = 0; slot < InlayCraftingTableBlockEntity.SLOT_COUNT; slot++) {
             ItemStack slotStack = table.getStackInSlot(slot);
             if (slotStack.isEmpty()) continue;
-            player.getInventory().placeItemBackInInventory(slotStack.copy());
+            player.getInventory().placeItemBackInInventory(slotStack.copy(), Prediction.SERVER_ONLY);
             table.setStackInSlot(slot, ItemStack.EMPTY);
             any = true;
         }
@@ -78,7 +73,7 @@ public class InlayCraftingTableBlock extends AbstractInlayTableBlock {
             int moved = stack.getCount() - remaining.getCount();
             if (moved <= 0) continue;
             if (!player.getAbilities().instabuild) stack.shrink(moved);
-            level.playSound(null, pos, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.8f, 1.0f);
+            level.playSound(null, pos, SoundEvents.STONE_PRESSURE_PLATE_CLICK_ON, SoundSource.BLOCKS, 0.8f, 1.0f);
             return;
         }
 
@@ -91,9 +86,9 @@ public class InlayCraftingTableBlock extends AbstractInlayTableBlock {
             table.setStackInSlot(slot, stored);
             if (!player.getAbilities().instabuild) stack.shrink(stored.getCount());
             if (!existing.isEmpty()) {
-                player.getInventory().placeItemBackInInventory(existing.copy());
+                player.getInventory().placeItemBackInInventory(existing.copy(), Prediction.SERVER_ONLY);
             }
-            level.playSound(null, pos, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.8f, 1.0f);
+            level.playSound(null, pos, SoundEvents.STONE_PRESSURE_PLATE_CLICK_ON, SoundSource.BLOCKS, 0.8f, 1.0f);
             return;
         }
     }

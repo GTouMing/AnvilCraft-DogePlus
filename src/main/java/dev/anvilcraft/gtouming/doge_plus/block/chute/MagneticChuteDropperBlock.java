@@ -1,6 +1,5 @@
 package dev.anvilcraft.gtouming.doge_plus.block.chute;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.gtouming.doge_plus.block.entity.chute.MagneticChuteDropperBlockEntity;
 import dev.anvilcraft.gtouming.doge_plus.init.ModBlockEntities;
 import net.minecraft.core.Direction;
@@ -18,7 +17,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.jetbrains.annotations.Nullable;
 
 public class MagneticChuteDropperBlock extends AbstractChuteDropperBlock {
-    public static final MapCodec<MagneticChuteDropperBlock> CODEC = simpleCodec(MagneticChuteDropperBlock::new);
     /** 磁力变体允许朝上，使用完整六向属性。 */
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
@@ -34,11 +32,6 @@ public class MagneticChuteDropperBlock extends AbstractChuteDropperBlock {
     @Override
     protected EnumProperty<Direction> facingProperty() {
         return FACING;
-    }
-
-    @Override
-    public MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override

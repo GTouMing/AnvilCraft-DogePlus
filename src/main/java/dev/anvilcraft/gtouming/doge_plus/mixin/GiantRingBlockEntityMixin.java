@@ -10,6 +10,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -72,7 +73,7 @@ public class GiantRingBlockEntityMixin {
         FallingGiantAnvilEntity nearest = null;
         double best = Double.POSITIVE_INFINITY;
         for (FallingGiantAnvilEntity entity : list) {
-            double d = entity.position().distanceToSqr(center.getCenter());
+            double d = entity.position().distanceToSqr(Vec3.atCenterOf(center));
             if (d < best) {
                 best = d;
                 nearest = entity;

@@ -49,7 +49,7 @@ public final class DogeModelGeometry {
                         new Vector3f(rotation.origin()).mul(SCALE), rotation.value(), rotation.rescale());
             }
             scaled.add(new CuboidModelElement(from.mul(SCALE), to.mul(SCALE), element.faces(),
-                    rotation, element.shade(), element.lightEmission(), element.faceData()));
+                    rotation, element.shadeDirectionOverride(), element.lightEmission(), element.faceData()));
         }
         return CubeModelDecoder.decode(scaled, IDENTITY_STATE);
     }

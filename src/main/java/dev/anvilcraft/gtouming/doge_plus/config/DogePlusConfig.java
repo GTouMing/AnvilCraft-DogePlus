@@ -10,7 +10,7 @@ import net.neoforged.fml.config.ModConfig;
  * DogePlus 模组配置。
  */
 
-@Config(name = AnvilCraftDogePlus.MOD_ID, type = ModConfig.Type.SERVER)
+@Config(name = AnvilCraftDogePlus.MOD_ID, type = ModConfig.Type.SYNCED)
 public class DogePlusConfig {
 
     /** 铁砧命中实体时的基础伤害。 */

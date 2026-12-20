@@ -45,7 +45,7 @@ public class DogeNodeUtil {
             }
         }
 
-        Vec3 nodePos = pos.getBottomCenter().add(0, maxY, 0);
+        Vec3 nodePos = Vec3.atBottomCenterOf(pos).add(0, maxY, 0);
         DogeNodeEntity node = new DogeNodeEntity(level, nodePos, pos);
         level.addFreshEntity(node);
         // 节点是物品传输网的端点：放置后通知周边网络重算货源，物流载体才能对它取 / 存。

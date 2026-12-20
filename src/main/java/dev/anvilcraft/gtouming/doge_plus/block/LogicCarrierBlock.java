@@ -1,6 +1,5 @@
 package dev.anvilcraft.gtouming.doge_plus.block;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.gtouming.doge_plus.block.entity.InlayCarrierBlockEntity;
 import dev.anvilcraft.gtouming.doge_plus.data.CarrierKind;
 import dev.anvilcraft.gtouming.doge_plus.data.FaceMode;
@@ -30,8 +29,6 @@ import java.util.Set;
  * 某个面一旦被编程即视为外显，可正常收发。</p>
  */
 public class LogicCarrierBlock extends InlayCarrierBlock {
-
-    public static final MapCodec<LogicCarrierBlock> CODEC = simpleCodec(LogicCarrierBlock::new);
 
     public LogicCarrierBlock(Properties properties) {
         super(properties);
@@ -95,11 +92,6 @@ public class LogicCarrierBlock extends InlayCarrierBlock {
     @Override
     protected Map<Integer, VoxelShape> portShapeCache() {
         return LOGIC_PORT_SHAPE_CACHE;
-    }
-
-    @Override
-    protected MapCodec<? extends InlayCarrierBlock> codec() {
-        return CODEC;
     }
 
     @Nullable

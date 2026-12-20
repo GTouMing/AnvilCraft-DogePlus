@@ -1,6 +1,5 @@
 package dev.anvilcraft.gtouming.doge_plus.block;
 
-import com.mojang.serialization.MapCodec;
 import dev.anvilcraft.gtouming.doge_plus.data.CarrierKind;
 import dev.anvilcraft.gtouming.doge_plus.data.CarrierWire;
 import dev.anvilcraft.gtouming.doge_plus.data.FaceMode;
@@ -33,8 +32,6 @@ import java.util.Set;
  * <p>放置时六个面都未编程：既不进也不出，只显示外壳。</p>
  */
 public class LogisticsCarrierBlock extends InlayCarrierBlock {
-
-    public static final MapCodec<LogisticsCarrierBlock> CODEC = simpleCodec(LogisticsCarrierBlock::new);
 
     public LogisticsCarrierBlock(Properties properties) {
         super(properties);
@@ -182,7 +179,7 @@ public class LogisticsCarrierBlock extends InlayCarrierBlock {
     }
 
     @Override
-    public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
+    protected boolean shouldRedstoneWireConnectTo(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
         // 面是物品搬运角色而不是红石端口，红石粉 / 导线不该连上它。
         return false;
     }
@@ -204,11 +201,6 @@ public class LogisticsCarrierBlock extends InlayCarrierBlock {
                 && adjacentBlockState.getValue(property(side.getOpposite())).isInlaid()
                 && !state.getValue(property(side)).isRemote()
                 && !adjacentBlockState.getValue(property(side.getOpposite())).isRemote();
-    }
-
-    @Override
-    protected MapCodec<? extends InlayCarrierBlock> codec() {
-        return CODEC;
     }
 
     @Nullable

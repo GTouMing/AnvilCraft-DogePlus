@@ -20,7 +20,7 @@ import dev.dubhe.anvilcraft.item.block.SimpleMultiPartBlockItem;
 import dev.dubhe.anvilcraft.block.state.Cube3x3PartHalf;
 import dev.dubhe.anvilcraft.init.block.ModBlockTags;
 import dev.dubhe.anvilcraft.util.registrater.DataGenUtil;
-import net.minecraft.advancements.criterion.StatePropertiesPredicate;
+import net.minecraft.advancements.predicates.StatePropertiesPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
@@ -33,15 +33,16 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.predicates.MatchBlock;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 
 import static dev.anvilcraft.gtouming.doge_plus.AnvilCraftDogePlus.REGISTRUM;
 
 public class ModBlocks {
     static {
-        REGISTRUM.defaultCreativeTab(ModCreativeTab.DOGE_PLUS_TAB.getKey());
+        REGISTRUM.defaultCreativeTab(ModCreativeTab.DOGE_PLUS_TAB.key());
     }
 
     public static final BlockEntry<DogeAnvil> DOGE_ANVIL =
@@ -62,10 +63,9 @@ public class ModBlocks {
                             .noOcclusion()
                             .isValidSpawn(Blocks::never)
                             .strength(4.0F)
-                            .sound(GiantAnvilBlock.SOUND_TYPE)
                             .explosionResistance(1200)
-                            .lightLevel(state -> 9).noOcclusion().emissiveRendering(ModBlocks::always)
-                            .isViewBlocking(ModBlocks::never))
+                            .lightLevel(state -> 9).noOcclusion().emissiveRendering(state -> true)
+                            .isViewBlocking((state, level, pos, nearPlaneBox) -> false))
                     .item(SimpleMultiPartBlockItem<Cube3x3PartHalf>::new)
                     .properties(properties -> properties.stacksTo(16))
                     .build()
@@ -241,7 +241,7 @@ public class ModBlocks {
     static void copyComponentsLoot(RegistrumBlockLootTables tables, Block block) {
         tables.add(block, LootTable.lootTable()
                 .withPool(LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1.0f))
+                        .setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(block)
                                 .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(
                                         LootContextParams.BLOCK_ENTITY)))
@@ -252,10 +252,12 @@ public class ModBlocks {
     static void giantDogeAnvilLoot(RegistrumBlockLootTables tables, Block block) {
         tables.add(block, LootTable.lootTable()
                 .withPool(LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1.0f))
+                        .setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(block))
-                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
-                                .setProperties(StatePropertiesPredicate.Builder.properties()
+                        .when(MatchBlock.blockMatches(
+                                tables.getRegistries().lookup(Registries.BLOCK),
+                                block,
+                                StatePropertiesPredicate.Builder.properties()
                                         .hasProperty(GiantAnvilBlock.HALF, Cube3x3PartHalf.MID_CENTER)))
                         .when(ExplosionCondition.survivesExplosion())));
     }

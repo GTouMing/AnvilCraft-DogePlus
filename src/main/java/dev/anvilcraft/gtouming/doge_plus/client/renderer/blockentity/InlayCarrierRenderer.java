@@ -281,7 +281,7 @@ public class InlayCarrierRenderer
             poseStack.translate(0.5, 0.5, 0.5);
             applyRotation(poseStack, part.xRot(), part.yRot());
             if (part.roll() != 0) {
-                poseStack.mulPose(Axis.ZP.rotationDegrees(part.roll()));
+                poseStack.rotateDegrees(Axis.ZP, part.roll());
             }
             poseStack.translate(-0.5, -0.5, -0.5);
             QuadCollection quads = part.quads();
@@ -349,7 +349,7 @@ public class InlayCarrierRenderer
                     0.5F + along.x() * FILTER_ALONG_OFFSET + normal.x() * LOGISTICS_FILTER_SIDE_OFFSET,
                     0.5F + along.y() * FILTER_ALONG_OFFSET + normal.y() * LOGISTICS_FILTER_SIDE_OFFSET,
                     0.5F + along.z() * FILTER_ALONG_OFFSET + normal.z() * LOGISTICS_FILTER_SIDE_OFFSET);
-            poseStack.mulPose(rotation);
+            poseStack.rotate(rotation);
             poseStack.scale(item.scale(), item.scale(), item.scale());
             poseStack.scale(1.0F, 1.0F, FILTER_ITEM_FLATTEN);
             item.model().submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, 0);
@@ -401,7 +401,10 @@ public class InlayCarrierRenderer
             n.mul(pose.normal());
             Direction worldDir = Direction.getApproximateNearest(n.x(), n.y(), n.z());
             // 26.1 移除了 Level#getShade，按方向取与区块渲染一致的固定遮蔽系数。
-            float shade = quad.materialInfo().shade() ? directionShade(worldDir) : 1.0F;
+            Direction shadeDir = quad.materialInfo().shadeDirectionOverride() != null
+                    ? quad.materialInfo().shadeDirectionOverride()
+                    : worldDir;
+            float shade = directionShade(shadeDir);
             if (n.lengthSquared() > 1.0E-6F) n.normalize();
             emitQuad(pose, consumer, quad, n, shade, packedLight);
         }
@@ -524,8 +527,8 @@ public class InlayCarrierRenderer
 
     /** 与 blockstate multipart 相同的朝向旋转（rotateYXZ(-y, -x, 0)）。 */
     private static void applyRotation(PoseStack poseStack, int xRot, int yRot) {
-        if (yRot != 0) poseStack.mulPose(Axis.YP.rotationDegrees(-yRot));
-        if (xRot != 0) poseStack.mulPose(Axis.XP.rotationDegrees(-xRot));
+        if (yRot != 0) poseStack.rotateDegrees(Axis.YP, -yRot);
+        if (xRot != 0) poseStack.rotateDegrees(Axis.XP, -xRot);
     }
 
     /** 面朝向的单位向量。 */

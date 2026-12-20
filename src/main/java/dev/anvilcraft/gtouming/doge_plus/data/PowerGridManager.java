@@ -19,7 +19,9 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -32,26 +34,35 @@ public class PowerGridManager extends SavedData {
     private static final HolderLookup.Provider REGISTRIES =
             RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
 
-    /**
-     * 26.1 的 SavedData 改为 Codec 驱动，且 Factory 直接拿到 ServerLevel——
-     * 本管理器本来就要绑定维度，正好用它构造 / 加载。
-     */
-    private static final SavedDataType<PowerGridManager> TYPE = new SavedDataType<>(
-            AnvilCraftDogePlus.of("doge_plus_power_grid"),
-            PowerGridManager::new,
-            level -> CompoundTag.CODEC.xmap(
-                    tag -> load(tag, REGISTRIES, level),
-                    data -> data.save(new CompoundTag(), REGISTRIES)));
+    private static final Codec<PowerGridManager> CODEC = CompoundTag.CODEC.xmap(
+            tag -> load(tag, REGISTRIES),
+            data -> data.save(new CompoundTag(), REGISTRIES));
+
+    private static final SavedDataType<PowerGridManager> TYPE =
+            new SavedDataType<>(AnvilCraftDogePlus.of("doge_plus_power_grid"), PowerGridManager::new, CODEC);
 
     /** 按 ServerLevel 对象身份缓存，避免热路径每次 new Factory + computeIfAbsent。 */
     private static final Map<ServerLevel, PowerGridManager> CACHE = new IdentityHashMap<>();
 
     /** 坐标打包值 -> 发电节点；与镶嵌表一样避开 BlockPos 哈希。 */
     private final Long2ObjectOpenHashMap<InlayPowerProducer> producers = new Long2ObjectOpenHashMap<>();
-    private final Level level;
+    /** 从存档读出、等待绑定到具体维度的坐标；SavedDataType 不再提供带 Level 的构造。 */
+    private final List<BlockPos> pending = new ArrayList<>();
+    @Nullable
+    private Level level;
 
-    public PowerGridManager(Level level) {
-        this.level = level;
+    public PowerGridManager() {
+    }
+
+    /** 绑定该存档所属维度，并恢复存档里待重建的发电节点。 */
+    private void bind(ServerLevel server) {
+        this.level = server;
+        if (pending.isEmpty()) return;
+        List<BlockPos> positions = List.copyOf(pending);
+        pending.clear();
+        for (BlockPos pos : positions) {
+            add(pos, new InlayPowerProducer(server, pos));
+        }
     }
 
     @Nullable
@@ -59,8 +70,8 @@ public class PowerGridManager extends SavedData {
         if (!(level instanceof ServerLevel server)) return null;
         PowerGridManager cached = CACHE.get(server);
         if (cached != null) return cached;
-        // 26.1 的 SavedDataType.Factory 直接拿到 ServerLevel，可继续按维度构造 / 加载。
         PowerGridManager manager = server.getDataStorage().computeIfAbsent(TYPE);
+        manager.bind(server);
         CACHE.put(server, manager);
         return manager;
     }
@@ -139,14 +150,12 @@ public class PowerGridManager extends SavedData {
         return tag;
     }
 
-    public static PowerGridManager load(CompoundTag tag, HolderLookup.Provider ignoredRegistries, Level level) {
-        PowerGridManager manager = new PowerGridManager(level);
+    public static PowerGridManager load(CompoundTag tag, HolderLookup.Provider ignoredRegistries) {
+        PowerGridManager manager = new PowerGridManager();
         ListTag list = tag.getListOrEmpty("producers");
         for (int i = 0; i < list.size(); i++) {
             CompoundTag entryTag = list.getCompoundOrEmpty(i);
-            BlockPos pos = BlockPos.of(entryTag.getLongOr("pos", 0L));
-            InlayPowerProducer producer = new InlayPowerProducer(manager.level, pos);
-            manager.add(pos, producer);
+            manager.pending.add(BlockPos.of(entryTag.getLongOr("pos", 0L)));
         }
         return manager;
     }

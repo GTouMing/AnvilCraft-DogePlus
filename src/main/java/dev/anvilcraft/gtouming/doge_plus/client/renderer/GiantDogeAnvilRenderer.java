@@ -11,17 +11,17 @@ import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
@@ -34,7 +34,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import net.neoforged.neoforge.client.model.standalone.UnbakedStandaloneModel;
@@ -153,8 +153,8 @@ public final class GiantDogeAnvilRenderer {
             if (section == null || section.hasOnlyAir()) continue;
             // 调色板里没有本方块就整段跳过；全局调色板的分段 maybeHas 一律返回 true，只能老实逐格看。
             if (!section.maybeHas(GiantDogeAnvilRenderer::isAnchor)) continue;
-            int sectionY = minY + index * LevelChunkSection.SECTION_HEIGHT;
-            for (int y = 0; y < LevelChunkSection.SECTION_HEIGHT; y++) {
+            int sectionY = minY + index * SectionPos.SECTION_SIZE;
+            for (int y = 0; y < SectionPos.SECTION_SIZE; y++) {
                 for (int z = 0; z < 16; z++) {
                     for (int x = 0; x < 16; x++) {
                         if (isAnchor(section.getBlockState(x, y, z))) {
@@ -176,7 +176,7 @@ public final class GiantDogeAnvilRenderer {
     }
 
     @SubscribeEvent
-    public static void onRenderLevelStage(RenderLevelStageEvent.AfterTranslucentBlocks event) {
+    public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
         if (level == null || ANCHORS.isEmpty()) return;
@@ -186,9 +186,7 @@ public final class GiantDogeAnvilRenderer {
 
         PoseStack poseStack = event.getPoseStack();
         Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
-        MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
-        RenderType lightType = Sheets.cutoutBlockSheet();
-        VertexConsumer consumer = buffers.getBuffer(lightType);
+        SubmitNodeCollector collector = event.getSubmitNodeCollector();
 
         poseStack.pushPose();
         poseStack.translate(-camera.x, -camera.y, -camera.z);
@@ -204,51 +202,11 @@ public final class GiantDogeAnvilRenderer {
             // 呼吸灯：light 组已从方块模型移除，这里以同等大小在方块局部空间绘制，亮度按时间脉动。
             poseStack.pushPose();
             poseStack.translate(pos.getX(), pos.getY(), pos.getZ());
-            renderLight(poseStack, consumer, breath);
+            collector.submitCustomGeometry(poseStack, RenderTypes.cutoutMovingBlock(),
+                    (pose, buffer) -> renderLight(pose, buffer, breath));
             poseStack.popPose();
         }
         poseStack.popPose();
-        buffers.endBatch(lightType);
-    }
-
-    /**
-     * 在给定姿态下渲染一次 {@code light} 组呼吸灯，亮度同样只由世界时间推出，效果与
-     * {@link #onRenderLevelStage} 一致。
-     *
-     * <p>供坠落实体渲染器复用：巨型砧下落实体的方块模型同样以 {@code cube=center} 的局部空间绘制，
-     * 姿态定位到同一原点即可对齐。方块形态的呼吸灯仍由世界阶段事件负责。</p>
-     *
-     * @param poseStack   已定位到巨型砧中心格原点的姿态
-     * @param buffer      目标缓冲
-     * @param partialTick 当前渲染的插值 tick
-     */
-    public static void renderBreathingLight(PoseStack poseStack, MultiBufferSource buffer, float partialTick) {
-        ClientLevel level = Minecraft.getInstance().level;
-        if (level == null) return;
-        float breath = breathBrightness(level.getGameTime() + partialTick);
-        RenderType lightType = Sheets.cutoutBlockSheet();
-        VertexConsumer consumer = buffer.getBuffer(lightType);
-        renderLight(poseStack, consumer, breath);
-        if (buffer instanceof MultiBufferSource.BufferSource buffers) buffers.endBatch(lightType);
-    }
-
-    /**
-     * 物品渲染路径专用：拿不到 partialTick，且<b>不能</b>在这里 {@code endBatch}。
-     *
-     * <p>物品在 GUI（背包 / JEI / 手册）里是画进调用方共享批次的，物品渲染中途 flush 会把同一批里
-     * 其它几何一起提交掉，表现为物品槽空白。这里只把 light 的顶点写进那个批次，交给调用方统一提交。</p>
-     *
-     * @param poseStack 已套用物品 display 变换、并定位到巨型砧中心格原点的姿态
-     * @param buffer    调用方的多缓冲源
-     */
-    public static void renderBreathingLight(PoseStack poseStack, MultiBufferSource buffer) {
-        ClientLevel level = Minecraft.getInstance().level;
-        if (level == null) return;
-        float breath = breathBrightness(
-                level.getGameTime() + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
-        RenderType lightType = Sheets.cutoutBlockSheet();
-        renderLight(poseStack, buffer.getBuffer(lightType), breath);
-        if (buffer instanceof MultiBufferSource.BufferSource buffers) buffers.endBatch(lightType);
     }
 
     /** 呼吸灯亮度：正弦在 0.7~1.0 之间脉动，周期约 6 秒。 */
@@ -276,7 +234,7 @@ public final class GiantDogeAnvilRenderer {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
         float breath = breathBrightness(level.getGameTime() + partialTick);
-        collector.submitCustomGeometry(poseStack, Sheets.cutoutBlockSheet(),
+        collector.submitCustomGeometry(poseStack, RenderTypes.cutoutMovingBlock(),
                 (pose, buffer) -> renderLight(pose, buffer, breath));
     }
 
@@ -363,6 +321,12 @@ public final class GiantDogeAnvilRenderer {
         @Override
         public VertexConsumer setUv2(int u, int v) {
             this.delegate.setUv2(u, v);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv3(float u, float v) {
+            this.delegate.setUv3(u, v);
             return this;
         }
 

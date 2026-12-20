@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "minecraft:crafting_shaped/doge_anvil"
+        "recipes": "minecraft:crafting_shaped/doge_anvil"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

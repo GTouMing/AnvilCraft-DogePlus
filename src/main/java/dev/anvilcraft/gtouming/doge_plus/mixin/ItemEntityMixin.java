@@ -194,9 +194,9 @@ public abstract class ItemEntityMixin extends Entity implements ICaptured {
             for (AABB box : this.level().getBlockState(pos).getCollisionShape(this.level(), pos).toAabbs()) {
                 AABB wb = box.move(pos);
                 Vec3 p = new Vec3(
-                        Mth.clamp(center.x, wb.minX, wb.maxX),
-                        Mth.clamp(center.y, wb.minY, wb.maxY),
-                        Mth.clamp(center.z, wb.minZ, wb.maxZ)
+                        Math.clamp(center.x, wb.minX, wb.maxX),
+                        Math.clamp(center.y, wb.minY, wb.maxY),
+                        Math.clamp(center.z, wb.minZ, wb.maxZ)
                 );
                 double dist = center.distanceToSqr(p);
                 if (dist < (double) result[1]) {

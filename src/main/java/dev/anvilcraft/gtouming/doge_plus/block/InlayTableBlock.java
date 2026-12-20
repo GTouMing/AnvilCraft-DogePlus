@@ -1,6 +1,6 @@
 package dev.anvilcraft.gtouming.doge_plus.block;
 
-import com.mojang.serialization.MapCodec;
+import net.minecraft.util.Prediction;
 import dev.anvilcraft.gtouming.doge_plus.block.entity.AbstractProcessingTableBlockEntity;
 import dev.anvilcraft.gtouming.doge_plus.block.entity.InlayTableBlockEntity;
 import dev.anvilcraft.gtouming.doge_plus.init.ModBlockEntities;
@@ -31,11 +31,6 @@ public class InlayTableBlock extends AbstractInlayTableBlock {
     }
 
     @Override
-    public MapCodec<InlayTableBlock> codec() {
-        return simpleCodec(InlayTableBlock::new);
-    }
-
-    @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new InlayTableBlockEntity(ModBlockEntities.INLAY_TABLE.get(), pos, state);
     }
@@ -55,7 +50,7 @@ public class InlayTableBlock extends AbstractInlayTableBlock {
         for (int slot = 0; slot < InlayTableBlockEntity.SLOT_COUNT; slot++) {
             ItemStack slotStack = table.getStackInSlot(slot);
             if (slotStack.isEmpty()) continue;
-            player.getInventory().placeItemBackInInventory(slotStack.copy());
+            player.getInventory().placeItemBackInInventory(slotStack.copy(), Prediction.SERVER_ONLY);
             table.setStackInSlot(slot, ItemStack.EMPTY);
             level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.6f, 1.0f);
         }
@@ -87,8 +82,8 @@ public class InlayTableBlock extends AbstractInlayTableBlock {
         table.setStackInSlot(target, stored);
         if (!player.getAbilities().instabuild) stack.shrink(stored.getCount());
         if (!existing.isEmpty()) {
-            player.getInventory().placeItemBackInInventory(existing.copy());
+            player.getInventory().placeItemBackInInventory(existing.copy(), Prediction.SERVER_ONLY);
         }
-        level.playSound(null, pos, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.8f, 1.0f);
+        level.playSound(null, pos, SoundEvents.STONE_PRESSURE_PLATE_CLICK_ON, SoundSource.BLOCKS, 0.8f, 1.0f);
     }
 }
