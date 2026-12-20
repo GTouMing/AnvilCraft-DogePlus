@@ -27,6 +27,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.Vec3;
@@ -123,20 +124,28 @@ public final class DogeBlockSelection {
     }
 
     /**
-     * 从 blockstate 的 {@code facing} 属性取与 blockstate JSON 一致的 {@code y} 旋转矩阵。
+     * 从 blockstate 的 {@code facing} 属性取与 blockstate JSON 一致的旋转矩阵。
      *
-     * <p>blockstate 里的 {@code "y": 90} 是把模型绕方块中心顺时针转 90°，
+     * <p>水平朝向由 blockstate 的 {@code "y": 90/180/270} 表达：绕方块中心顺时针转 90°，
      * 对应矩阵先平移到中心、绕 Y 转 -angle、再平移回来。</p>
+     *
+     * <p>磁力溜槽的六个朝向使用完整 {@code FACING}：朝下 / 朝上分别用 {@code "x": 90} /
+     * {@code "x": 270} 旋转竖直模型；非磁力变体只有朝下且不再额外旋转，因此只在值的域为六向
+     * {@link BlockStateProperties#FACING} 时施加 X 旋转。</p>
      */
     private static Matrix4f blockStateRotation(BlockState state) {
         Direction facing = null;
+        boolean sixWayFacing = false;
         for (Property<?> property : state.getProperties()) {
             if (!property.getName().equals("facing")) continue;
             if (property.getValueClass() != Direction.class) continue;
             facing = (Direction) state.getValue(property);
+            sixWayFacing = property == BlockStateProperties.FACING;
             break;
         }
         if (facing == null) return new Matrix4f();
+        if (sixWayFacing && facing == Direction.DOWN) return xRotation(90.0F);
+        if (sixWayFacing && facing == Direction.UP) return xRotation(270.0F);
         float degrees = switch (facing) {
             case SOUTH -> 180.0F;
             case WEST -> 270.0F;
@@ -148,6 +157,13 @@ public final class DogeBlockSelection {
                 .translation(0.5F, 0.0F, 0.5F)
                 .rotateY((float) Math.toRadians(-degrees))
                 .translate(-0.5F, 0.0F, -0.5F);
+    }
+
+    private static Matrix4f xRotation(float degrees) {
+        return new Matrix4f()
+                .translation(0.0F, 0.5F, 0.5F)
+                .rotateX((float) Math.toRadians(-degrees))
+                .translate(0.0F, -0.5F, -0.5F);
     }
 
     private static Identifier modelLocation(Block block) {
