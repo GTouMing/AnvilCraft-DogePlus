@@ -110,6 +110,7 @@ jobs:
             echo "text<<__CHANGELOG__"
             git log --pretty=format:'- %s (%h)' "$range"
             echo
+            echo '<!-- anvilcraft-doge-plus:auto-release -->'
             echo "__CHANGELOG__"
           } >> "$GITHUB_OUTPUT"
 

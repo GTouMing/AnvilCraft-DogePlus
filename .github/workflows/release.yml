@@ -9,6 +9,7 @@ permissions:
 
 jobs:
   publish:
+    if: ${{ !contains(github.event.release.body || '', '<!-- anvilcraft-doge-plus:auto-release -->') }}
     runs-on: ubuntu-latest
     env:
       BUILD_TYPE: release
@@ -39,10 +40,32 @@ jobs:
       - name: Build
         run: ./gradlew build --console=plain
 
+      - name: Parse tag
+        id: tag
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          case "$TAG" in
+            *+*) ;;
+            *) echo "::error::标签 '$TAG' 缺少 +游戏版本号后缀（应为 <mod_version>+<minecraft_version>）"; exit 1 ;;
+          esac
+          VERSION="${TAG%+*}"
+          GAME="${TAG#*+}"
+          if [ -z "$VERSION" ] || [ -z "$GAME" ]; then
+            echo "::error::无法从标签 '$TAG' 解析出版本号与游戏版本号"
+            exit 1
+          fi
+          if ! printf '%s' "$GAME" | grep -q '[0-9]'; then
+            echo "::error::游戏版本号部分 '$GAME' 不含数字，拒绝处理"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "game=$GAME" >> "$GITHUB_OUTPUT"
+          echo "Tag: $TAG -> Version: $VERSION (mc: $GAME)"
+
       - name: Locate artifacts
         id: artifacts
         run: |
-          VERSION="${GITHUB_REF_NAME}"
+          VERSION="${{ steps.tag.outputs.version }}"
           JAR=$(ls -t build/libs/*.jar | grep -v -- '-sources\.jar$' | head -n 1)
           SOURCES=$(ls -t build/libs/*-sources.jar | head -n 1)
           {
