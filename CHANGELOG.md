@@ -3,6 +3,22 @@
 本文件格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [SemVer 2.0.0](https://semver.org/lang/zh-CN/)。
 
+## [1.0.2] - 2026-12-21
+
+适配 Minecraft 26.4.1 / NeoForge 26.4.1.3-beta / Java 25。
+
+### Changed
+
+- 移植到 Minecraft 26.4.1，更新 AnvilCraft 1.6.1、AnvilLib 2.0.1、JEI 32.5、Curios 18.0.0 等依赖
+- 开发环境暂时移除 Storage Drawers（暂无 26.4.1 版本）
+
+### Fixed
+
+- 逻辑载体 / 物流载体的物品模型退化为只剩中心立方
+- 磁力溜槽发射器 / 投掷器朝上或朝下放置时，选中框仍显示朝北轮廓
+- 26.4.1 数据包加载：配方解锁进度字段与 active_silencer 配方格式适配
+- 启动 / 进入世界阶段的 mixin、配方注册表与 Iris 渲染兼容问题
+
 ## [1.0.1] - 2026-12-07
 
 ### Fixed
