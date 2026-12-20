@@ -3,6 +3,13 @@
 本文件格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [SemVer 2.0.0](https://semver.org/lang/zh-CN/)。
 
+## [1.0.2] - 2026-12-21
+
+### Fixed
+
+- 逻辑载体 / 物流载体的物品模型退化为只剩中心立方
+- 磁力溜槽发射器 / 投掷器朝上或朝下放置时，选中框仍显示朝北轮廓
+
 ## [1.0.1] - 2026-12-07
 
 ### Fixed
