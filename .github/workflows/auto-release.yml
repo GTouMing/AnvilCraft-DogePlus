@@ -15,8 +15,8 @@ name: Auto Release
 
 on:
   push:
-    # main 已废弃：默认分支为 1.21.1，26.1 为另一个发布线。
-    branches: [ '1.21.1', '26.1' ]
+    # main 已废弃：默认分支为 1.21.1，26.1 与 26.4.1 为发布线。
+    branches: [ '1.21.1', '26.1', '26.4.1' ]
     paths:
       - gradle.properties
   workflow_dispatch:
@@ -168,6 +168,7 @@ jobs:
             echo "text<<__CHANGELOG__"
             git log --pretty=format:'- %s (%h)' "$range"
             echo
+            echo '<!-- anvilcraft-doge-plus:auto-release -->'
             echo "__CHANGELOG__"
           } >> "$GITHUB_OUTPUT"
 
